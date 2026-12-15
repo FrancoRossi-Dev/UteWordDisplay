@@ -76,7 +76,7 @@ C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 �
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F1.
 
-## F2 · Banco de preguntas — ESTADO: en curso (falta la prueba en el navegador)
+## F2 · Banco de preguntas — ESTADO: en revisión (datos probados contra Firebase; falta la revisión visual)
 
 ### Tareas
 - [x] `validateChallenge` devuelve también `byField` (errores por campo), con test primero
@@ -86,7 +86,9 @@ C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 �
 - [x] `Confirmar` (diálogo propio en español)
 - [x] `PreguntaCard` (también para F5 y el desempate) y `PreguntaForm` (validación propia, contadores, vista previa)
 - [x] `EscapePreguntas` y la ruta `/escape/preguntas`
-- [ ] Prueba en el navegador contra Firebase (pendiente: el único proyecto configurado es el de producción)
+- [x] Regla `escape/bank` publicada en la consola (por el responsable del proyecto)
+- [x] Prueba de la capa de datos contra Firebase (ver "Resultado de la prueba")
+- [ ] Revisión visual en el navegador (la extensión de Chrome no conectó desde la sesión del agente)
 
 ### Controles (npm run verify)
 C1 ✅ C2 ✅ (113 tests) C3 ✅ 100 % líneas · 97,9 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
@@ -117,6 +119,27 @@ C1 ✅ C2 ✅ (113 tests) C3 ✅ 100 % líneas · 97,9 % ramas C4 ✅ C5 ✅ C6 
 8. "Quitar" → diálogo "¿Quitar la pregunta N? No se puede deshacer." → "Cancelar" no hace nada; "Quitar" la borra. Con 1 sola pregunta, "Quitar" queda deshabilitado.
 9. Editar la de desempate → se guarda y no tiene botón "Quitar".
 10. "Restaurar preguntas originales" → confirmar → vuelven las 7 del docx.
+
+### Resultado de la prueba (2026-12-15, proyecto `qr-word-app`)
+En el navegador (antes de publicar la regla):
+- `/escape/preguntas` pide el PIN; el título de la pestaña está en español; un PIN incorrecto muestra "PIN incorrecto. Probá de nuevo.".
+- Con Firebase denegando el acceso, la pantalla muestra "No pudimos cargar las preguntas…" y el detalle va solo a la consola.
+- El PIN correcto **no** se probó (el agente no escribe el PIN real): falta que lo pruebe una persona.
+
+Capa de datos (`escapeDb.js` real, con un script contra Firebase; el banco quedó restaurado a las originales):
+| Caso | Resultado |
+|---|---|
+| Banco vacío + 3 siembras simultáneas → commitea 1, quedan 7 preguntas y el desempate | pasa |
+| Banco ya sembrado → no se vuelve a sembrar | pasa |
+| Ids `d1…d7` en el orden del docx | pasa |
+| Agregar con B y D correctas → queda al final, guarda `[B, D]`, limpia espacios, vacíos sin guardar, `updatedAt` del servidor | pasa |
+| Subir → cambian exactamente dos `order` | pasa |
+| Editar → conserva el `order` | pasa |
+| Quitar → se borra | pasa |
+| Editar el desempate | pasa |
+| Restaurar → vuelven las 7 originales y el desempate | pasa |
+
+Pendiente de revisión visual (pasos 1, 4, 5, 6, 8 y 9 de la checklist de arriba): errores junto a cada campo, aviso de 4 correctas, vista previa, diálogo de "Quitar", deshabilitados por límites.
 
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F2.
