@@ -6,7 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint --no-error-on-unmatched-pattern src/escape src/pages/escape src/components/escape \"scripts/check-*.mjs\"",
+    "check:es": "node scripts/check-ui-es.mjs",
+    "check:scope": "node scripts/check-scope.mjs",
+    "check:arch": "node scripts/check-arch.mjs",
+    "verify": "npm run build && npm test && npm run test:coverage && npm run lint && npm run check:es && npm run check:scope && npm run check:arch"
   },
   "dependencies": {
     "firebase": "^10.12.0",
@@ -16,10 +23,17 @@
     "react-router-dom": "^6.23.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
     "sharp": "^0.35.2",
-    "vite": "^5.3.1"
+    "vite": "^5.3.1",
+    "vitest": "^2.1.9"
   }
 }
