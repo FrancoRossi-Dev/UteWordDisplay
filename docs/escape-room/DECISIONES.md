@@ -25,3 +25,17 @@ Decisiones de producto y de implementación tomadas durante el desarrollo, y con
 6. **Partida sin `createdAt` = vencida.** `isExpired` la trata como vencida, igual que las reglas (que no pueden sumar a `null`), así la limpieza borra entradas rotas del índice.
 7. **`isValidCode`** se agregó en `gameCode.js` para el campo "Código de partida" (F3): `normalizeCode` solo pasa a mayúsculas y quita espacios y guiones, y la validación se hace aparte.
 8. **Sin `-0`.** `0 × −3` en JS da `-0`, que podría mostrarse como "-0" en el panel. `scoring.js` multiplica con un helper que devuelve `0`.
+
+## F2 · Banco de preguntas
+
+1. **`validateChallenge` devuelve `byField`.** La spec pide los errores junto a cada campo, y la función solo daba una lista. Se agregó `byField` (campos: `question`, `scenario`, `options.A`…`options.D`, `options` para repetidas, `correct`, `officialArgument`) sin cambiar `errors` ni `warnings`. **Desde F2, la copia viva es `src/escape/content.js`**: `docs/escape-room/content.js` queda como el original entregado.
+2. **Ids de las preguntas originales.** Al sembrar y al restaurar, las 7 originales usan su id (`d1`…`d7`) como clave, en lugar de `push()`. Así la siembra es determinística y restaurar siempre deja el mismo banco. Las preguntas nuevas usan `push()`.
+3. **Siembra con transacción sobre todo `escape/bank`** (no solo sobre `seededAt`). Así no puede quedar un banco a medias (`seededAt` escrito pero sin preguntas) si falla la segunda escritura. No siembra si ya hay preguntas, aunque falte `seededAt`.
+4. **Firmas de `escapeDb.js`.** `saveChallenge(id, data, { order })` recibe el `order` al crear (lo calcula la vista con `nextOrder`), y `moveChallenge(lista, id, dirección)` recibe la lista que ya tiene la vista. Así no hace falta leer el banco antes de escribir.
+5. **`order` repetido.** Si dos personas agregan a la vez, dos preguntas pueden quedar con el mismo `order`. La lista desempata por id, y "Subir"/"Bajar" entre dos empatadas mueve solo una (±0,5).
+6. **Diálogo de confirmación propio** (`Confirmar.jsx`) en lugar de `window.confirm`, porque los botones del navegador pueden aparecer en inglés ("OK"/"Cancel"). Se puede cerrar con Esc y arranca con el foco en "Cancelar".
+7. **Lint de componentes.** Sin `eslint-plugin-react` (no está en la lista permitida), `no-unused-vars` no ve el uso en JSX. Se ignoran los nombres que empiezan con mayúscula, como en la plantilla oficial de Vite.
+8. **Sin link a "Partidas" todavía.** La ruta `/escape` llega en F3. Hasta entonces, el editor se abre directamente por URL.
+9. **PIN.** `PinGate` + `useAdminPin` (sessionStorage `escape:pin-ok`, con try/catch). Si `VITE_ADMIN_PIN` está vacía, la pantalla queda abierta con un aviso visible.
+10. **Validación en el formulario.** Los errores aparecen después del primer intento de "Guardar" y desde ahí se actualizan en vivo. No se usa `maxLength` en los campos (cortaría el texto sin avisar): hay contadores visibles y el error dice el máximo.
+11. **`PreguntaCard` pensada para F5.** Recibe `seleccionada`, `descartadas` (tachadas y deshabilitadas) y `onElegir`, así el celular y el desempate la reutilizan sin cambios.

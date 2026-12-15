@@ -17,6 +17,9 @@ export default [
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },
     rules: {
       ...js.configs.recommended.rules,
+      // Sin eslint-plugin-react (no está permitido), no-unused-vars no ve el uso en JSX:
+      // se ignoran los nombres en mayúscula (componentes), como en la plantilla de Vite.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],

@@ -75,3 +75,49 @@ C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 �
 
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F1.
+
+## F2 · Banco de preguntas — ESTADO: en curso (falta la prueba en el navegador)
+
+### Tareas
+- [x] `validateChallenge` devuelve también `byField` (errores por campo), con test primero
+- [x] `bank.js` (puro): `sortChallenges`, `nextOrder`, `swapOrder`, `toBankChallenge`, `toFormChallenge`, `emptyChallenge`, `buildDefaultBank`, límites y textos de la lista, con tests
+- [x] `escapeDb.js`: `ensureBankSeeded` (transacción), `listenBank`, `saveChallenge`, `deleteChallenge`, `moveChallenge`, `saveTiebreaker`, `restoreDefaultBank`
+- [x] `useAdminPin` + `PinGate`
+- [x] `Confirmar` (diálogo propio en español)
+- [x] `PreguntaCard` (también para F5 y el desempate) y `PreguntaForm` (validación propia, contadores, vista previa)
+- [x] `EscapePreguntas` y la ruta `/escape/preguntas`
+- [ ] Prueba en el navegador contra Firebase (pendiente: el único proyecto configurado es el de producción)
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (113 tests) C3 ✅ 100 % líneas · 97,9 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-15 CA1: pide el PIN y lista en orden | implementado, sin probar en el navegador | `PinGate` + `listenBank` → `sortChallenges` (test `sortChallenges`) |
+| HU-15 CA2: formulario con situación, pregunta, 4 opciones, correctas y argumento | implementado, sin probar en el navegador | `PreguntaForm.jsx` |
+| HU-15 CA3: no guarda sin pregunta, con opción vacía, repetidas o sin correcta; errores junto a cada campo | cumple (lógica) | tests `validateChallenge` y `… errores por campo`; el formulario no guarda si hay `errors` |
+| HU-15 CA4: varias correctas | cumple (lógica) | casillas por opción; tests `toBankChallenge`, `validateChallenge … varias correctas` |
+| HU-15 CA5: Subir / Bajar cambian el orden | cumple (lógica) | tests `swapOrder`; `moveChallenge` = un solo `update` |
+| HU-15 CA6: Quitar con confirmación; límites 1–20 | cumple (lógica) | `Confirmar` + tests `límites del banco` |
+| HU-15 CA7: desempate en su sección, no se quita | implementado, sin probar en el navegador | sección "Pregunta de desempate" sin botón "Quitar" |
+| HU-15 CA8: Restaurar con confirmación | implementado, sin probar en el navegador | `restoreDefaultBank` + test `buildDefaultBank` |
+| HU-15 CA9: Ver como en el celular | implementado, sin probar en el navegador | `PreguntaCard` dentro de la vista previa |
+| Siembra una sola vez aunque se abran dos pestañas | implementado, sin probar en el navegador | transacción sobre todo `escape/bank` |
+| Subir / Bajar tocan exactamente dos nodos | cumple (lógica) | test `swapOrder` (dos rutas `…/order`) |
+
+### Verificación manual (para el humano)
+1. `npm run dev` → abrir `/escape/preguntas` → pide el PIN. Un PIN incorrecto muestra "PIN incorrecto. Probá de nuevo."
+2. Con el PIN correcto y el banco vacío → aparecen las 7 preguntas originales y la de desempate. En la consola de Firebase, `escape/bank` tiene `seededAt`, `challenges/d1…d7` y `tiebreaker`.
+3. Abrir dos pestañas a la vez con el banco vacío (borrar `escape/bank` antes) → siguen siendo 7, no 14.
+4. "Agregar pregunta" → "Guardar" vacío → errores en español junto a cada campo. Completar con B y D correctas → se guarda al final con "2 correctas (B, D)".
+5. Marcar las 4 correctas → aviso "Todas las opciones están marcadas como correctas…", y se guarda igual.
+6. "Ver como en el celular" → la pregunta se ve como en el celular, sin marcar las correctas.
+7. "Subir" hasta el primer lugar → en Firebase cambian solo dos `order` por cada toque.
+8. "Quitar" → diálogo "¿Quitar la pregunta N? No se puede deshacer." → "Cancelar" no hace nada; "Quitar" la borra. Con 1 sola pregunta, "Quitar" queda deshabilitado.
+9. Editar la de desempate → se guarda y no tiene botón "Quitar".
+10. "Restaurar preguntas originales" → confirmar → vuelven las 7 del docx.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F2.
+- Pendiente para F3: el link "Partidas" (la ruta `/escape` todavía no existe).

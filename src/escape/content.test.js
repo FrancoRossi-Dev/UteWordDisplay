@@ -25,7 +25,7 @@ describe('preguntas por defecto (humo)', () => {
   it.each([...DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER].map((c) => [c.id, c]))(
     '%s pasa validateChallenge sin errores ni avisos',
     (_, c) => {
-      expect(validateChallenge(c)).toEqual({ errors: [], warnings: [] })
+      expect(validateChallenge(c)).toMatchObject({ errors: [], warnings: [] })
     },
   )
 
@@ -45,7 +45,7 @@ describe('validateChallenge', () => {
   const errorsOf = (patch) => validateChallenge({ ...valid(), ...patch }).errors
 
   it('una pregunta válida no tiene errores', () => {
-    expect(validateChallenge(valid())).toEqual({ errors: [], warnings: [] })
+    expect(validateChallenge(valid())).toMatchObject({ errors: [], warnings: [] })
   })
 
   it('exige la pregunta', () => {
@@ -82,10 +82,35 @@ describe('validateChallenge', () => {
   })
 
   it('acepta varias correctas y avisa si están marcadas las 4', () => {
-    expect(validateChallenge({ ...valid(), correct: ['B', 'D'] })).toEqual({ errors: [], warnings: [] })
+    expect(validateChallenge({ ...valid(), correct: ['B', 'D'] })).toMatchObject({ errors: [], warnings: [] })
     const r = validateChallenge({ ...valid(), correct: [...KEYS] })
     expect(r.errors).toEqual([])
     expect(r.warnings).toEqual(['Todas las opciones están marcadas como correctas: nadie puede equivocarse.'])
+  })
+})
+
+describe('validateChallenge · errores por campo', () => {
+  it('una pregunta válida no tiene errores por campo', () => {
+    expect(validateChallenge(valid()).byField).toEqual({})
+  })
+
+  it('agrupa cada error con su campo', () => {
+    const long = 'x'.repeat(CONFIG.editor.maxScenarioLength + 1)
+    const r = validateChallenge({
+      scenario: long,
+      question: '',
+      options: { A: 'Uno', B: '', C: 'uno', D: 'Cuatro' },
+      correct: [],
+      officialArgument: 'x'.repeat(CONFIG.editor.maxOfficialArgumentLength + 1),
+    })
+    expect(Object.keys(r.byField).sort()).toEqual(
+      ['correct', 'officialArgument', 'options', 'options.B', 'question', 'scenario'].sort(),
+    )
+    expect(r.byField['options.B']).toEqual(['Completá la opción B.'])
+    expect(r.byField.options).toEqual(['Hay opciones repetidas.'])
+    expect(r.byField.correct).toEqual(['Marcá al menos una opción correcta.'])
+    // la lista plana sigue teniendo todos los errores
+    expect(r.errors).toHaveLength(Object.values(r.byField).flat().length)
   })
 })
 

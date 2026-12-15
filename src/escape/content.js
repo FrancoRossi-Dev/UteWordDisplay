@@ -281,28 +281,35 @@ export const itemForTeam = (teamId) => {
 export const isCorrectOption = (challenge, option) => challenge.correct.includes(option)
 
 // Validación de una pregunta del editor. Devuelve una lista de errores en español
-// (vacía = válida) y avisos que no bloquean el guardado.
+// (vacía = válida), avisos que no bloquean el guardado, y los mismos errores
+// agrupados por campo (`byField`) para mostrarlos junto a cada uno en el formulario.
+// Campos: question, scenario, options.A…options.D, options (repetidas), correct, officialArgument.
 export const validateChallenge = (c, { editor } = CONFIG) => {
   const errors = []
   const warnings = []
+  const byField = {}
+  const add = (field, message) => {
+    errors.push(message)
+    ;(byField[field] ??= []).push(message)
+  }
   const text = (v) => (v ?? '').trim()
-  if (!text(c.question)) errors.push('Escribí la pregunta.')
+  if (!text(c.question)) add('question', 'Escribí la pregunta.')
   if (text(c.question).length > editor.maxQuestionLength)
-    errors.push(`La pregunta puede tener hasta ${editor.maxQuestionLength} caracteres.`)
+    add('question', `La pregunta puede tener hasta ${editor.maxQuestionLength} caracteres.`)
   if (text(c.scenario).length > editor.maxScenarioLength)
-    errors.push(`La situación puede tener hasta ${editor.maxScenarioLength} caracteres.`)
+    add('scenario', `La situación puede tener hasta ${editor.maxScenarioLength} caracteres.`)
   for (const k of editor.optionKeys) {
-    if (!text(c.options?.[k])) errors.push(`Completá la opción ${k}.`)
+    if (!text(c.options?.[k])) add(`options.${k}`, `Completá la opción ${k}.`)
     else if (text(c.options[k]).length > editor.maxOptionLength)
-      errors.push(`La opción ${k} puede tener hasta ${editor.maxOptionLength} caracteres.`)
+      add(`options.${k}`, `La opción ${k} puede tener hasta ${editor.maxOptionLength} caracteres.`)
   }
   const labels = editor.optionKeys.map((k) => text(c.options?.[k]).toLowerCase()).filter(Boolean)
-  if (new Set(labels).size !== labels.length) errors.push('Hay opciones repetidas.')
+  if (new Set(labels).size !== labels.length) add('options', 'Hay opciones repetidas.')
   if (!Array.isArray(c.correct) || c.correct.length === 0)
-    errors.push('Marcá al menos una opción correcta.')
+    add('correct', 'Marcá al menos una opción correcta.')
   else if (c.correct.length === editor.optionKeys.length)
     warnings.push('Todas las opciones están marcadas como correctas: nadie puede equivocarse.')
   if (text(c.officialArgument).length > editor.maxOfficialArgumentLength)
-    errors.push(`El argumento de referencia puede tener hasta ${editor.maxOfficialArgumentLength} caracteres.`)
-  return { errors, warnings }
+    add('officialArgument', `El argumento de referencia puede tener hasta ${editor.maxOfficialArgumentLength} caracteres.`)
+  return { errors, warnings, byField }
 }

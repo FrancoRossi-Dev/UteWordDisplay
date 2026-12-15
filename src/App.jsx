@@ -4,6 +4,7 @@ import Display from './pages/Display'
 import Form from './pages/Form'
 import FeedbackDisplay from './pages/FeedbackDisplay'
 import FeedbackForm from './pages/FeedbackForm'
+import EscapePreguntas from './pages/escape/EscapePreguntas'
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/emocion/enviar" element={<Form />} />
         <Route path="/opinion" element={<FeedbackDisplay />} />
         <Route path="/opinion/enviar" element={<FeedbackForm />} />
+        <Route path="/escape/preguntas" element={<EscapePreguntas />} />
       </Routes>
     </BrowserRouter>
   )

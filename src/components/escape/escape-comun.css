@@ -1,0 +1,131 @@
+/* Estilos comunes de la sala "Desafío: Comunicación Efectiva" (prefijo esc-). */
+
+.esc-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  box-shadow: 0 4px 32px rgba(0, 76, 186, 0.12);
+  padding: 1.5rem;
+}
+
+.esc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1.5px solid rgba(0, 76, 186, 0.35);
+  background: #fff;
+  color: var(--color-primary);
+  font: 600 0.92rem/1.2 sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s, transform 0.1s;
+}
+
+.esc-btn:hover:not(:disabled) { background: #eef3fb; }
+.esc-btn:active:not(:disabled) { transform: scale(0.97); }
+.esc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.esc-btn:focus-visible,
+.esc-campo:focus-visible {
+  outline: 3px solid rgba(0, 76, 186, 0.45);
+  outline-offset: 2px;
+}
+
+.esc-btn--primario {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.esc-btn--primario:hover:not(:disabled) { background: #003d96; }
+
+.esc-btn--peligro {
+  border-color: rgba(185, 28, 28, 0.45);
+  color: #b91c1c;
+}
+.esc-btn--peligro:hover:not(:disabled) { background: #fdecec; }
+.esc-btn--peligro.esc-btn--primario { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+
+.esc-campo {
+  width: 100%;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  font: 0.95rem/1.45 sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+.esc-campo[aria-invalid='true'] { border-color: #b91c1c; }
+
+.esc-error {
+  color: #b91c1c;
+  font: 600 0.85rem/1.35 sans-serif;
+  margin-top: 0.3rem;
+}
+
+.esc-aviso {
+  background: #fff4e5;
+  border: 1.5px solid var(--color-accent);
+  color: #7a3d00;
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  font: 0.9rem/1.4 sans-serif;
+}
+
+.esc-estado {
+  text-align: center;
+  font: 1rem/1.5 sans-serif;
+  color: #444;
+  padding: 2rem 1rem;
+}
+
+/* ── PIN ─────────────────────────────────────── */
+.esc-pin {
+  max-width: 340px;
+  margin: 4rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: sans-serif;
+}
+.esc-pin h1 { color: var(--color-primary); font-size: 1.3rem; }
+.esc-pin label { font-weight: 600; color: #333; }
+.esc-pin-aviso { margin-bottom: 1rem; }
+
+/* ── Confirmación ────────────────────────────── */
+.esc-dialogo-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+  animation: esc-aparecer 0.15s ease-out;
+}
+.esc-dialogo {
+  max-width: 420px;
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  font-family: sans-serif;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+}
+.esc-dialogo h2 { font-size: 1.15rem; color: #1a1a1a; margin-bottom: 0.5rem; }
+.esc-dialogo p { color: #444; line-height: 1.45; }
+.esc-dialogo-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+@keyframes esc-aparecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
