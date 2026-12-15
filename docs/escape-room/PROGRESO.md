@@ -159,3 +159,56 @@ Sigue pendiente para una persona: probar el PIN correcto (el agente no escribe e
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F2.
 - Pendiente para F3: el link "Partidas" (la ruta `/escape` todavía no existe).
+
+## F3 · Partidas y vencimiento ★ — ESTADO: en revisión (esperando el control humano)
+
+### Tareas
+- [x] `database.rules.json` (con `words`, `feedback` y `escape/bank`) + `firebase.json` para el emulador
+- [x] Tests de reglas en el emulador (`npm run test:rules`, 16 casos) + test de que el TTL de las reglas = `gameTtlDays`
+- [x] `escapeDb.js`: `createGame` (reserva con transacción, hasta 5 códigos), `listGames`, `sweepExpiredGames`, `deleteGame`, `listenGame`, `gameExists`
+- [x] `partidas.js` (puro, con tests): título, estado, "Vence en N días", nombre limpio, partidas vigentes, fecha
+- [x] Hooks: `usePartida`, `useServerNow` (adelantado de F5), `useTituloPestania`
+- [x] Rutas `/escape`, `/escape/jugar` y `/escape/:codigo`; `EscapePartidas`, `EscapeIngresarCodigo`, `EscapePresentacion`, `PartidaNoDisponible`
+- [x] "Partidas" habilitado en la barra lateral
+- [x] README: "Cómo publicar las reglas de Firebase"
+- [ ] **Control humano ★**: comparar las reglas con las de la consola, publicarlas y verificar `/emocion` y `/opinion`
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (123 tests) C3 ✅ 100 % líneas · 98 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · `npm run test:rules` ✅ (16 casos)
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-10 CA1: con PIN, "Crear partida" genera un código de 4 caracteres sin ambiguos | cumple | navegador (emulador): partida `5JBS` creada; tests de `gameCode` |
+| HU-10 CA1: …y abre la antesala | parcial | la antesala es F4; por ahora queda resaltada en la lista |
+| HU-10 CA2: no repite el código de una partida vigente | cumple | integración (emulador): dos creaciones simultáneas con el mismo código sorteado → `2222` y `JJJJ` |
+| HU-10 CA3: `/escape/jugar` con campo "Código de partida" | cumple | navegador: código corto → error; inexistente → "No encontramos una partida vigente…"; `5jbs` → `/escape/5JBS/jugar` |
+| HU-11 CA1 (datos): partidas aisladas | cumple | cada partida vive en `escape/games/{código}`; la eliminación de `2222` no tocó `5JBS` |
+| HU-11 CA3 (datos): eliminar una no afecta a las demás | cumple | integración + navegador |
+| HU-12 CA1: a los 7 días no se lee ni se escribe, por reglas | cumple | `test:rules`: 8 días → lectura y escritura rechazadas, borrado permitido; límite de 7 días ±1 min |
+| HU-12 CA2: las vencidas no aparecen en la lista | cumple | `activeGames` (test) + navegador |
+| HU-12 CA3: los datos vencidos se borran | cumple | integración: la limpieza borró solo `VJ8D`; navegador: al abrir `/escape` se borró la vencida sembrada |
+| HU-12 CA4: "Esta partida ya no está disponible. Las partidas duran 7 días." | cumple | navegador: `/escape/VJ8D` |
+| Reglas: rechazan crear con un `createdAt` que no sea el del servidor | cumple | `test:rules` (futuro, pasado y sin `createdAt`) |
+| Reglas: `words/` y `feedback/` igual que hoy | cumple | `test:rules` + `rules-config.test.js` |
+| Reglas: no se puede extender la vida de una partida | cumple | `test:rules` + integración |
+
+### Verificación manual (para el humano)
+1. Leer `database.rules.json` y compararlo con las reglas de la consola (hoy: `words`, `feedback` y `escape/bank`).
+2. Opcional: `npm run test:rules` (necesita Java) → 16 tests en verde.
+3. Publicar las reglas (README → "Cómo publicar las reglas de Firebase").
+4. `/emocion` y `/opinion`: mandar una respuesta en cada una → se ven en la pantalla grande.
+5. `/escape` → PIN → crear 2 partidas, una con nombre y otra sin nombre ("Partida XXXX"). Las dos dicen "Vence en 7 días" y "En espera".
+6. "Abrir presentación" de cada una → nombre, código grande y QR que apunta a `/escape/{código}/jugar`.
+7. En el celular, `/escape/jugar` → un código inventado da error; el de una partida real lleva a `/escape/{código}/jugar` (esa pantalla llega en F4).
+8. "Eliminar" una → diálogo → desaparece de la lista; su presentación muestra "Esta partida ya no está disponible…". La otra sigue igual.
+
+### Resultado de la prueba (2026-12-15)
+Todo contra el **emulador local** con las reglas del repo cargadas; no se tocó el proyecto real (sus reglas todavía no permiten `escape/index` ni `escape/games`).
+- Integración (`escapeDb.js` real): 10/10. Creación simultánea con código repetido, índice y partida con hora del servidor, nombre limpio, lectura, inexistente → error, `gameExists`, vencida ilegible, limpieza selectiva, `createdAt` inmutable, eliminación aislada.
+- Navegador: lista con la vencida ya borrada, creación con nombre, presentación (redirección de minúsculas, QR, título de pestaña), "no disponible", campo de código (3 casos) y eliminación con diálogo.
+- Error encontrado y corregido: una partida recién creada decía "Vence en 8 días" (el reloj de la lista se actualiza cada 30 s). `daysLeft` ahora tiene tope en `gameTtlDays`, con test.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F3.
+- F4: botón "Abrir panel", "Crear partida" → antesala, pantalla `/escape/{código}/jugar`.

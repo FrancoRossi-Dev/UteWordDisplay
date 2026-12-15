@@ -3,6 +3,7 @@
 // Las vistas nunca importan firebase/database: pasan por acá (control C7).
 import {
   ref,
+  get,
   onValue,
   runTransaction,
   update,
@@ -12,10 +13,18 @@ import {
   serverTimestamp,
 } from 'firebase/database'
 import { db } from '../firebase'
-import { DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER } from './content.js'
+import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER } from './content.js'
 import { buildDefaultBank, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
+import { generateCode } from './gameCode.js'
+import { expiredCodes } from './expiry.js'
+import { cleanGameName } from './partidas.js'
 
 const BANK = 'escape/bank'
+const INDEX = 'escape/index'
+const GAMES = 'escape/games'
+const CODE_ATTEMPTS = 5
+
+const isPermissionDenied = (err) => /permission/i.test(`${err?.code ?? ''} ${err?.message ?? ''}`)
 
 // ---- Banco de preguntas (no vence) ----
 
@@ -86,3 +95,64 @@ export const saveTiebreaker = (data) =>
 
 // "Restaurar preguntas originales": reemplaza todo el banco (después de confirmar).
 export const restoreDefaultBank = () => set(ref(db, BANK), defaultBankNode())
+
+// ---- Partidas (vencen a los CONFIG.gameTtlDays días; ver database.rules.json) ----
+
+// Crea una partida y devuelve su código. El código se reserva con una transacción sobre
+// escape/index/{código}: si ya existe (aunque esté vencida y sin limpiar), se prueba otro.
+// `createdAt` siempre es serverTimestamp(): las reglas exigen que sea igual a `now`.
+export async function createGame(name, random = Math.random) {
+  const cleanName = cleanGameName(name)
+  for (let i = 0; i < CODE_ATTEMPTS; i++) {
+    const code = generateCode(random)
+    const reserved = await runTransaction(ref(db, `${INDEX}/${code}`), (current) =>
+      current ? undefined : { name: cleanName, createdAt: serverTimestamp(), status: 'lobby' },
+    )
+    if (!reserved.committed) continue
+    try {
+      await set(ref(db, `${GAMES}/${code}`), {
+        meta: { name: cleanName, createdAt: serverTimestamp() },
+        config: { teamCount: CONFIG.teams.default },
+      })
+      return code
+    } catch (err) {
+      // No dejar un índice huérfano. Si quedaba una partida vencida sin limpiar con ese
+      // código, las reglas rechazan la escritura: se prueba con otro código.
+      await remove(ref(db, `${INDEX}/${code}`)).catch(() => {})
+      if (!isPermissionDenied(err)) throw err
+    }
+  }
+  throw new Error(`No se pudo reservar un código libre en ${CODE_ATTEMPTS} intentos`)
+}
+
+// Escucha escape/index (siempre legible). cb(índice). Devuelve unsubscribe.
+export const listGames = (cb, onError) =>
+  onValue(ref(db, INDEX), (snap) => cb(snap.val() ?? {}), onError)
+
+const deletePaths = (codes) =>
+  Object.fromEntries(codes.flatMap((c) => [[`index/${c}`, null], [`games/${c}`, null]]))
+
+// Borra en un solo update todas las partidas vencidas. Devuelve los códigos borrados.
+export async function sweepExpiredGames(now) {
+  const snap = await get(ref(db, INDEX))
+  const codes = expiredCodes(snap.val(), now)
+  if (codes.length > 0) await update(ref(db, 'escape'), deletePaths(codes))
+  return codes
+}
+
+export const deleteGame = (code) => update(ref(db, 'escape'), deletePaths([code]))
+
+// Escucha una partida. cb(datos | null): null = no existe. Una partida vencida o
+// inexistente llega como error PERMISSION_DENIED (onError). Devuelve unsubscribe.
+export const listenGame = (code, cb, onError) =>
+  onValue(ref(db, `${GAMES}/${code}`), (snap) => cb(snap.exists() ? snap.val() : null), onError)
+
+// ¿Existe una partida vigente con ese código? (para el campo "Código de partida")
+export async function gameExists(code) {
+  try {
+    return (await get(ref(db, `${GAMES}/${code}`))).exists()
+  } catch (err) {
+    if (isPermissionDenied(err)) return false
+    throw err
+  }
+}

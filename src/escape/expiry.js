@@ -16,7 +16,8 @@ export const isExpired = (createdAt, now, ttlDays = CONFIG.gameTtlDays) =>
 // Para "Vence en N días".
 export function daysLeft(createdAt, now, ttlDays = CONFIG.gameTtlDays) {
   if (isExpired(createdAt, now, ttlDays)) return 0
-  return Math.ceil((expiresAt(createdAt, ttlDays) - now) / DAY_MS)
+  // Tope en ttlDays: si "ahora" va un poco atrás de createdAt (reloj de la lista), no muestra 8.
+  return Math.min(ttlDays, Math.ceil((expiresAt(createdAt, ttlDays) - now) / DAY_MS))
 }
 
 // Códigos vencidos de escape/index, para borrarlos en un solo update.

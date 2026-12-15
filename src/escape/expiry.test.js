@@ -39,6 +39,12 @@ describe('daysLeft', () => {
     expect(daysLeft(0, TTL - 1)).toBe(1)
   })
 
+  it('nunca pasa de gameTtlDays aunque "ahora" vaya un poco atrás de createdAt', () => {
+    // La lista actualiza su reloj cada 30 s: una partida recién creada puede tener un
+    // createdAt algo posterior a ese "ahora".
+    expect(daysLeft(30_000, 0)).toBe(CONFIG.gameTtlDays)
+  })
+
   it('vencida o sin fecha: 0', () => {
     expect(daysLeft(0, TTL)).toBe(0)
     expect(daysLeft(0, TTL * 2)).toBe(0)

@@ -1,0 +1,95 @@
+.epa-page {
+  min-height: 100vh;
+  padding: 2rem 1.25rem 4rem;
+  font-family: sans-serif;
+  color: #1a1a1a;
+}
+
+.epa-contenido {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.epa-sala {
+  font: 700 0.8rem/1.2 sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.epa-titulo { font-size: 1.8rem; color: var(--color-primary); margin: 0.2rem 0 0.4rem; }
+.epa-subtitulo { color: #444; line-height: 1.45; }
+
+.epa-crear { display: flex; flex-direction: column; gap: 0.5rem; }
+.epa-etiqueta { font-weight: 700; font-size: 0.95rem; }
+.epa-crear-fila { display: flex; gap: 0.6rem; }
+.epa-crear-fila .esc-campo { flex: 1; }
+.epa-creada { color: #15803d; font-weight: 600; }
+
+.epa-seccion { display: flex; flex-direction: column; gap: 0.8rem; }
+.epa-seccion h2 { font-size: 1.15rem; color: #222; }
+
+.epa-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.epa-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'codigo datos estado'
+    'acciones acciones acciones';
+  gap: 0.6rem 1rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.epa-item--nueva {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(240, 130, 25, 0.2);
+  animation: esc-aparecer 0.3s ease-out;
+}
+
+.epa-codigo {
+  grid-area: codigo;
+  font: 700 1.5rem/1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.12em;
+  color: var(--color-primary);
+  background: #eef3fb;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.epa-datos { grid-area: datos; min-width: 0; }
+.epa-nombre { font-weight: 700; }
+.epa-detalle { font-size: 0.85rem; color: #666; margin-top: 0.15rem; }
+
+.epa-estado {
+  grid-area: estado;
+  font: 700 0.78rem/1 sans-serif;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background: #eef3fb;
+  color: var(--color-primary);
+}
+.epa-estado--playing { background: #fff4e5; color: #7a3d00; }
+.epa-estado--finished { background: #ecfdf3; color: #15803d; }
+
+.epa-acciones { grid-area: acciones; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.epa-acciones .esc-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.85rem; text-decoration: none; }
+
+@media (max-width: 600px) {
+  .epa-crear-fila { flex-direction: column; }
+  .epa-item {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'codigo estado'
+      'datos datos'
+      'acciones acciones';
+  }
+  .epa-estado { justify-self: end; }
+}

@@ -6,7 +6,7 @@ import './EscapeLayout.css'
 // La presentación (proyector) y el celular NO la usan: no deben mostrar navegación.
 // `disponible: false` = la ruta todavía no existe; se muestra sin link.
 const SECCIONES = [
-  { to: '/escape', texto: 'Partidas', icono: '🗂️', disponible: false }, // se habilita en F3
+  { to: '/escape', texto: 'Partidas', icono: '🗂️', disponible: true },
   { to: '/escape/preguntas', texto: 'Preguntas', icono: '📝', disponible: true },
 ]
 

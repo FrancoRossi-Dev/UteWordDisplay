@@ -10,6 +10,8 @@ export const CONFIG = {
   title: 'Desafío: Comunicación Efectiva',
   // Vida máxima de una partida. Debe coincidir con database.rules.json (604800000 ms).
   gameTtlDays: 7,
+  // Largo máximo del nombre opcional de una partida ("Taller Paysandú – mañana").
+  gameNameMaxLength: 60,
 
   // Cantidad de equipos: el facilitador la elige en la antesala, antes de iniciar.
   // max = cantidad de categorías de ITEMS (cada equipo conoce una categoría).

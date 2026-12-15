@@ -1,0 +1,63 @@
+/* Presentación en el proyector: legible a 5 m. Reutiliza .split-screen y .results-panel de QrPanel.css. */
+.epr-principal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.2vh, 1rem);
+  padding: 4vh 4vw;
+  text-align: center;
+  font-family: sans-serif;
+  color: #1a1a1a;
+}
+
+.epr-sala {
+  font: 700 clamp(1rem, 1.6vw, 1.6rem) / 1.2 sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.epr-nombre {
+  font-size: clamp(2rem, 4.2vw, 4.5rem);
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.epr-codigo-etiqueta {
+  margin-top: 3vh;
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
+  color: #444;
+}
+
+.epr-codigo {
+  font: 700 clamp(3.5rem, 9vw, 9rem) / 1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.15em;
+  color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 0.15em 0.4em 0.15em 0.55em;
+  box-shadow: 0 4px 32px rgba(0, 76, 186, 0.15);
+}
+
+.epr-ayuda { font-size: clamp(0.95rem, 1.3vw, 1.4rem); color: #444; }
+
+.epr-espera {
+  margin-top: 4vh;
+  font-size: clamp(1.1rem, 1.8vw, 2rem);
+  font-weight: 600;
+  color: #333;
+  animation: epr-latido 2.4s ease-in-out infinite;
+}
+
+.epr-cargando {
+  margin-top: 30vh;
+  text-align: center;
+  font: 1.4rem sans-serif;
+  color: #444;
+}
+
+@keyframes epr-latido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
