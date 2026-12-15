@@ -38,3 +38,40 @@ C1 ✅ C2 ✅ (40 tests) C3 ✅ 100 % líneas · 100 % ramas C4 ✅ C5 ✅ C6 �
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F0 (puntos 1 a 10).
 - Pendiente para F3: test que compara `database.rules.json` con `CONFIG.gameTtlDays`.
+
+## F1 · Dominio puro — ESTADO: en revisión
+
+### Tareas
+- [x] Tests escritos antes que el código (se vio el rojo: 3 suites sin módulo)
+- [x] `scoring.js`: `isLate`, `questionPoints`, `computeScore`, `stageOf`, `finalRoomStep`, `ranking`, `leaders`, `tiebreakWinner` (+ `escapeOrder`)
+- [x] `gameCode.js`: `generateCode(random)`, `normalizeCode`, `isValidCode`, alfabeto de 28 caracteres
+- [x] `expiry.js`: `expiresAt`, `isExpired`, `daysLeft`, `expiredCodes`, `ttlMs`
+- [x] Tests de contenido (ya hechos en F0)
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| `questionPoints`: acierto al primer intento | cumple | `scoring.test.js › questionPoints › acierto al primer intento` |
+| `questionPoints`: dos errores y acierto | cumple | `› dos errores y acierto` |
+| `questionPoints`: argumento aprobado | cumple | `› argumento aprobado suma; no aprobado o sin evaluar no` |
+| `questionPoints`: vencimiento solo en respuesta / solo en argumento / en ambas (−3 una vez) | cumple | `› vencimiento solo en la respuesta`, `› … solo en el argumento`, `› … en ambas etapas descuenta UNA sola vez` |
+| `questionPoints`: penalización anulada | cumple | `› penalización anulada` |
+| `questionPoints`: pregunta en curso que se vence con `now` | cumple | `› pregunta en curso que se vence…`, `› argumento en curso que se vence` |
+| `computeScore` con ajustes y errores en la sala final | cumple | `computeScore › suma preguntas, evaluaciones, ajustes y errores en la sala final` |
+| `finalRoomStep` con 2 y con 6 equipos | cumple | `finalRoomStep › con 2 equipos…`, `› con 6 equipos…` |
+| `ranking` (escapados primero), `leaders` (solo escapados), `tiebreakWinner` | cumple | `ranking, leaders y escapeOrder › …`, `tiebreakWinner › …` |
+| `generateCode`, `normalizeCode`, `isExpired` | cumple | `gameCode.test.js`, `expiry.test.js` |
+| `isCorrectOption`, `validateChallenge`, contenido | cumple | `content.test.js` (F0) |
+| C3 ≥ 90 % | cumple | 100 % líneas, 98,5 % ramas |
+| `isLate` usa `!= null` y tiene test con `shownAt: 0` | cumple | `isLate › detecta la etapa de respuesta vencida aunque shownAt sea 0` |
+| Test `database.rules.json` = `gameTtlDays` | pendiente F3 | El archivo de reglas se crea en F3 |
+
+### Verificación manual (para el humano)
+1. `npm run verify` → verde. `npx vitest run src/escape --reporter=verbose` lista los casos agrupados por archivo.
+2. Revisar en `scoring.js` que las reglas coinciden con la spec §3 (no hay pantallas en esta feature).
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F1.

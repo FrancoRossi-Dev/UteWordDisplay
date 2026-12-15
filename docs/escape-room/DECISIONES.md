@@ -14,3 +14,14 @@ Decisiones de producto y de implementación tomadas durante el desarrollo, y con
 8. **Excepciones dentro de JSX.** Un `// es-ok` al final de una línea de texto JSX se mostraría en pantalla. Por eso, además de `// es-ok`, se acepta `{/* es-ok */}` (lo mismo para `arch-ok`).
 9. **Alcance del lint.** ESLint se aplica a `src/escape/`, `src/pages/escape/`, `src/components/escape/` y `scripts/check-*.mjs`. `react-refresh/only-export-components` queda como advertencia (es lo habitual), y las dos reglas de `react-hooks` como error.
 10. **C5 se basa en expresiones regulares.** No hay dependencias permitidas para parsear JSX. El script toma el texto entre etiquetas (sin expresiones `{…}`) y los literales de `aria-label`, `alt`, `title` y `placeholder`. Los textos dentro de expresiones (`{cond ? 'Loading' : …}`) no se detectan: los cubre la revisión visual de F9.
+
+## F1 · Dominio puro
+
+1. **Rama apilada.** F0 todavía no está mergeada en `feature/escape-room`, así que `feat/escape-f1-dominio` sale de `feat/escape-f0-base`. Su PR va hacia `feature/escape-room` después de mergear F0 (hasta entonces, el diff incluye los commits de F0).
+2. **Formato de los datos.** Las funciones aceptan los nodos tal como llegan de Firebase: intentos y ajustes como `{ pushId: valor }` (también sirven arrays). `computeScore` recibe los nodos de **un** equipo: `progress/{teamId}`, `reviews/{teamId}`, `adjustments/{teamId}` y `finalRoom/{teamId}`.
+3. **`finalRoomStep` devuelve dos campos extra:** `currentItemId` (la categoría del paso actual, o `null` al escapar) y `triedOptions` (las opciones ya descartadas en ese paso, para deshabilitarlas en el celular). Los aciertos se cuentan en orden: un acierto en una categoría posterior a la actual no avanza.
+4. **`escapeOrder(teams)`** (orden de salida por `finishedAt` del servidor) se agregó en F1 por ser lógica pura. Lo usan F7 (puesto de salida) y `ranking`.
+5. **Desempate en el orden del ranking.** A igual puntaje entre escapados, `ranking` pone primero al que salió antes, pero `leaders` los sigue marcando como empatados: el ganador lo define el desempate (spec §3). Entre los que no escaparon, el orden a igual puntaje es por número de equipo.
+6. **Partida sin `createdAt` = vencida.** `isExpired` la trata como vencida, igual que las reglas (que no pueden sumar a `null`), así la limpieza borra entradas rotas del índice.
+7. **`isValidCode`** se agregó en `gameCode.js` para el campo "Código de partida" (F3): `normalizeCode` solo pasa a mayúsculas y quita espacios y guiones, y la validación se hace aparte.
+8. **Sin `-0`.** `0 × −3` en JS da `-0`, que podría mostrarse como "-0" en el panel. `scoring.js` multiplica con un helper que devuelve `0`.
