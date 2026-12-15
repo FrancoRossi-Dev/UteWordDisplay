@@ -8,7 +8,11 @@ export default defineConfig({
   root,
   test: {
     environment: 'node',
-    include: ['src/**/*.test.js', 'scripts/**/*.test.mjs'],
+    // `npm run test:rules` (ESCAPE_REGLAS=1) corre SOLO los tests de reglas, dentro del emulador.
+    include: process.env.ESCAPE_REGLAS
+      ? ['scripts/rules/*.emu.mjs']
+      : ['src/**/*.test.js', 'scripts/**/*.test.mjs'],
+    testTimeout: process.env.ESCAPE_REGLAS ? 20_000 : 5_000,
     coverage: {
       provider: 'v8',
       reporter: ['text'], // sin archivos: coverage/ quedaría fuera de alcance (C6)

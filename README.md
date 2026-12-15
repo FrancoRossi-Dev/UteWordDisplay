@@ -95,6 +95,29 @@ feedback/
       ts: 1718000000000
 ```
 
+## Cómo publicar las reglas de Firebase
+
+Las reglas de Realtime Database están versionadas en [`database.rules.json`](database.rules.json). Son **obligatorias** para el Desafío: Comunicación Efectiva (`/escape`), porque hacen que cada partida venza a los 7 días. Además conservan el acceso de `/emocion` (`words/`) y `/opinion` (`feedback/`).
+
+> ⚠️ Publicar reglas reemplaza las que están en la consola. Si faltara `words` o `feedback`, las otras salas dejarían de funcionar. Hacerlo en un momento sin talleres en curso.
+
+1. **Comparar.** Consola de Firebase → Realtime Database → **Reglas**. Revisar que lo que hay hoy (por ejemplo, alguna regla agregada a mano) esté contemplado en `database.rules.json`.
+2. **Probar.** Con Java instalado, `npm run test:rules` corre los tests de las reglas en el emulador local (no toca el proyecto real). Opcional: probar en el **Rules Playground** de la consola, por ejemplo leer `escape/games/XXXX` de una partida vieja (debe fallar).
+3. **Publicar.** Copiar el contenido de `database.rules.json` en el editor de reglas de la consola y tocar **Publicar**.
+4. **Verificar.** Abrir `/emocion` y `/opinion` y mandar una respuesta en cada una; abrir `/escape`, crear una partida y abrir su presentación.
+
+Qué garantizan:
+
+| Ruta | Lectura | Escritura |
+|---|---|---|
+| `words/`, `feedback/` | Libre | Libre (igual que antes) |
+| `escape/bank/` (banco de preguntas) | Libre | Libre (no vence) |
+| `escape/index/{código}` | Libre (lista de partidas) | Crear solo con la hora del servidor; actualizar mientras está vigente sin cambiar `createdAt`; borrar siempre |
+| `escape/games/{código}` | Solo durante 7 días desde `meta/createdAt` | Igual que el índice: la vida de una partida no se puede extender |
+| Cualquier otra ruta | Cerrada | Cerrada |
+
+Los datos vencidos quedan bloqueados en el momento en que vencen, y se borran la próxima vez que alguien abre `/escape`. El vencimiento (604800000 ms = 7 días) tiene que coincidir con `gameTtlDays` en `src/escape/content.js`: un test lo controla. Sin autenticación, estas reglas no protegen contra alguien malintencionado; lo que garantizan es el vencimiento.
+
 ## Rutas completas
 
 | Path | Componente | Uso |
