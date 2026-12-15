@@ -21,6 +21,7 @@ import {
 import PinGate from '../../components/escape/PinGate'
 import PreguntaForm from '../../components/escape/PreguntaForm'
 import Confirmar from '../../components/escape/Confirmar'
+import EscapeLayout from '../../components/escape/EscapeLayout'
 import '../../components/escape/escape-comun.css'
 import './EscapePreguntas.css'
 
@@ -30,15 +31,21 @@ const { minQuestions, maxQuestions } = CONFIG.editor
 // Vista 4 · Banco de preguntas (spec §2, HU-15).
 export default function EscapePreguntas() {
   useEffect(() => {
+    const anterior = document.title
     document.title = `Preguntas · ${CONFIG.title}`
+    return () => {
+      document.title = anterior
+    }
   }, [])
 
   return (
-    <div className="ep-page">
-      <PinGate titulo="Preguntas del desafío">
-        <BancoDePreguntas />
-      </PinGate>
-    </div>
+    <EscapeLayout>
+      <div className="ep-page">
+        <PinGate titulo="Preguntas del desafío">
+          <BancoDePreguntas />
+        </PinGate>
+      </div>
+    </EscapeLayout>
   )
 }
 

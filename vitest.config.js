@@ -1,6 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
+// En Windows la unidad puede llegar como "c:" o "C:" según la terminal, y la cobertura
+// cuenta cada archivo dos veces (una por cada forma). Se normaliza a mayúscula.
+const root = process.cwd().replace(/^[a-z]:/, (unidad) => unidad.toUpperCase())
+
 export default defineConfig({
+  root,
   test: {
     environment: 'node',
     include: ['src/**/*.test.js', 'scripts/**/*.test.mjs'],

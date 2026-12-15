@@ -76,7 +76,7 @@ C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 �
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F1.
 
-## F2 · Banco de preguntas — ESTADO: en revisión (datos probados contra Firebase; falta la revisión visual)
+## F2 · Banco de preguntas — ESTADO: en revisión
 
 ### Tareas
 - [x] `validateChallenge` devuelve también `byField` (errores por campo), con test primero
@@ -88,7 +88,8 @@ C1 ✅ C2 ✅ (90 tests) C3 ✅ 100 % líneas · 98,5 % ramas C4 ✅ C5 ✅ C6 �
 - [x] `EscapePreguntas` y la ruta `/escape/preguntas`
 - [x] Regla `escape/bank` publicada en la consola (por el responsable del proyecto)
 - [x] Prueba de la capa de datos contra Firebase (ver "Resultado de la prueba")
-- [ ] Revisión visual en el navegador (la extensión de Chrome no conectó desde la sesión del agente)
+- [x] Revisión visual en el navegador
+- [x] Barra lateral de navegación del desafío (`EscapeLayout`), pedida por el cliente
 
 ### Controles (npm run verify)
 C1 ✅ C2 ✅ (113 tests) C3 ✅ 100 % líneas · 97,9 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
@@ -139,7 +140,21 @@ Capa de datos (`escapeDb.js` real, con un script contra Firebase; el banco qued�
 | Editar el desempate | pasa |
 | Restaurar → vuelven las 7 originales y el desempate | pasa |
 
-Pendiente de revisión visual (pasos 1, 4, 5, 6, 8 y 9 de la checklist de arriba): errores junto a cada campo, aviso de 4 correctas, vista previa, diálogo de "Quitar", deshabilitados por límites.
+En el navegador (con la regla publicada; ningún cambio guardado):
+| Caso | Resultado |
+|---|---|
+| La lista carga las 7 preguntas y el desempate desde Firebase | pasa |
+| "Guardar" vacío → un error en español junto a cada campo + "Revisá los campos marcados antes de guardar." | pasa |
+| Opciones "Uno" y "uno" → "Hay opciones repetidas." en vivo | pasa |
+| 4 correctas → aviso naranja "Todas las opciones están marcadas como correctas…" | pasa |
+| "Ver como en el celular" → "Pregunta 8 de 8", opciones A–D, sin marcar las correctas | pasa |
+| "Cancelar" → vuelve a la lista sin guardar (siguen 7) | pasa |
+| "Subir" de la primera y "Bajar" de la última deshabilitados | pasa |
+| "Quitar" → "¿Quitar la pregunta 7?" / "No se puede deshacer."; Esc cierra sin borrar | pasa |
+| Barra lateral: "Preguntas" activa, "Partidas" marcada como "pronto", queda fija al desplazar; "Volver al inicio" lleva al Hub | pasa |
+| Al volver al Hub, el título de la pestaña quedaba en "Preguntas · …" | **corregido**: la página restaura el título al salir |
+
+Sigue pendiente para una persona: probar el PIN correcto (el agente no escribe el PIN real).
 
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F2.
