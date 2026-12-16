@@ -209,6 +209,14 @@ Todo contra el **emulador local** con las reglas del repo cargadas; no se tocó 
 - Navegador: lista con la vencida ya borrada, creación con nombre, presentación (redirección de minúsculas, QR, título de pestaña), "no disponible", campo de código (3 casos) y eliminación con diálogo.
 - Error encontrado y corregido: una partida recién creada decía "Vence en 8 días" (el reloj de la lista se actualiza cada 30 s). `daysLeft` ahora tiene tope en `gameTtlDays`, con test.
 
+### Prueba contra el proyecto real (2026-12-16, reglas publicadas por el responsable)
+Las reglas publicadas son idénticas a `database.rules.json`. Script con el `escapeDb.js` real: 12/12.
+- `words` y `feedback` se leen (no se escribió en ellas para no aparecer en una pantalla en uso); `escape/bank` se lee con sus 7 preguntas.
+- Crear partida (`JZYJ`) → índice con hora del servidor y partida legible; se puede escribir dentro de ella.
+- Rechazadas por las reglas: cambiar `createdAt`, crear partida o índice con un `createdAt` inventado.
+- Crear con `serverTimestamp` funciona; eliminar borra índice y partida. No quedó nada de la prueba en la base.
+- Pendiente del humano: pasos 4–8 de la verificación manual en el sitio publicado.
+
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F3.
 - F4: botón "Abrir panel", "Crear partida" → antesala, pantalla `/escape/{código}/jugar`.
