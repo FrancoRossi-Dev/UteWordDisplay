@@ -5,6 +5,7 @@ import { expiresAt } from '../../escape/expiry'
 import { formatDateTime, gameTitle, statusLabel } from '../../escape/partidas'
 import { getTeams, teamPresence } from '../../escape/teams'
 import { teamProgress } from '../../escape/juego'
+import { settingsOf, settingsSummary } from '../../escape/ajustes'
 import { usePartida } from '../../escape/usePartida'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import EscapeLayout from '../../components/escape/EscapeLayout'
@@ -77,6 +78,7 @@ function EnJuego({ datos }) {
       <p className="efa-ayuda">
         Se copiaron {datos.challenges?.length ?? 0} preguntas del banco. La configuración de equipos quedó bloqueada.
       </p>
+      <p className="efa-ayuda">Tiempos y puntos de esta partida: {settingsSummary(settingsOf(datos))}.</p>
       <ul className="efa-equipos">
         {equipos.map((eq) => {
           const conectado = teamPresence(datos.teams?.[eq.id]) === 'conectado'

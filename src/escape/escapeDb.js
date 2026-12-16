@@ -18,6 +18,7 @@ import { db } from '../firebase'
 import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER } from './content.js'
 import { buildDefaultBank, buildGameCopy, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
 import { canSetTeamCount, cleanTeamName } from './teams.js'
+import { resolveSettings } from './ajustes.js'
 import { generateCode } from './gameCode.js'
 import { expiredCodes } from './expiry.js'
 import { cleanGameName } from './partidas.js'
@@ -49,7 +50,8 @@ function defaultBankNode() {
 export async function ensureBankSeeded() {
   const result = await runTransaction(ref(db, BANK), (current) => {
     if (current?.seededAt != null || current?.challenges) return undefined // abortar: no hay nada que hacer
-    return defaultBankNode()
+    // Conserva los ajustes si se guardaron antes de sembrar.
+    return { ...(current ?? {}), ...defaultBankNode() }
   })
   return result.committed
 }
@@ -96,8 +98,26 @@ export async function moveChallenge(list, id, direction) {
 export const saveTiebreaker = (data) =>
   set(ref(db, `${BANK}/tiebreaker`), { ...toBankChallenge(data), updatedAt: serverTimestamp() })
 
-// "Restaurar preguntas originales": reemplaza todo el banco (después de confirmar).
-export const restoreDefaultBank = () => set(ref(db, BANK), defaultBankNode())
+// "Restaurar preguntas originales": reemplaza las preguntas y el desempate (después de
+// confirmar). Los ajustes de tiempos y puntos no se tocan.
+export const restoreDefaultBank = () => {
+  const { seededAt, challenges, tiebreaker } = defaultBankNode()
+  return update(ref(db, BANK), { seededAt, challenges, tiebreaker })
+}
+
+// ---- Ajustes de tiempos y puntos (escape/bank/settings; ver ajustes.js) ----
+// Viven dentro de `bank` porque es contenido del taller, no vence, y las reglas
+// publicadas ya lo permiten.
+
+const SETTINGS = `${BANK}/settings`
+
+// cb(ajustes guardados | null). Devuelve unsubscribe.
+export const listenSettings = (cb, onError) => onValue(ref(db, SETTINGS), (snap) => cb(snap.val()), onError)
+
+export const saveSettings = (settings) => set(ref(db, SETTINGS), { ...settings, updatedAt: serverTimestamp() })
+
+// "Restaurar valores originales": sin ajustes guardados se usan los de CONFIG.
+export const resetSettings = () => remove(ref(db, SETTINGS))
 
 // ---- Partidas (vencen a los CONFIG.gameTtlDays días; ver database.rules.json) ----
 
@@ -237,8 +257,11 @@ export function watchPresence(code, teamId, deviceId) {
 // "playing" en una sola transacción sobre la partida, así dos pestañas no pueden iniciarla
 // dos veces ni copiar dos bancos distintos. Banco vacío o inválido → EscapeUserError.
 export async function startGame(code) {
-  const copy = buildGameCopy((await get(ref(db, BANK))).val())
+  const bank = (await get(ref(db, BANK))).val()
+  const copy = buildGameCopy(bank)
   if (copy.error) throw new EscapeUserError(copy.error)
+  // Los tiempos y puntos también se copian: cambiarlos después no afecta a esta partida.
+  const settings = resolveSettings(bank?.settings)
   let notLobby = false
   const result = await runTransaction(ref(db, `${GAMES}/${code}`), (game) => {
     // Sin caché local la primera llamada llega con null: devolverlo tal cual hace que el
@@ -250,6 +273,7 @@ export async function startGame(code) {
       ...game,
       challenges: copy.challenges,
       tiebreaker: copy.tiebreaker,
+      settings,
       session: { ...(game.session ?? {}), status: 'playing', startedAt: serverTimestamp() },
     }
   })

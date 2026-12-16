@@ -329,3 +329,29 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F5.
 - F6: panel en vivo y evaluación (reemplaza el marcador "El desafío está en juego").
+
+## Ajustes · tiempos y puntos editables (pedido del cliente) — ESTADO: en revisión
+
+Fuera del plan F0–F9. Rama `feat/escape-ajustes` sobre F5 (F5 sigue esperando su control ★).
+
+### Tareas
+- [x] `ajustes.js` (puro, con tests): `resolveSettings`, `settingsOf`, `validateSettings`, formulario, resumen
+- [x] `CONFIG.settingsLimits`; `CONFIG.time` y `CONFIG.points` pasan a ser los valores por defecto
+- [x] `escapeDb.js`: `listenSettings`, `saveSettings`, `resetSettings`; `startGame` copia los ajustes; sembrar y "Restaurar preguntas originales" los conservan
+- [x] Pantalla `/escape/ajustes` (PIN) + "Ajustes" en la barra lateral
+- [x] El celular, el temporizador y el puntaje usan los ajustes **de la partida**
+- [x] Resumen en la antesala (con "Cambiar") y en el panel
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (184 tests) C3 ✅ 100 % líneas · 98 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · reglas sin cambios (no hay que publicar nada)
+
+### Verificación
+- Integración en el emulador: 11/11. Ajustes guardados antes de sembrar se conservan; "Restaurar preguntas originales" no los toca; la partida los copia al iniciar (sin `updatedAt`); cambiarlos después no afecta a la partida; el puntaje y el vencimiento usan los de la partida; "Restaurar valores originales" vuelve a `CONFIG`; valores rotos en la base → `CONFIG`.
+- Navegador: valores originales, errores por campo (10 s, aviso de 90 s, "-2"), guardado con "Se están usando valores modificados", resumen en la antesala, y en el celular temporizador de 1:30 e "Incorrecta · −2 puntos". Capturas 30–34.
+
+### Verificación manual (para el humano)
+1. `/escape/ajustes` → cambiar el tiempo para responder a 90 y la resta por incorrecta a 2 → "Guardar".
+2. Crear una partida → la antesala muestra "Responder 1:30 · … · error −2".
+3. Iniciarla y, con un celular, responder mal → "Incorrecta · −2 puntos", temporizador desde 1:30.
+4. Con esa partida en juego, volver a cambiar los ajustes → la partida no cambia.
+5. "Restaurar valores originales" → la próxima partida vuelve a 1:00 y −3.

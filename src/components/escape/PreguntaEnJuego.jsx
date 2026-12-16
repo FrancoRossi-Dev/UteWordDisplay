@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CONFIG, isCorrectOption } from '../../escape/content'
+import { isCorrectOption } from '../../escape/content'
 import { advance, markShown, submitArgument, submitAttempt } from '../../escape/escapeDb'
 import { answerWasLate, correctOption, formatPoints, lastAttemptWrong, timerState, wrongOptions } from '../../escape/juego'
 import PreguntaCard from './PreguntaCard'
@@ -9,13 +9,13 @@ import './escape-comun.css'
 import './PreguntaEnJuego.css'
 
 const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de nuevo.'
-const { points: PUNTOS, time: TIEMPO } = CONFIG
 
 // Una pregunta en el celular (spec §4 pasos 3 y 4): etapa de respuesta, etapa de
 // argumento y "argumento enviado". Todo sale de Firebase: recargar deja al equipo en el
 // mismo punto y con el temporizador donde estaba. Montar con key={challenge.id}.
 // `fase`: "respondiendo" | "argumentando" | "argumento-enviado" (phoneState).
-export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ahora }) {
+// `ajustes`: tiempos y puntos de ESTA partida ({ time, points }, settingsOf).
+export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ajustes, ahora }) {
   const { index, total, challenge, progress } = pregunta
   const shownAt = progress?.shownAt
 
@@ -35,24 +35,28 @@ export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ahora 
         challenge={challenge}
         progress={progress}
         encabezado={encabezado}
+        ajustes={ajustes}
         ahora={ahora}
       />
     )
   }
   if (fase === 'argumentando') {
-    return <Argumentando codigo={codigo} teamId={teamId} challenge={challenge} progress={progress} ahora={ahora} />
+    return (
+      <Argumentando codigo={codigo} teamId={teamId} challenge={challenge} progress={progress} ajustes={ajustes} ahora={ahora} />
+    )
   }
-  return <ArgumentoEnviado codigo={codigo} teamId={teamId} index={index} total={total} />
+  return <ArgumentoEnviado codigo={codigo} teamId={teamId} index={index} total={total} ajustes={ajustes} />
 }
 
-function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ahora }) {
+function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes, ahora }) {
+  const { points: PUNTOS, time: TIEMPO } = ajustes
   const [elegida, setElegida] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const enCurso = useRef(false) // un doble toque llega antes de que se vuelva a dibujar (HU-2 CA5)
 
   const descartadas = wrongOptions(progress)
-  const agotado = timerState(progress?.shownAt, TIEMPO.answerSeconds, ahora).fase === 'agotado'
+  const agotado = timerState(progress?.shownAt, TIEMPO.answerSeconds, ahora, TIEMPO.warningSeconds).fase === 'agotado'
   const fallo = lastAttemptWrong(progress)
 
   const responder = async () => {
@@ -74,7 +78,7 @@ function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ahora }
 
   return (
     <section className="pej">
-      <Temporizador etiqueta="Tiempo para responder" desde={progress?.shownAt} segundos={TIEMPO.answerSeconds} ahora={ahora} />
+      <Temporizador etiqueta="Tiempo para responder" desde={progress?.shownAt} segundos={TIEMPO.answerSeconds} aviso={TIEMPO.warningSeconds} ahora={ahora} />
       <div className="pej-cuerpo">
         <PreguntaCard
           challenge={challenge}
@@ -109,11 +113,12 @@ function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ahora }
   )
 }
 
-function Argumentando({ codigo, teamId, challenge, progress, ahora }) {
+function Argumentando({ codigo, teamId, challenge, progress, ajustes, ahora }) {
+  const { points: PUNTOS, time: TIEMPO } = ajustes
   const [error, setError] = useState('')
-  const agotado = timerState(progress?.correctAt, TIEMPO.argumentSeconds, ahora).fase === 'agotado'
+  const agotado = timerState(progress?.correctAt, TIEMPO.argumentSeconds, ahora, TIEMPO.warningSeconds).fase === 'agotado'
   // El −3 por tiempo es uno solo por pregunta: si ya se venció la respuesta, acá no se repite.
-  const descuenta = agotado && !answerWasLate(progress)
+  const descuenta = agotado && !answerWasLate(progress, TIEMPO)
   const opcion = correctOption(progress)
 
   const enviar = async (texto) => {
@@ -128,7 +133,7 @@ function Argumentando({ codigo, teamId, challenge, progress, ahora }) {
 
   return (
     <section className="pej">
-      <Temporizador etiqueta="Tiempo para argumentar" desde={progress?.correctAt} segundos={TIEMPO.argumentSeconds} ahora={ahora} />
+      <Temporizador etiqueta="Tiempo para argumentar" desde={progress?.correctAt} segundos={TIEMPO.argumentSeconds} aviso={TIEMPO.warningSeconds} ahora={ahora} />
       <div className="pej-cuerpo">
         <p className="pej-aviso pej-aviso--bien">¡Correcta! {formatPoints(PUNTOS.correct)} puntos</p>
         <div className="pej-resumen">
@@ -155,7 +160,8 @@ function Argumentando({ codigo, teamId, challenge, progress, ahora }) {
   )
 }
 
-function ArgumentoEnviado({ codigo, teamId, index, total }) {
+function ArgumentoEnviado({ codigo, teamId, index, total, ajustes }) {
+  const { points: PUNTOS } = ajustes
   const [avanzando, setAvanzando] = useState(false)
   const [error, setError] = useState('')
   const enCurso = useRef(false)

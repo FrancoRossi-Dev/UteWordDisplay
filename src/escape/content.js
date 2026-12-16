@@ -23,6 +23,9 @@ export const CONFIG = {
     maxNameLength: 24,
   },
 
+  // Tiempos y puntos: estos son los valores POR DEFECTO. El facilitador los puede cambiar
+  // en "Ajustes" (se guardan en escape/bank/settings) y cada partida copia los vigentes al
+  // iniciar. Ver ajustes.js.
   // Tiempos por pregunta (segundos). Vencerlos no bloquea: se puede seguir fuera de tiempo.
   time: {
     answerSeconds: 60,     // desde que se muestra la pregunta hasta acertar (incluye reintentos)
@@ -50,6 +53,19 @@ export const CONFIG = {
     wrong: -3,        // cada respuesta incorrecta (automático)
     timeout: -3,      // UNA vez por pregunta si se venció el minuto o los 4 minutos (automático)
     wrongItem: -3,    // cada elección incorrecta en la sala final (automático)
+  },
+
+  // Rangos permitidos en "Ajustes" (enteros). Las penalizaciones se escriben en positivo
+  // ("resta 3") y se guardan en negativo.
+  settingsLimits: {
+    answerSeconds: { min: 15, max: 600 },
+    argumentSeconds: { min: 30, max: 1800 },
+    warningSeconds: { min: 0, max: 60 },
+    correct: { min: 0, max: 20 },
+    argument: { min: 0, max: 20 },
+    wrong: { min: 0, max: 20 },
+    timeout: { min: 0, max: 20 },
+    wrongItem: { min: 0, max: 20 },
   },
 }
 

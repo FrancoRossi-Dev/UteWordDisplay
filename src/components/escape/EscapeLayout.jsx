@@ -8,6 +8,7 @@ import './EscapeLayout.css'
 const SECCIONES = [
   { to: '/escape', texto: 'Partidas', icono: '🗂️', disponible: true },
   { to: '/escape/preguntas', texto: 'Preguntas', icono: '📝', disponible: true },
+  { to: '/escape/ajustes', texto: 'Ajustes', icono: '⚙️', disponible: true },
 ]
 
 export default function EscapeLayout({ children }) {

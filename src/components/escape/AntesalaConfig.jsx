@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CONFIG, itemsForGame } from '../../escape/content'
 import { canSetTeamCount, getTeams, teamPresence, teamsWithoutRepresentative } from '../../escape/teams'
-import { EscapeUserError, listenBank, releaseTeam, setTeamCount, setTeamName, startGame } from '../../escape/escapeDb'
+import {
+  EscapeUserError,
+  listenBank,
+  listenSettings,
+  releaseTeam,
+  setTeamCount,
+  setTeamName,
+  startGame,
+} from '../../escape/escapeDb'
+import { isCustomized, resolveSettings, settingsSummary } from '../../escape/ajustes'
 import Confirmar from './Confirmar'
 import './escape-comun.css'
 import './AntesalaConfig.css'
@@ -31,6 +40,7 @@ export default function AntesalaConfig({ codigo, datos }) {
   const [errorAccion, setErrorAccion] = useState('')
   const [borradores, setBorradores] = useState({})
   const [preguntas, setPreguntas] = useState(null)
+  const [ajustes, setAjustes] = useState(null)
   const [confirmarInicio, setConfirmarInicio] = useState(false)
   const [iniciando, setIniciando] = useState(false)
   const [errorInicio, setErrorInicio] = useState('')
@@ -41,6 +51,15 @@ export default function AntesalaConfig({ codigo, datos }) {
       listenBank(
         (bank) => setPreguntas(bank.challenges.length),
         (err) => console.error('No se pudo leer el banco de preguntas', err),
+      ),
+    [],
+  )
+
+  useEffect(
+    () =>
+      listenSettings(
+        (val) => setAjustes(resolveSettings(val)),
+        (err) => console.error('No se pudieron leer los ajustes', err),
       ),
     [],
   )
@@ -205,6 +224,20 @@ export default function AntesalaConfig({ codigo, datos }) {
           </Link>
         </p>
         <p className="ean-ayuda">Las preguntas se copian al iniciar: los cambios posteriores en el banco no afectan a esta partida.</p>
+      </section>
+
+      <section className="esc-panel ean-seccion" aria-labelledby="ean-ajustes">
+        <h2 id="ean-ajustes">Tiempos y puntos</h2>
+        <p>
+          {ajustes == null ? 'Cargando ajustes…' : settingsSummary(ajustes)}{' '}
+          <Link to="/escape/ajustes" target="_blank" rel="noopener">
+            Cambiar
+          </Link>
+        </p>
+        <p className="ean-ayuda">
+          {ajustes != null && isCustomized(ajustes) ? 'Son valores modificados. ' : ''}
+          También se copian al iniciar.
+        </p>
       </section>
 
       <div className="ean-inicio">

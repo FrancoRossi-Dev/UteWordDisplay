@@ -90,4 +90,18 @@ Decisiones de producto y de implementación tomadas durante el desarrollo, y con
 11. **Estados de la presentación que la spec no define:** "Sin empezar" para un equipo que todavía no vio la primera pregunta (incluye equipos sin celular); "Sala final" sin el paso hasta F7; "¡Escapó!" sin el puesto hasta F7.
 12. **Prioridad de estados del celular:** "escapamos" antes que "fin" (un equipo que escapó sigue viendo su resultado cuando termina la partida); después, las preguntas.
 13. **Marcadores provisorios:** sala final ("¡Llegaron a la sala final!", F7), "¡Escaparon!" y "El desafío terminó" (F7–F8). El panel muestra el estado de cada equipo hasta que F6 lo reemplace.
-14. **Prueba con tiempos reducidos:** `CONFIG.time` se bajó a 10 s / 20 s / 5 s solo para la prueba en el navegador y se volvió a 60 / 240 / 15 antes de confirmar (el diff de `content.js` en esta etapa es solo `warningSeconds`).
+14. **Prueba con tiempos reducidos (antes de existir Ajustes):** `CONFIG.time` se bajó a 10 s / 20 s / 5 s solo para la prueba en el navegador y se volvió a 60 / 240 / 15 antes de confirmar (el diff de `content.js` en esta etapa es solo `warningSeconds`).
+
+## Ajustes · tiempos y puntos editables (pedido del cliente, fuera del plan F0–F9)
+
+Rama `feat/escape-ajustes`, sobre F5. Cambia una premisa de los documentos: `content.js` deja de ser la fuente **única** de tiempos y puntos; pasa a tener los valores **por defecto**.
+
+1. **Dónde se guardan:** en `escape/bank/settings`. Es contenido del taller (como las preguntas), no vence, y las reglas publicadas ya permiten leer y escribir `escape/bank`: **no hace falta volver a publicar reglas**. Un nodo propio (`escape/settings`) habría pedido una regla nueva y, hasta publicarla, "Iniciar desafío" no podría leer los ajustes.
+2. **Se copian al iniciar** (`games/{código}/settings`), igual que las preguntas (HU-16): cambiar los ajustes con una partida en juego no le cambia ni el temporizador ni el puntaje. Las partidas que no tienen copia (en la antesala, o iniciadas antes de este cambio) usan los de `CONFIG`.
+3. **`resolveSettings` nunca falla:** cada valor que falte o esté fuera de rango vuelve al de `CONFIG`, campo por campo. Un dato roto en la base no deja una partida sin tiempos ni puntos (probado en el emulador).
+4. **Qué se puede editar:** tiempo para responder y para argumentar, aviso de últimos segundos, y los 5 puntajes (correcta, argumento, incorrecta, tiempo vencido, error en la sala final). Rangos en `CONFIG.settingsLimits` (por ejemplo, 15–600 s para responder, 0–20 puntos). El aviso no puede superar el tiempo para responder.
+5. **Las penalizaciones se escriben en positivo** ("resta 3") y se guardan en negativo, para que nadie tenga que escribir el signo. El formulario rechaza signos, decimales y texto con "Escribí un número entero, sin signo.".
+6. **Qué queda en el código:** los largos de textos, la cantidad de equipos, los límites del editor y el vencimiento de 7 días (que además está en las reglas). No son parte del pedido y cambiarlos tiene más consecuencias.
+7. **"Restaurar valores originales"** borra `escape/bank/settings` (después de confirmar). **"Restaurar preguntas originales"** ahora usa `update` y no toca los ajustes; la siembra del banco también los conserva.
+8. **Pantalla `/escape/ajustes`** con PIN y entrada "Ajustes" en la barra lateral. La antesala muestra un resumen ("Responder 1:30 · … · error −2 …") con el link "Cambiar", y el panel muestra los de la partida en juego.
+9. **Pendiente para F8:** `resetGame` tiene que poner en `null` también `settings`, para que al volver a iniciar se copien los ajustes vigentes.

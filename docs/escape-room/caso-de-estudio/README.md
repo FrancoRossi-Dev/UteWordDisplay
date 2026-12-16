@@ -32,6 +32,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F3 · Partidas ★ | 15–16/12/2026 | Crear/listar/eliminar partidas, presentación con QR, reglas con vencimiento a 7 días, publicadas y probadas en producción | 123 + 16 de reglas |
 | F4 · Antesala | 16/12/2026 | Configurar equipos, conectar celulares, presencia en vivo, iniciar copiando el banco | 148 + 16 de reglas |
 | F5 · Cuestionario ★ | 16/12/2026 | Responder y argumentar en el celular con temporizadores, avance en la presentación | 169 + 16 de reglas |
+| Ajustes (pedido extra) | 16/12/2026 | Tiempos y puntos editables desde una pantalla, copiados en cada partida al iniciar | 184 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -68,6 +69,14 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - Para probar los tiempos se bajaron temporalmente a 10 s y 20 s, con un indicador de puntaje que solo existe en desarrollo.
 - ★ Pendiente: prueba con celulares reales y validar si 1 y 4 minutos son tiempos razonables.
 - Capturas 21–29.
+
+### Ajustes · tiempos y puntos editables (pedido durante el desarrollo)
+- Al revisar F5, el responsable preguntó si los tiempos y puntos estaban «hardcodeados». Estaban en un solo archivo de configuración, pero cambiarlos pedía un nuevo despliegue. Se decidió llevarlos a Firebase con una pantalla de «Ajustes».
+- **Misma idea que con las preguntas:** cada partida copia los ajustes al iniciar, así cambiarlos no altera un taller en curso (ni el temporizador ni los puntajes ya calculados).
+- **Sin tocar producción:** los ajustes se guardaron dentro del banco de preguntas, que las reglas publicadas ya permitían. Así no hubo que volver a publicar reglas.
+- **Robusto ante errores:** si un valor guardado está mal, se usa el original para ese campo.
+- Las penalizaciones se escriben en positivo («resta 2»): menos lugar para confundirse con el signo.
+- Capturas 30–34.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -118,6 +127,16 @@ Capturas 21–29 (16/12/2026, emulador, partida «Demo F5» con 3 preguntas y ti
 | 27 | `27-celular-ir-a-la-sala-final.png` | Después de la última pregunta: «Ir a la sala final» | F5 |
 | 28 | `28-presentacion-avance-por-pregunta.jpg` | Proyector: marcas de avance y «Argumentando pregunta 3» | F5 |
 | 29 | `29-presentacion-sala-final.jpg` | Proyector: un equipo en la sala final y otro en la pregunta 1 | F5 |
+
+Capturas 30–34 (16/12/2026, emulador):
+
+| # | Archivo | Qué muestra | Etapa |
+|---|---|---|---|
+| 30 | `30-ajustes-valores-originales.jpg` | Pantalla «Ajustes» con los valores originales, rangos y equivalencia en minutos | Ajustes |
+| 31 | `31-ajustes-errores-por-campo.jpg` | Errores junto a cada campo: tiempo fuera de rango y penalización con signo | Ajustes |
+| 32 | `32-ajustes-guardados.jpg` | Guardado: 1:30 para responder, resta 2 por error, «Se están usando valores modificados» | Ajustes |
+| 33 | `33-antesala-tiempos-y-puntos.jpg` | La antesala resume los tiempos y puntos que va a copiar la partida | Ajustes |
+| 34 | `34-celular-con-ajustes-modificados.png` | El celular con temporizador de 1:30 e «Incorrecta · −2 puntos» | Ajustes |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

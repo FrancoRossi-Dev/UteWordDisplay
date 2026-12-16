@@ -6,6 +6,7 @@ import FeedbackDisplay from './pages/FeedbackDisplay'
 import FeedbackForm from './pages/FeedbackForm'
 import EscapePartidas from './pages/escape/EscapePartidas'
 import EscapePreguntas from './pages/escape/EscapePreguntas'
+import EscapeAjustes from './pages/escape/EscapeAjustes'
 import EscapeIngresarCodigo from './pages/escape/EscapeIngresarCodigo'
 import EscapePresentacion from './pages/escape/EscapePresentacion'
 import EscapeJuego from './pages/escape/EscapeJuego'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/opinion/enviar" element={<FeedbackForm />} />
         <Route path="/escape" element={<EscapePartidas />} />
         <Route path="/escape/preguntas" element={<EscapePreguntas />} />
+        <Route path="/escape/ajustes" element={<EscapeAjustes />} />
         <Route path="/escape/jugar" element={<EscapeIngresarCodigo />} />
         <Route path="/escape/:codigo" element={<EscapePresentacion />} />
         <Route path="/escape/:codigo/jugar" element={<EscapeJuego />} />

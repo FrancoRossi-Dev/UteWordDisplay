@@ -6,6 +6,7 @@ import { gameTitle } from '../../escape/partidas'
 import { getTeams } from '../../escape/teams'
 import { currentQuestion, formatPoints, phoneState } from '../../escape/juego'
 import { computeScore } from '../../escape/scoring'
+import { settingsOf } from '../../escape/ajustes'
 import { claimTeam, releaseTeam } from '../../escape/escapeDb'
 import { usePartida } from '../../escape/usePartida'
 import { useServerNow } from '../../escape/useServerNow'
@@ -69,6 +70,7 @@ function Juego({ codigo }) {
 function EnJuego({ codigo, datos, teamId, fase, equipo }) {
   const ahora = useServerNow(250)
   const pregunta = currentQuestion(datos, teamId)
+  const ajustes = settingsOf(datos) // los que copió la partida al iniciar
 
   return (
     <>
@@ -79,6 +81,7 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
           teamId={teamId}
           fase={fase}
           pregunta={pregunta}
+          ajustes={ajustes}
           ahora={ahora}
         />
       ) : (
@@ -95,14 +98,14 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
           {fase === 'fin' && <h1 className="ej-titulo">El desafío terminó</h1>}
         </section>
       )}
-      {import.meta.env.DEV && <DepuracionPuntaje datos={datos} teamId={teamId} ahora={ahora} />}
+      {import.meta.env.DEV && <DepuracionPuntaje datos={datos} teamId={teamId} ajustes={ajustes} ahora={ahora} />}
     </>
   )
 }
 
 // Solo en desarrollo (04 §F5): el puntaje del equipo, para comprobar que el −3 por tiempo
 // aparece al vencer cada etapa y una sola vez por pregunta. El celular real no muestra puntajes.
-function DepuracionPuntaje({ datos, teamId, ahora }) {
+function DepuracionPuntaje({ datos, teamId, ajustes, ahora }) {
   if (ahora == null) return null
   const { total, subtotals } = computeScore({
     questions: datos.progress?.[teamId],
@@ -110,6 +113,7 @@ function DepuracionPuntaje({ datos, teamId, ahora }) {
     adjustments: datos.adjustments?.[teamId],
     finalRoom: datos.finalRoom?.[teamId],
     now: ahora,
+    config: ajustes,
   })
   return (
     <p className="ej-depuracion" aria-hidden="true">

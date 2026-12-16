@@ -90,6 +90,12 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Pruebas: 169 tests, integración en el emulador 16/16 y demo en Chrome con `CONFIG.time` reducido a 10 s / 20 s (revertido antes de confirmar).
 - Capturas 21–29 sumadas al caso de estudio.
 
+### Ajustes de tiempos y puntos (`feat/escape-ajustes`, pedido del responsable)
+- Pregunta del responsable: ¿tiempos y puntos están hardcodeados? Respuesta: en `CONFIG` (`content.js`), un solo archivo, pero cambiarlos pedía redesplegar. Pedido: llevarlos a Firebase con una pantalla.
+- Pantalla `/escape/ajustes` (PIN), guardado en `escape/bank/settings` (sin cambiar reglas), copia en cada partida al iniciar, `CONFIG` como valores por defecto y de respaldo.
+- Pruebas: 184 tests, integración en el emulador 11/11 y recorrido en Chrome. Capturas 30–34.
+
 ### Pendiente
-1. **Control humano de F5 (★):** probar con celulares reales y validar los tiempos (1 y 4 minutos) y los textos. Pasos en `PROGRESO.md` §F5. F6 empieza cuando esté aprobada.
-2. Abrir los PRs F0 → F5 en orden.
+1. **Control humano de F5 (★):** probar con celulares reales y validar los tiempos (1 y 4 minutos) y los textos. Pasos en `PROGRESO.md` §F5. Ahora los tiempos se pueden ajustar desde `/escape/ajustes` sin redesplegar. F6 empieza cuando esté aprobada.
+2. Revisar Ajustes (`PROGRESO.md` §Ajustes).
+3. Abrir los PRs F0 → F5 y Ajustes en orden.
