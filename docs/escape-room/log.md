@@ -100,7 +100,13 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Panel con una columna por equipo, tarjetas por pregunta (intentos con hora, tiempos en vivo, argumento junto al de referencia, aprobar / no aprobar, anular penalización), contador "por evaluar", tabla de puntajes con "Ajustar puntos" y referencia plegable.
 - Pruebas: 207 tests, integración 6/6 y demo en Chrome (evaluación reflejada en el total en 16 ms; 6 equipos a 1280 px). Capturas 35–40.
 
+### F7 · Sala final (`feat/escape-f7-sala-final`, sobre `feat/escape-f6-panel`)
+- Después de compactar la conversación, el responsable pidió "continuar": se tomó como pase a F7.
+- Celular: ítem encontrado fijo arriba, una categoría por paso con opciones como tarjetas, "No es esta · −3 puntos" / "¡Correcto!", y pantalla "¡Escaparon! Salieron en el puesto N.º X.". Presentación: "Sala final: paso K de N" y "¡Escapó! (N.º)". Panel: sección "Sala final".
+- Elecciones guardadas con clave categoría + opción (un doble toque deja una sola) y `finishedAt` con la hora del servidor, una sola vez.
+- Pruebas: 220 tests, integración 12/12 (dos escapes a 7 ms quedan en el orden correcto) y demo en Chrome. Capturas 41–47.
+
 ### Pendiente
-1. Revisar F6 (no es ★; pasos en `PROGRESO.md` §F6) y Ajustes (§Ajustes).
-2. Siguiente: **F7 · Sala final**.
-3. Abrir los PRs en orden: F0 → F5, Ajustes, F6.
+1. Revisar F6, F7 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
+2. Siguiente: **F8 · Cierre: ranking, desempate, podio y reinicio**.
+3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7.

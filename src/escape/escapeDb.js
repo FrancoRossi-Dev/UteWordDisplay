@@ -322,6 +322,21 @@ export const advance = (code, teamId, nextIndex) =>
     (current ?? 0) < nextIndex ? nextIndex : undefined,
   )
 
+// ---- Sala final (lo escribe SOLO el celular del equipo: finalRoom/{teamId} y su finishedAt) ----
+
+// Escapar: la hora de salida del servidor, una sola vez (ordena los puestos, escapeOrder).
+export const markEscaped = (code, teamId) => writeOnce(ref(db, `${GAMES}/${code}/teams/${teamId}/finishedAt`))
+
+// Una elección en la sala final (choiceFor). La clave es categoría + opción, no un push
+// (igual que los intentos de las preguntas): un doble toque deja un solo registro y no
+// resta dos veces. Si es correcta y es la última categoría, el equipo escapa.
+export async function submitItemChoice(code, teamId, { itemId, option, correct, last }) {
+  await runTransaction(ref(db, `${GAMES}/${code}/finalRoom/${teamId}/attempts/${itemId}-${option}`), (current) =>
+    current == null ? { itemId, option, correct, ts: serverTimestamp() } : undefined,
+  )
+  if (correct && last) await markEscaped(code, teamId)
+}
+
 // ---- Evaluación (lo escribe SOLO el facilitador, en reviews/ y adjustments/) ----
 
 // Evaluación de una pregunta de un equipo: { argumentOk: true | false | null } y/o

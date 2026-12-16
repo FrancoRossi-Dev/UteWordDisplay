@@ -2,8 +2,8 @@
 // Las usan el celular (02-diseno-tecnico §6), la presentación y el panel. `now` y los
 // datos de la partida llegan siempre por parámetro.
 import { CONFIG } from './content.js'
-import { stageOf } from './scoring.js'
-import { getTeams } from './teams.js'
+import { escapeOrder, finalRoomStep, stageOf } from './scoring.js'
+import { getTeams, teamCountOf } from './teams.js'
 
 const list = (v) => (v ? Object.values(v) : [])
 const byTs = (a, b) => (a.ts ?? 0) - (b.ts ?? 0)
@@ -13,6 +13,9 @@ export const challengesOf = (game) => list(game?.challenges)
 
 // Puntos con signo, con el signo menos tipográfico: +4, −3, 0.
 export const formatPoints = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')
+
+// Puesto como ordinal: 1 → "1.º".
+export const ordinal = (n) => `${n}.º`
 
 // Temporizador: cuenta regresiva desde `desde` (marca del servidor). Sin `desde` o sin
 // hora del servidor muestra el tiempo completo. "agotado" usa el mismo criterio que
@@ -74,7 +77,8 @@ export function phoneState(game, teamId, deviceId) {
 
 // Avance de un equipo para la presentación y el panel (spec §5): una marca por pregunta
 // más la sala final ("hecha" / "actual" / "pendiente") y el estado en texto. Nunca dice
-// si acertó o no.
+// si acertó o no: en la sala final solo el paso ("Sala final: paso K de N") y, al
+// escapar, el puesto ("¡Escapó! (1.º)").
 export function teamProgress(game, teamId) {
   const status = game?.session?.status ?? 'lobby'
   if (status === 'lobby') return { marcas: [], estado: 'Esperando inicio' }
@@ -87,9 +91,15 @@ export function teamProgress(game, teamId) {
     team?.finishedAt != null ? 'hecha' : enSalaFinal ? 'actual' : 'pendiente',
   ]
   let estado
-  if (team?.finishedAt != null) estado = '¡Escapó!'
-  else if (enSalaFinal) estado = 'Sala final'
-  else {
+  if (team?.finishedAt != null) {
+    const puesto = escapeOrder(game.teams).indexOf(teamId) + 1
+    estado = `¡Escapó! (${ordinal(puesto)})`
+  } else if (enSalaFinal) {
+    const pasos = teamCountOf(game?.config)
+    const { stepIndex } = finalRoomStep(pasos, game?.finalRoom?.[teamId]?.attempts)
+    // Resolvió todo pero todavía no llegó finishedAt (un instante): queda en el último paso.
+    estado = `Sala final: paso ${Math.min(stepIndex + 1, pasos)} de ${pasos}`
+  } else {
     const stage = stageOf(currentQuestion(game, teamId)?.progress)
     if (stage === 'sin-mostrar' && index === 0) estado = 'Sin empezar'
     else if (stage === 'argumentando') estado = `Argumentando pregunta ${index + 1}`

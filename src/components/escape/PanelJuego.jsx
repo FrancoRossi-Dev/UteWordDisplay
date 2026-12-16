@@ -7,16 +7,16 @@ import { getTeams, teamPresence } from '../../escape/teams'
 import { useServerNow } from '../../escape/useServerNow'
 import PreguntaRevision from './PreguntaRevision'
 import TablaPuntajes from './TablaPuntajes'
+import SalaFinalPanel from './SalaFinalPanel'
 import Referencia from './Referencia'
 import './escape-comun.css'
 import './PanelJuego.css'
 
 const TODOS = 'todos'
 
-// Panel del facilitador con la partida en juego (spec §6.2 b, d y referencia; HU-5).
+// Panel del facilitador con la partida en juego (spec §6.2 b, c, d y referencia; HU-5).
 // Todo sale de la partida en vivo: los intentos y argumentos aparecen al instante, y el
-// puntaje se recalcula con cada evaluación. La sala final, el ranking final y el
-// desempate llegan en F7–F8.
+// puntaje se recalcula con cada evaluación. El ranking final y el desempate llegan en F8.
 export default function PanelJuego({ codigo, datos }) {
   const ahora = useServerNow(1000)
   const [filtro, setFiltro] = useState(TODOS)
@@ -85,6 +85,8 @@ export default function PanelJuego({ codigo, datos }) {
           )
         })}
       </div>
+
+      <SalaFinalPanel datos={datos} ajustes={ajustes} />
 
       <TablaPuntajes
         filas={filas}

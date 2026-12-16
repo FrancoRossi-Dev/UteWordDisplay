@@ -175,15 +175,32 @@ describe('teamProgress (avance en la presentación)', () => {
     expect(teamProgress(partida({ progress: { q1: { shownAt: 1 } } }), 'team2').estado).toBe('Pregunta 1 de 3')
   })
 
-  it('sala final y escapó', () => {
+  it('sala final: "Sala final: paso K de N" (N = cantidad de equipos)', () => {
     expect(teamProgress(partida({ team: { currentIndex: 3 } }), 'team2')).toEqual({
       marcas: ['hecha', 'hecha', 'hecha', 'actual'],
-      estado: 'Sala final',
+      estado: 'Sala final: paso 1 de 3',
     })
+    const intentos = { a: { itemId: 'puerta', option: 'A', correct: false, ts: 1 }, b: { itemId: 'puerta', option: 'B', correct: true, ts: 2 } }
+    const g = { ...partida({ team: { currentIndex: 3 } }), finalRoom: { team2: { attempts: intentos } } }
+    expect(teamProgress(g, 'team2').estado).toBe('Sala final: paso 2 de 3')
+    // Resolvió todo pero finishedAt todavía no llegó: se queda en el último paso.
+    const todo = {
+      ...intentos,
+      c: { itemId: 'llave', option: 'C', correct: true, ts: 3 },
+      d: { itemId: 'candado', option: 'D', correct: true, ts: 4 },
+    }
+    expect(teamProgress({ ...g, finalRoom: { team2: { attempts: todo } } }, 'team2').estado).toBe('Sala final: paso 3 de 3')
+  })
+
+  it('escapó: "¡Escapó! (N.º)" con el puesto por finishedAt del servidor', () => {
     expect(teamProgress(partida({ team: { currentIndex: 3, finishedAt: 9 } }), 'team2')).toEqual({
       marcas: ['hecha', 'hecha', 'hecha', 'hecha'],
-      estado: '¡Escapó!',
+      estado: '¡Escapó! (1.º)',
     })
+    const g = partida({ team: { currentIndex: 3, finishedAt: 2000 } })
+    g.teams.team1 = { finishedAt: 1999 } // salió 1 ms antes
+    expect(teamProgress(g, 'team2').estado).toBe('¡Escapó! (2.º)')
+    expect(teamProgress(g, 'team1').estado).toBe('¡Escapó! (1.º)')
   })
 
   it('un currentIndex fuera de rango no genera marcas de más', () => {

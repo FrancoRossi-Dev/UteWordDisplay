@@ -1,0 +1,18 @@
+/* Sección "Sala final" del panel (prefijo sfp-). */
+.sfp { display: flex; flex-direction: column; gap: 0.8rem; font-family: sans-serif; }
+.sfp-encabezado { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.sfp h2 { font-size: 1.1rem; color: #222; }
+.sfp-resumen { font-size: 0.88rem; color: #555; }
+
+.sfp-tabla-contenedor { overflow-x: auto; }
+.sfp-tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.sfp-tabla th,
+.sfp-tabla td { padding: 0.5rem 0.6rem; border-bottom: 1px solid rgba(0, 0, 0, 0.08); text-align: left; }
+.sfp-tabla thead th { font-size: 0.78rem; color: #666; font-weight: 700; white-space: nowrap; }
+.sfp-tabla tbody th { font-weight: 700; color: var(--color-primary); white-space: nowrap; }
+
+.sfp-fila--afuera td { color: #888; }
+.sfp-fila--jugando .sfp-estado { font-weight: 700; color: var(--color-accent); }
+.sfp-fila--escapo .sfp-estado { font-weight: 700; color: #15803d; }
+.sfp-actual { color: #444; }
+.sfp-errores { font-variant-numeric: tabular-nums; white-space: nowrap; }

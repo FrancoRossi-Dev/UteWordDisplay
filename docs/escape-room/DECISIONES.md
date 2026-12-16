@@ -117,3 +117,17 @@ Rama `feat/escape-ajustes`, sobre F5. Cambia una premisa de los documentos: `con
 8. **Tabla de puntajes en orden de ranking** (`ranking` de F1: los que escaparon primero, después por puntaje). El podio y el desempate siguen siendo F8.
 9. **Columnas y filtro:** columnas de al menos 340 px, tres a la vista y desplazamiento horizontal con más equipos; el filtro "Ver" muestra un solo equipo. Los dos argumentos se apilan cuando la tarjeta es angosta (consulta de contenedor, no de ventana).
 10. **Referencia plegable** con las correctas, los argumentos de referencia y la opción correcta de cada categoría de la sala final, indicando qué equipo la recibe.
+
+## F7 · Sala final
+
+1. **`salaFinal.js`** concentra lo que calculan el celular y el panel en la sala final (vista, elección, filas del panel, puesto), sin React ni Firebase, con tests. Importa `juego.js` y no al revés: `teamProgress` usa directamente `finalRoomStep` y `escapeOrder`, para no armar una dependencia circular.
+2. **Clave de cada elección = `{categoría}-{opción}`** (`finalRoom/{equipo}/attempts/puerta-A`), no un `push` como dice 02 §4.5. Es el mismo criterio que los intentos de las preguntas (F5): un doble toque o un reenvío deja un solo registro y no resta dos veces. Todo lo que lee los intentos usa `Object.values`, así que la clave no cambia nada más.
+3. **`submitItemChoice` recibe el resultado de `choiceFor`** (`{ itemId, option, correct, last }`): el celular decide si es correcta y si es la última categoría con el contenido de `content.js`; la base solo guarda. Si es correcta y es la última, `markEscaped` escribe `finishedAt` con la hora del servidor, una sola vez (transacción).
+4. **Recuperación del escape:** si el equipo resolvió todas las categorías pero `finishedAt` no quedó guardado (se cortó la conexión entre las dos escrituras), el celular lo vuelve a intentar al mostrarse. Mientras tanto la presentación lo deja en el último paso, nunca en "paso N+1".
+5. **Selección + confirmación** ("Elegir esta opción"), igual que "Responder" en las preguntas. La spec dice "opciones como tarjetas" sin aclarar si un toque confirma; como cada error resta 3, se eligió no confirmar con un solo toque.
+6. **Avisos:** "No es esta · −3 puntos. Elijan otra." mientras el último intento del paso actual sea incorrecto; "¡Correcto!" después de un acierto, hasta la próxima elección. Un intento de otra categoría (no debería pasar desde la interfaz) resta pero no muestra aviso.
+7. **Ítem encontrado:** "Su equipo encontró {categoría}:" + emoji y nombre, con el detalle (grabado) en una segunda línea. Indica la categoría para que el equipo sepa en qué paso usarlo.
+8. **Pantalla de finalización:** "¡Escaparon! Salieron en el puesto N.º X." como dice la spec, y "Esperen a que el facilitador cierre el desafío." Sin puntajes.
+9. **Puesto:** posición en `escapeOrder` (por `finishedAt` del servidor; a igual hora, por número de equipo). Formato "1.º" (`ordinal`) en la presentación y en el panel.
+10. **Panel, sección "Sala final":** una fila por equipo con el ítem que recibió, el estado ("Todavía en las preguntas" / "Paso K de N · categoría actual" / "¡Escapó! (N.º)") y las elecciones incorrectas con su descuento ("2 (−6)"). Va entre las columnas y la tabla de puntajes.
+11. **Pendiente para F8:** "Reiniciar partida" debe poner en `null` también `finalRoom` (ya está en 02 §4.5) y los `finishedAt` (se borran con `teams`).

@@ -15,14 +15,18 @@ import { usePresencia } from '../../escape/usePresencia'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
 import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
+import SalaFinal from '../../components/escape/SalaFinal'
+import { escapePosition } from '../../escape/salaFinal'
 import '../../components/escape/escape-comun.css'
+import '../../components/escape/SalaFinal.css'
 import './EscapeJuego.css'
 
 const ERROR_CONEXION = 'No pudimos conectarnos. Revisá la conexión e intentá de nuevo.'
 
 // Vista 3 · Cuestionario (celular del representante): elegir equipo, esperar el inicio y
-// responder y argumentar cada pregunta (spec §4 pasos 1 a 4; HU-1 a HU-4). La sala final
-// (F7), el desempate y el fin (F8) tienen por ahora un marcador provisorio.
+// responder y argumentar cada pregunta, la sala final y la pantalla de finalización
+// (spec §4 pasos 1 a 6; HU-1 a HU-4, HU-6). El desempate y el fin (F8) tienen por ahora
+// un marcador provisorio.
 export default function EscapeJuego() {
   const { codigo: param } = useParams()
   const codigo = normalizeCode(param)
@@ -84,22 +88,32 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
           ajustes={ajustes}
           ahora={ahora}
         />
+      ) : fase === 'sala-final' ? (
+        <SalaFinal codigo={codigo} teamId={teamId} datos={datos} ajustes={ajustes} />
+      ) : fase === 'escapamos' ? (
+        <Escaparon equipo={equipo} puesto={escapePosition(datos.teams, teamId)} />
       ) : (
         <section className="ej-centro">
           <p className="ej-equipo-etiqueta">Representante de</p>
           <p className="ej-equipo-nombre">{equipo.name}</p>
-          {fase === 'sala-final' && (
-            <>
-              <h1 className="ej-titulo">¡Llegaron a la sala final!</h1>
-              <p className="ej-texto">Esperen un momento: la sala final se habilita en breve.</p>
-            </>
-          )}
-          {fase === 'escapamos' && <h1 className="ej-titulo">¡Escaparon!</h1>}
           {fase === 'fin' && <h1 className="ej-titulo">El desafío terminó</h1>}
         </section>
       )}
       {import.meta.env.DEV && <DepuracionPuntaje datos={datos} teamId={teamId} ajustes={ajustes} ahora={ahora} />}
     </>
+  )
+}
+
+// Pantalla de finalización (spec §4 paso 6): el puesto de salida, sin puntajes.
+function Escaparon({ equipo, puesto }) {
+  return (
+    <section className="pej sf-escaparon" aria-live="polite">
+      <p className="sf-escaparon-icono" aria-hidden="true">🎉</p>
+      <p className="ej-equipo-etiqueta">{equipo.name}</p>
+      <h1 className="sf-escaparon-titulo">¡Escaparon!</h1>
+      {puesto && <p className="sf-escaparon-puesto">Salieron en el puesto N.º {puesto}.</p>}
+      <p className="ej-texto">Esperen a que el facilitador cierre el desafío.</p>
+    </section>
   )
 }
 
@@ -118,7 +132,8 @@ function DepuracionPuntaje({ datos, teamId, ajustes, ahora }) {
   return (
     <p className="ej-depuracion" aria-hidden="true">
       Depuración · puntaje {formatPoints(total)} (aciertos {formatPoints(subtotals.aciertos)}, errores{' '}
-      {formatPoints(subtotals.errores)}, tiempo {formatPoints(subtotals.tiempo)})
+      {formatPoints(subtotals.errores)}, tiempo {formatPoints(subtotals.tiempo)}, sala final{' '}
+      {formatPoints(subtotals.salaFinal)})
     </p>
   )
 }

@@ -402,3 +402,50 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F6.
 - F7: sala final (reemplaza "¡Llegaron a la sala final!"); el panel suma la sección de la sala final.
+
+## F7 · Sala final — ESTADO: en revisión
+
+Rama `feat/escape-f7-sala-final`, sobre `feat/escape-f6-panel`.
+
+### Tareas
+- [x] `salaFinal.js` (puro, con tests): `escapePosition`, `finalRoomView`, `choiceFor`, `finalRoomRows`, `finalRoomStatus`
+- [x] `juego.js`: `ordinal`; `teamProgress` muestra "Sala final: paso K de N" y "¡Escapó! (N.º)"
+- [x] `escapeDb.js`: `submitItemChoice` (clave categoría + opción, transacción) y `markEscaped` (`finishedAt` una sola vez)
+- [x] `SalaFinal` en el celular: ítem encontrado fijo arriba, pasos resueltos, "Paso K de N", opciones como tarjetas, "No es esta · −3 puntos" / "¡Correcto!"
+- [x] Pantalla de finalización "¡Escaparon! Salieron en el puesto N.º X." (sin puntajes)
+- [x] `SalaFinalPanel` en el panel (spec §6.2 c): ítem recibido, paso y categoría actual, elecciones incorrectas, puesto
+- [x] El indicador de depuración del celular suma el subtotal de la sala final
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (220 tests) C3 ✅ 100 % líneas · 97,1 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · reglas sin cambios
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-6 CA1: al terminar la última pregunta, el ítem encontrado siempre visible | cumple | navegador: barra fija arriba "Su equipo encontró la puerta: 🚪 Puerta azul" (capturas 41–43) |
+| HU-6 CA2: categorías en orden, una por paso, tantas como equipos | cumple | `finalRoomView` / `finalRoomStep` con 2 y 6 equipos (tests); "Paso 1 de 3" en el navegador |
+| HU-6 CA3: incorrecta resta 3 y deshabilita; correcta pasa al paso siguiente | cumple | integración + navegador (capturas 41, 42); el −3 entra en el puntaje (columna "Sala final") |
+| HU-6 CA4: al acertar la última, escapa y ve su puesto | cumple | integración + navegador: "Salieron en el puesto N.º 2." (captura 45) |
+| HU-6 CA5: el equipo k recibe el ítem de la categoría k | cumple | tests con 2 y 6 equipos; panel: puerta / llave / candado (captura 44) |
+| HU-1 CA2: recargar vuelve al mismo paso | cumple | navegador: tras recargar, paso 2 con la opción descartada y su aviso (captura 43) |
+| Puesto correcto aunque escapen con 1 s de diferencia | cumple | tests (1 ms de diferencia) + integración: dos escapes simultáneos a 7 ms → 2.º y 3.º según `finishedAt` |
+| Con 2 y 6 equipos, cantidad de pasos e ítem de cada equipo correctos | cumple | `salaFinal.test.js` (`it.each([2, 6])`) |
+| Presentación: "Sala final: paso K de N" y "¡Escapó! (N.º)" | cumple | navegador (capturas 46, 47) |
+| Panel: sección de la sala final | cumple | navegador (captura 44) |
+| Doble toque no genera dos elecciones | cumple | integración (dos envíos simultáneos → 1 registro) + navegador (doble clic en "Elegir esta opción" → 5 registros, sin duplicados) |
+
+### Verificación manual (para el humano)
+1. Partida de 3 equipos con 3 celulares; llevar a los 3 hasta "Ir a la sala final".
+2. Cada celular muestra arriba su ítem (equipo 1 la puerta, 2 la llave, 3 el candado). Leerlos en voz alta.
+3. Un equipo elige mal dos veces: ve "No es esta · −3 puntos", la tarjeta queda tachada, y en el panel aparecen "2 (−6)" y el total.
+4. Recargar un celular a mitad de la sala final: vuelve al mismo paso.
+5. Escapar con dos equipos: los celulares muestran el puesto; la presentación, "¡Escapó! (1.º)" / "(2.º)"; el panel, el puesto en la sección "Sala final".
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Integración (`escapeDb.js` real): 12/12. Doble envío, avance de pasos, `finishedAt` solo al final y una sola vez, dos escapes simultáneos, sección del panel y ranking.
+- Navegador: un celular real (equipo 1) y dos equipos simulados escribiendo en el emulador. Dos errores, recarga, escape en 2.º puesto con doble clic, panel y presentación en vivo. Sin errores en la consola. Capturas 41–47.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F7.
+- F8: ranking final, desempate, podio, "Finalizar desafío" y "Reiniciar partida" (que también debe borrar `finalRoom`).

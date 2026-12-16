@@ -34,6 +34,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F5 · Cuestionario ★ | 16/12/2026 | Responder y argumentar en el celular con temporizadores, avance en la presentación | 169 + 16 de reglas |
 | Ajustes (pedido extra) | 16/12/2026 | Tiempos y puntos editables desde una pantalla, copiados en cada partida al iniciar | 184 + 16 de reglas |
 | F6 · Panel en vivo | 16/12/2026 | El facilitador ve cada intento y argumento en vivo, evalúa, anula penalizaciones y ajusta puntos | 207 + 16 de reglas |
+| F7 · Sala final | 16/12/2026 | Cada equipo recibe un ítem, los comparten en voz alta y escapan eligiendo en orden; puesto de salida en el celular, la presentación y el panel | 220 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -87,6 +88,15 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Pensado para la notebook del facilitador:** con 6 equipos a 1280 px se ven 3 columnas y el resto con desplazamiento; un filtro deja ver un solo equipo.
 - Una referencia plegable con las respuestas y la sala final, para ayudar a un equipo trabado.
 - Capturas 35–40.
+
+### F7 · Sala final
+- **El cierre obliga a hablar entre equipos:** cada equipo termina el cuestionario con un solo ítem (la puerta, la llave, el código del candado…) y para escapar necesita la respuesta de todas las categorías. El ítem propio queda fijo arriba de la pantalla, para leerlo en voz alta (captura 41).
+- **Adivinar cuesta:** cada elección incorrecta resta 3 y la tarjeta queda tachada; el primer equipo en llegar decide si arriesga o espera a los demás.
+- **El puesto lo decide el servidor:** la hora de salida se guarda con el reloj de Firebase, no el del celular. En la prueba, dos equipos que escaparon a 7 ms de distancia quedaron en el orden correcto.
+- **Mismo blindaje que en F5:** cada elección se guarda con «categoría + opción» como clave; un doble clic en la prueba no generó registros de más. Recargar el celular deja al equipo en el mismo paso (captura 43).
+- **Caso borde pensado de antemano:** si la conexión se corta justo entre el último acierto y la hora de salida, el celular vuelve a registrarla al reconectarse.
+- La presentación solo muestra el paso («Sala final: paso 1 de 3») y el puesto («¡Escapó! (2.º)»), nunca los ítems ni los errores (capturas 46–47). El panel sí muestra todo (captura 44).
+- Capturas 41–47.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -158,6 +168,13 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 38 | `38-puntajes-y-ajustes-realizados.jpg` | Tabla de puntajes con desglose y el ajuste registrado con su motivo y hora | F6 |
 | 39 | `39-panel-6-equipos-a-1280px.jpg` | 6 equipos a 1280 px: 3 columnas a la vista y barra de desplazamiento | F6 |
 | 40 | `40-panel-referencia.jpg` | Referencia abierta: correctas, argumentos y sala final | F6 |
+| 41 | `41-celular-sala-final-eleccion-incorrecta.jpg` | Celular en la sala final: ítem encontrado fijo arriba, «No es esta · −3 puntos» y la tarjeta tachada | F7 |
+| 42 | `42-celular-sala-final-paso-2-correcto.jpg` | «¡Correcto!», paso resuelto arriba y paso 2 (la llave) | F7 |
+| 43 | `43-celular-sala-final-tras-recargar.jpg` | Después de recargar: mismo paso, opción descartada y aviso | F7 |
+| 44 | `44-panel-seccion-sala-final.jpg` | Panel: sección «Sala final» (ítem, paso, errores, «¡Escapó! (1.º)») y puntajes con la columna de sala final | F7 |
+| 45 | `45-celular-escaparon-puesto-2.jpg` | Pantalla de finalización: «¡Escaparon! Salieron en el puesto N.º 2.» | F7 |
+| 46 | `46-presentacion-escapo-con-puesto.jpg` | Presentación con dos equipos escapados y su puesto | F7 |
+| 47 | `47-presentacion-sala-final-paso.png` | Tarjetas de la presentación: «¡Escapó! (2.º)», «(1.º)» y «Sala final: paso 1 de 3» | F7 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 
