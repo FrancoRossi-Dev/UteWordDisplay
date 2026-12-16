@@ -19,8 +19,8 @@ export function isLate(q, now, time) {
   return answerLate || argumentLate
 }
 
-// Desglose de una pregunta: lo comparten questionPoints y computeScore.
-function questionParts(q, review, now, { points, time }) {
+// Desglose de una pregunta: lo comparten questionPoints, computeScore y el panel.
+export function questionParts(q, review, now, { points, time }) {
   if (!q) return { aciertos: 0, argumentos: 0, errores: 0, tiempo: 0 }
   return {
     aciertos: q.correctAt != null ? points.correct : 0,

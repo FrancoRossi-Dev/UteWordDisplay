@@ -276,7 +276,7 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 - Ver `DECISIONES.md` §F4.
 - F5: preguntas en el celular con temporizadores (reemplaza "¡El desafío comenzó!").
 
-## F5 · Cuestionario con temporizadores ★ — ESTADO: en revisión (esperando el control humano)
+## F5 · Cuestionario con temporizadores ★ — ESTADO: aprobada por el responsable (16/12/2026)
 
 ### Tareas
 - [x] `juego.js` (puro, con tests): `phoneState` (movido desde `teams.js`), `currentQuestion`, `timerState`, `teamProgress`, `formatPoints`, `wrongOptions`, `lastAttemptWrong`, `correctOption`, `answerWasLate`
@@ -355,3 +355,50 @@ C1 ✅ C2 ✅ (184 tests) C3 ✅ 100 % líneas · 98 % ramas C4 ✅ C5 ✅ C6 �
 3. Iniciarla y, con un celular, responder mal → "Incorrecta · −2 puntos", temporizador desde 1:30.
 4. Con esa partida en juego, volver a cambiar los ajustes → la partida no cambia.
 5. "Restaurar valores originales" → la próxima partida vuelve a 1:00 y −3.
+
+## F6 · Panel en vivo y evaluación — ESTADO: en revisión
+
+Rama `feat/escape-f6-panel`, sobre `feat/escape-ajustes` (que incluye F5).
+
+### Tareas
+- [x] `panel.js` (puro, con tests): `cardState`, `reviewCard`, `sortReviewCards`, `teamCards`, `pendingReviews`, `scoreRows`, `adjustmentList`, `validateAdjustment`, `formatElapsed`, `formatClock`
+- [x] `scoring.js`: se exporta `questionParts` (desglose por pregunta para las tarjetas)
+- [x] `escapeDb.js`: `setReview`, `addAdjustment`
+- [x] Componentes: `PreguntaRevision`, `TablaPuntajes` (con "Ajustar puntos"), `Referencia`, `PanelJuego`
+- [x] `EscapeFacilitador`: el panel reemplaza el marcador "El desafío está en juego"; ancho completo en juego
+- [x] `CONFIG.adjustment` (máximo ±50 y 120 caracteres de motivo)
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (207 tests) C3 ✅ 100 % líneas · 97,2 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · reglas sin cambios
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-5 CA1: cada intento y argumento aparece en el panel en < 2 s | cumple | navegador: el intento del celular apareció en la tarjeta en menos de 1 s (onValue) |
+| HU-5 CA2: argumento junto al de referencia; sin referencia → "Sin argumento de referencia" | cumple | navegador (captura 35); el texto alternativo está en `PreguntaRevision` |
+| HU-5 CA3: "Aprobar (+6)" / "No aprobar (0)" se pueden cambiar y el total se recalcula al instante | cumple | integración (aprobar → +6, cambiar → vuelve) + navegador: total actualizado en 16 ms |
+| HU-5 CA4: "Anular penalización" quita el −3 y se puede deshacer | cumple | integración + navegador (captura 36: "Deshacer") |
+| HU-5 CA5: "Ajustar puntos" exige valor y motivo | cumple | `validateAdjustment` (tests) + navegador (captura 37) |
+| HU-17 CA2: el panel muestra todas las correctas | cumple | "Correctas: B (…) · D (…)" en cada tarjeta y en la referencia |
+| Estados Respondiendo → Argumentando → Por evaluar → Evaluada; por evaluar arriba con contador | cumple | `sortReviewCards` (tests) + navegador |
+| La tarjeta que cambia de estado se destaca con una animación CSS | cumple | la clave de la tarjeta incluye el estado: al cambiar se vuelve a montar con la animación |
+| Con 6 equipos, usable a 1280 px | cumple | navegador con la página a 1280 px: 3 columnas a la vista y desplazamiento horizontal (captura 39); filtro "Ver" para un solo equipo |
+| Cambiar una evaluación actualiza el total en < 1 s | cumple | 16 ms medido en el navegador |
+| Tests mínimos: `sortReviewCards` | cumple | `panel.test.js` |
+
+### Verificación manual (para el humano)
+1. Iniciar una partida con 2 celulares. En el panel, cada intento aparece con su hora y el tiempo corre en vivo.
+2. Cuando un equipo envía el argumento: la tarjeta pasa arriba como "Por evaluar" y el contador sube. Comparar con el argumento de referencia y "Aprobar (+6)"; cambiar a "No aprobar (0)" y ver el total.
+3. Dejar vencer un tiempo: aparece "Fuera de tiempo · −3". "Anular penalización" y después "Deshacer".
+4. "Ajustar puntos" en la tabla: intentar guardar vacío (pide valor y motivo), después +2 con un motivo → aparece en "Ajustes realizados".
+5. Abrir "Referencia" y comprobar las correctas, los argumentos y la sala final.
+6. En una notebook de 1280 px con 6 equipos: desplazar las columnas y usar "Ver" para un equipo.
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Integración (`escapeDb.js` real): 6/6. Aprobar, cambiar a no aprobar, anular y deshacer la penalización (conservando la evaluación), dos ajustes; el total y el contador en cada paso.
+- Navegador: un celular real y un equipo simulado escribiendo en el emulador. Intento en vivo, evaluación (16 ms hasta el nuevo total), anulación, ajuste con validación, referencia, y una partida de 6 equipos a 1280 px con el filtro. Sin errores en la consola. Capturas 35–40.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F6.
+- F7: sala final (reemplaza "¡Llegaron a la sala final!"); el panel suma la sección de la sala final.

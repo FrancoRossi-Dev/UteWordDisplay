@@ -95,7 +95,12 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Pantalla `/escape/ajustes` (PIN), guardado en `escape/bank/settings` (sin cambiar reglas), copia en cada partida al iniciar, `CONFIG` como valores por defecto y de respaldo.
 - Pruebas: 184 tests, integración en el emulador 11/11 y recorrido en Chrome. Capturas 30–34.
 
+### F5 aprobada · F6 · Panel en vivo y evaluación (`feat/escape-f6-panel`, sobre `feat/escape-ajustes`)
+- El responsable aprobó F5 y pidió seguir con F6.
+- Panel con una columna por equipo, tarjetas por pregunta (intentos con hora, tiempos en vivo, argumento junto al de referencia, aprobar / no aprobar, anular penalización), contador "por evaluar", tabla de puntajes con "Ajustar puntos" y referencia plegable.
+- Pruebas: 207 tests, integración 6/6 y demo en Chrome (evaluación reflejada en el total en 16 ms; 6 equipos a 1280 px). Capturas 35–40.
+
 ### Pendiente
-1. **Control humano de F5 (★):** probar con celulares reales y validar los tiempos (1 y 4 minutos) y los textos. Pasos en `PROGRESO.md` §F5. Ahora los tiempos se pueden ajustar desde `/escape/ajustes` sin redesplegar. F6 empieza cuando esté aprobada.
-2. Revisar Ajustes (`PROGRESO.md` §Ajustes).
-3. Abrir los PRs F0 → F5 y Ajustes en orden.
+1. Revisar F6 (no es ★; pasos en `PROGRESO.md` §F6) y Ajustes (§Ajustes).
+2. Siguiente: **F7 · Sala final**.
+3. Abrir los PRs en orden: F0 → F5, Ajustes, F6.

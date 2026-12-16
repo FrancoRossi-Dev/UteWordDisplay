@@ -35,7 +35,5 @@
 .efa-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .efa-acciones .esc-btn { text-decoration: none; }
 
-.efa-en-juego { display: flex; flex-direction: column; gap: 0.6rem; }
-.efa-en-juego h2 { font-size: 1.1rem; color: #222; }
-.efa-ayuda { color: #555; }
-.efa-equipos { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+/* Con la partida en juego el panel usa todo el ancho (columnas por equipo). */
+.efa-contenido--juego { max-width: 1600px; }

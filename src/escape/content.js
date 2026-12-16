@@ -55,6 +55,9 @@ export const CONFIG = {
     wrongItem: -3,    // cada elección incorrecta en la sala final (automático)
   },
 
+  // "Ajustar puntos" del panel: valor entero distinto de 0, hasta ±maxPoints, con motivo.
+  adjustment: { maxPoints: 50, maxReasonLength: 120 },
+
   // Rangos permitidos en "Ajustes" (enteros). Las penalizaciones se escriben en positivo
   // ("resta 3") y se guardan en negativo.
   settingsLimits: {

@@ -322,6 +322,17 @@ export const advance = (code, teamId, nextIndex) =>
     (current ?? 0) < nextIndex ? nextIndex : undefined,
   )
 
+// ---- Evaluación (lo escribe SOLO el facilitador, en reviews/ y adjustments/) ----
+
+// Evaluación de una pregunta de un equipo: { argumentOk: true | false | null } y/o
+// { timeoutWaived: boolean }. Se puede cambiar cuantas veces haga falta (HU-5 CA3, CA4).
+export const setReview = (code, teamId, challengeId, partial) =>
+  update(ref(db, `${GAMES}/${code}/reviews/${teamId}/${challengeId}`), partial)
+
+// "Ajustar puntos": suma o resta con un motivo (validateAdjustment antes).
+export const addAdjustment = (code, teamId, points, reason) =>
+  push(ref(db, `${GAMES}/${code}/adjustments/${teamId}`), { points, reason, ts: serverTimestamp() })
+
 // ¿Existe una partida vigente con ese código? (para el campo "Código de partida")
 export async function gameExists(code) {
   try {

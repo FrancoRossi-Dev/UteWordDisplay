@@ -1,0 +1,82 @@
+/* Tarjeta de revisión del panel (prefijo prv-). */
+.prv {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  font: 0.88rem/1.4 sans-serif;
+  color: #1a1a1a;
+  animation: prv-destello 1.2s ease-out;
+}
+
+.prv--por-evaluar {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(240, 130, 25, 0.18);
+}
+.prv--evaluada { background: #fafafa; }
+
+.prv-encabezado { display: flex; align-items: center; gap: 0.5rem; }
+.prv-numero { font-weight: 700; color: var(--color-primary); }
+.prv-estado {
+  font: 700 0.72rem/1 sans-serif;
+  padding: 0.3rem 0.5rem;
+  border-radius: 999px;
+  background: #eef3fb;
+  color: var(--color-primary);
+}
+.prv-estado--argumentando { background: #f3eefb; color: #5b21b6; }
+.prv-estado--por-evaluar { background: #fff4e5; color: #7a3d00; }
+.prv-estado--evaluada { background: #ecfdf3; color: #15803d; }
+.prv-puntos { margin-left: auto; font: 700 0.95rem/1 ui-monospace, Consolas, monospace; }
+
+.prv-pregunta { color: #333; }
+.prv-correctas { font-size: 0.8rem; color: #15803d; }
+
+.prv-intentos { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; font-size: 0.82rem; }
+.prv-intento--mal { color: #b91c1c; }
+.prv-intento--bien { color: #15803d; font-weight: 700; }
+.prv-hora { color: #777; font-weight: 400; }
+
+.prv-dato { color: #444; }
+
+.prv-argumentos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.prv-argumento { background: #f6f8fc; border-radius: 8px; padding: 0.5rem 0.6rem; }
+.prv-argumento--referencia { background: #f4f4f4; }
+.prv-argumento-titulo { font: 700 0.75rem/1.3 sans-serif; color: #555; margin-bottom: 0.2rem; }
+.prv-argumento-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prv-argumento--referencia .prv-argumento-texto { color: #555; font-size: 0.82rem; }
+
+.prv-tiempo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: #fff4e5;
+  color: #7a3d00;
+  font-weight: 700;
+}
+.prv-tiempo--anulada { background: #f1f1f1; color: #666; text-decoration: line-through; }
+.prv-tiempo--anulada .esc-btn { text-decoration: none; }
+.prv-boton-chico { min-height: 30px; padding: 0.2rem 0.6rem; font-size: 0.78rem; }
+
+.prv-evaluacion { display: flex; gap: 0.4rem; }
+.prv-evaluacion .esc-btn { flex: 1; min-height: 36px; font-size: 0.85rem; }
+.prv-aprobar.prv-elegido { background: #15803d; border-color: #15803d; color: #fff; }
+.prv-no-aprobar.prv-elegido { background: #555; border-color: #555; color: #fff; }
+
+@keyframes prv-destello {
+  0% { box-shadow: 0 0 0 4px rgba(0, 76, 186, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 76, 186, 0); }
+}
+
+/* En columnas angostas, los dos argumentos uno debajo del otro (depende del ancho de la
+   tarjeta, no de la ventana). */
+.prv { container-type: inline-size; }
+@container (max-width: 460px) {
+  .prv-argumentos { grid-template-columns: 1fr; }
+}

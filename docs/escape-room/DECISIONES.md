@@ -105,3 +105,15 @@ Rama `feat/escape-ajustes`, sobre F5. Cambia una premisa de los documentos: `con
 7. **"Restaurar valores originales"** borra `escape/bank/settings` (después de confirmar). **"Restaurar preguntas originales"** ahora usa `update` y no toca los ajustes; la siembra del banco también los conserva.
 8. **Pantalla `/escape/ajustes`** con PIN y entrada "Ajustes" en la barra lateral. La antesala muestra un resumen ("Responder 1:30 · … · error −2 …") con el link "Cambiar", y el panel muestra los de la partida en juego.
 9. **Pendiente para F8:** `resetGame` tiene que poner en `null` también `settings`, para que al volver a iniciar se copien los ajustes vigentes.
+## F6 · Panel en vivo y evaluación
+
+1. **`panel.js`** concentra lo que calcula el panel (tarjetas, orden, contador, tabla, validación del ajuste), sin React ni Firebase, con tests. `scoring.js` exporta `questionParts` para que la tarjeta muestre el mismo desglose que suma el total.
+2. **Orden de las tarjetas** (02 §6 no fija el orden dentro de cada grupo): "por evaluar" de la que espera hace más tiempo a la más nueva (es la cola del facilitador); en curso y evaluadas, la más reciente arriba; a igualdad, por número de pregunta.
+3. **Solo hay tarjeta de las preguntas que el equipo ya vio** (`shownAt`): un equipo sin empezar muestra "Todavía no vio ninguna pregunta.".
+4. **El tiempo corre en vivo** en las tarjetas en curso con `useServerNow(1000)`: el −3 aparece en el panel en el mismo segundo en que se vence en el celular (HU-4 CA5).
+5. **La animación al cambiar de estado** se logra con la clave `{pregunta}-{estado}`: la tarjeta se vuelve a montar y corre la animación CSS. No se guarda nada extra.
+6. **Una evaluación se puede cambiar libremente** (`update` parcial): aprobar, no aprobar y anular/deshacer la penalización son independientes. No hay botón para volver a "por evaluar" (no lo pide la spec).
+7. **"Ajustar puntos"**: entero con signo (acepta `+`, `-` y el `−` tipográfico), distinto de 0, hasta ±50 (`CONFIG.adjustment`), motivo obligatorio de hasta 120 caracteres. Los ajustes no se editan ni se borran: para corregir uno se hace otro ajuste en sentido contrario (queda el registro de ambos en "Ajustes realizados").
+8. **Tabla de puntajes en orden de ranking** (`ranking` de F1: los que escaparon primero, después por puntaje). El podio y el desempate siguen siendo F8.
+9. **Columnas y filtro:** columnas de al menos 340 px, tres a la vista y desplazamiento horizontal con más equipos; el filtro "Ver" muestra un solo equipo. Los dos argumentos se apilan cuando la tarjeta es angosta (consulta de contenedor, no de ventana).
+10. **Referencia plegable** con las correctas, los argumentos de referencia y la opción correcta de cada categoría de la sala final, indicando qué equipo la recibe.

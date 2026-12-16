@@ -33,6 +33,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F4 · Antesala | 16/12/2026 | Configurar equipos, conectar celulares, presencia en vivo, iniciar copiando el banco | 148 + 16 de reglas |
 | F5 · Cuestionario ★ | 16/12/2026 | Responder y argumentar en el celular con temporizadores, avance en la presentación | 169 + 16 de reglas |
 | Ajustes (pedido extra) | 16/12/2026 | Tiempos y puntos editables desde una pantalla, copiados en cada partida al iniciar | 184 + 16 de reglas |
+| F6 · Panel en vivo | 16/12/2026 | El facilitador ve cada intento y argumento en vivo, evalúa, anula penalizaciones y ajusta puntos | 207 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -77,6 +78,15 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Robusto ante errores:** si un valor guardado está mal, se usa el original para ese campo.
 - Las penalizaciones se escriben en positivo («resta 2»): menos lugar para confundirse con el signo.
 - Capturas 30–34.
+
+### F6 · Panel en vivo y evaluación
+- F5 fue aprobada por el responsable antes de empezar.
+- **El facilitador ve el taller en tiempo real:** una columna por equipo con una tarjeta por pregunta, que va de «Respondiendo» a «Argumentando», «Por evaluar» y «Evaluada». Las que esperan evaluación suben arriba y un contador dice cuántas hay.
+- **Evaluar es comparar:** el argumento del equipo aparece al lado del argumento de referencia. «Aprobar (+6)» / «No aprobar (0)» se pueden cambiar, y el total se recalcula en el acto (medido: 16 ms).
+- **Criterio humano sobre las reglas automáticas:** «Anular penalización» (por ejemplo, si la culpa fue de la conexión) y «Ajustar puntos» con motivo obligatorio, que queda registrado.
+- **Pensado para la notebook del facilitador:** con 6 equipos a 1280 px se ven 3 columnas y el resto con desplazamiento; un filtro deja ver un solo equipo.
+- Una referencia plegable con las respuestas y la sala final, para ayudar a un equipo trabado.
+- Capturas 35–40.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -137,6 +147,17 @@ Capturas 30–34 (16/12/2026, emulador):
 | 32 | `32-ajustes-guardados.jpg` | Guardado: 1:30 para responder, resta 2 por error, «Se están usando valores modificados» | Ajustes |
 | 33 | `33-antesala-tiempos-y-puntos.jpg` | La antesala resume los tiempos y puntos que va a copiar la partida | Ajustes |
 | 34 | `34-celular-con-ajustes-modificados.png` | El celular con temporizador de 1:30 e «Incorrecta · −2 puntos» | Ajustes |
+
+Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
+
+| # | Archivo | Qué muestra | Etapa |
+|---|---|---|---|
+| 35 | `35-panel-argumento-por-evaluar.jpg` | Panel: «1 argumento por evaluar», intentos con hora, argumento junto al de referencia, «Fuera de tiempo · −3» | F6 |
+| 36 | `36-panel-evaluado-y-penalizacion-anulada.jpg` | La misma tarjeta aprobada, con la penalización anulada («Deshacer») y el contador en cero | F6 |
+| 37 | `37-ajustar-puntos-campos-obligatorios.jpg` | «Ajustar puntos» sin datos: pide el valor y el motivo | F6 |
+| 38 | `38-puntajes-y-ajustes-realizados.jpg` | Tabla de puntajes con desglose y el ajuste registrado con su motivo y hora | F6 |
+| 39 | `39-panel-6-equipos-a-1280px.jpg` | 6 equipos a 1280 px: 3 columnas a la vista y barra de desplazamiento | F6 |
+| 40 | `40-panel-referencia.jpg` | Referencia abierta: correctas, argumentos y sala final | F6 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 
