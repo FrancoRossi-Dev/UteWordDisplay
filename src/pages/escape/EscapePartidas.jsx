@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { activeGames, expiresText, formatDateTime, gameTitle, statusLabel } from '../../escape/partidas'
 import { createGame, deleteGame, ensureBankSeeded, listGames, sweepExpiredGames } from '../../escape/escapeDb'
@@ -28,12 +28,12 @@ export default function EscapePartidas() {
 }
 
 function ListaDePartidas() {
+  const navigate = useNavigate()
   const ahora = useServerNow(30_000)
   const [indice, setIndice] = useState(null)
   const [errorCarga, setErrorCarga] = useState(false)
   const [nombre, setNombre] = useState('')
   const [creando, setCreando] = useState(false)
-  const [creada, setCreada] = useState(null)
   const [errorAccion, setErrorAccion] = useState('')
   const [aEliminar, setAEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
@@ -63,8 +63,8 @@ function ListaDePartidas() {
     try {
       await ensureBankSeeded()
       const codigo = await createGame(nombre)
-      setCreada(codigo)
-      setNombre('')
+      navigate(`/escape/${codigo}/facilitador`) // HU-10 CA1: abre la antesala
+      return
     } catch (err) {
       console.error('No se pudo crear la partida', err)
       setErrorAccion(ERROR_GUARDADO)
@@ -78,7 +78,6 @@ function ListaDePartidas() {
     setErrorAccion('')
     try {
       await deleteGame(aEliminar.code)
-      if (creada === aEliminar.code) setCreada(null)
     } catch (err) {
       console.error('No se pudo eliminar la partida', err)
       setErrorAccion(ERROR_GUARDADO)
@@ -127,11 +126,7 @@ function ListaDePartidas() {
             {creando ? 'Creando…' : 'Crear partida'}
           </button>
         </div>
-        {creada && (
-          <p className="epa-creada" role="status">
-            Partida <strong>{creada}</strong> creada. Abrí la presentación para mostrar el QR.
-          </p>
-        )}
+        <p className="epa-ayuda">Al crearla se abre su antesala, para configurar los equipos.</p>
       </form>
 
       {errorAccion && (
@@ -149,7 +144,7 @@ function ListaDePartidas() {
         ) : (
           <ul className="epa-lista">
             {partidas.map((p) => (
-              <li key={p.code} className={`epa-item${p.code === creada ? ' epa-item--nueva' : ''}`}>
+              <li key={p.code} className="epa-item">
                 <span className="epa-codigo" aria-label={`Código ${p.code.split('').join(' ')}`}>
                   {p.code}
                 </span>
@@ -161,14 +156,9 @@ function ListaDePartidas() {
                 </div>
                 <span className={`epa-estado epa-estado--${p.status ?? 'lobby'}`}>{statusLabel(p.status)}</span>
                 <div className="epa-acciones">
-                  <button
-                    type="button"
-                    className="esc-btn"
-                    disabled
-                    title="El panel del facilitador llega en la próxima etapa."
-                  >
+                  <Link className="esc-btn esc-btn--primario" to={`/escape/${p.code}/facilitador`}>
                     Abrir panel
-                  </button>
+                  </Link>
                   <Link className="esc-btn" to={`/escape/${p.code}`} target="_blank" rel="noopener">
                     Abrir presentación
                   </Link>

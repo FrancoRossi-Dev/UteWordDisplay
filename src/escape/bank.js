@@ -1,6 +1,6 @@
 // Banco de preguntas: funciones PURAS (sin Firebase). escapeDb.js las usa para leer y
 // escribir escape/bank, y el editor para mostrar la lista (02-diseno-tecnico §4.4 y §4.5).
-import { CONFIG } from './content.js'
+import { CONFIG, validateChallenge } from './content.js'
 
 const KEYS = CONFIG.editor.optionKeys
 const ORDER_LAST = Number.POSITIVE_INFINITY
@@ -69,6 +69,35 @@ export function buildDefaultBank(challenges, tiebreaker) {
     challenges: Object.fromEntries(
       challenges.map((c, order) => [c.id, { ...toBankChallenge(c), order }]),
     ),
+    tiebreaker: toBankChallenge(tiebreaker),
+  }
+}
+
+// "Iniciar desafío": el banco (escape/bank, tal como se lee) → copia de la partida:
+// `challenges` es un array ya ordenado con el id de cada pregunta y sin `order` ni
+// `updatedAt` (02 §5). Si el banco está vacío o tiene algo inválido, devuelve
+// { error } en español y la partida no se inicia.
+export function buildGameCopy(bankNode) {
+  const list = sortChallenges(bankNode?.challenges)
+  const { minQuestions, maxQuestions } = CONFIG.editor
+  if (list.length < minQuestions) {
+    return { error: 'El banco no tiene preguntas. Agregá al menos una en «Preguntas».' }
+  }
+  if (list.length > maxQuestions) {
+    return { error: `El banco tiene ${list.length} preguntas y el máximo es ${maxQuestions}. Quitá algunas en «Preguntas».` }
+  }
+  for (const [i, c] of list.entries()) {
+    const { errors } = validateChallenge(c)
+    if (errors.length > 0) {
+      return { error: `La pregunta ${i + 1} del banco tiene errores (${errors[0]}). Corregila en «Preguntas».` }
+    }
+  }
+  const tiebreaker = bankNode?.tiebreaker
+  if (!tiebreaker || validateChallenge(tiebreaker).errors.length > 0) {
+    return { error: 'La pregunta de desempate tiene errores. Corregila en «Preguntas».' }
+  }
+  return {
+    challenges: list.map((c) => ({ id: c.id, ...toBankChallenge(c) })),
     tiebreaker: toBankChallenge(tiebreaker),
   }
 }

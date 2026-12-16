@@ -27,7 +27,7 @@
 .epa-etiqueta { font-weight: 700; font-size: 0.95rem; }
 .epa-crear-fila { display: flex; gap: 0.6rem; }
 .epa-crear-fila .esc-campo { flex: 1; }
-.epa-creada { color: #15803d; font-weight: 600; }
+.epa-ayuda { font-size: 0.85rem; color: #666; }
 
 .epa-seccion { display: flex; flex-direction: column; gap: 0.8rem; }
 .epa-seccion h2 { font-size: 1.15rem; color: #222; }
@@ -46,12 +46,6 @@
   border-radius: 12px;
   background: #fff;
   border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.epa-item--nueva {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(240, 130, 25, 0.2);
-  animation: esc-aparecer 0.3s ease-out;
 }
 
 .epa-codigo {

@@ -2,14 +2,17 @@ import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { gameTitle } from '../../escape/partidas'
+import { getTeams, gridColumns, teamPresence } from '../../escape/teams'
 import { usePartida } from '../../escape/usePartida'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import QrPanel from '../../components/QrPanel'
+import AvanceEquipo from '../../components/escape/AvanceEquipo'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
 import './EscapePresentacion.css'
 
-// Vista 1 · Presentación + QR (proyector). En F3 muestra título, nombre, código y QR;
-// el avance de los equipos llega en F4–F7. Nunca muestra navegación ni puntajes.
+// Vista 1 · Presentación + QR (proyector): título, nombre, código, QR y una tarjeta por
+// equipo. En F4 las tarjetas muestran la conexión; el avance llega en F5–F7.
+// Nunca muestra navegación ni puntajes.
 export default function EscapePresentacion() {
   const { codigo: param } = useParams()
   const codigo = normalizeCode(param)
@@ -22,20 +25,44 @@ export default function EscapePresentacion() {
   if (estado === 'no-disponible') return <PartidaNoDisponible />
 
   const host = window.location.host
+  const equipos = getTeams(datos.config)
+  const enEspera = (datos.session?.status ?? 'lobby') === 'lobby'
   return (
     <div className="split-screen">
       <QrPanel url={`${window.location.origin}/escape/${codigo}/jugar`} label="Escaneá con el celular de tu equipo" />
       <main className="results-panel epr-principal">
-        <p className="epr-sala">{CONFIG.title}</p>
-        <h1 className="epr-nombre">{titulo}</h1>
-        <p className="epr-codigo-etiqueta">Código de la partida</p>
-        <p className="epr-codigo" aria-label={`Código ${codigo.split('').join(' ')}`}>
-          {codigo}
+        <header className="epr-encabezado">
+          <p className="epr-sala">{CONFIG.title}</p>
+          <h1 className="epr-nombre">{titulo}</h1>
+          <div className="epr-codigo-fila">
+            <p className="epr-codigo-etiqueta">Código de la partida</p>
+            <p className="epr-codigo" aria-label={`Código ${codigo.split('').join(' ')}`}>
+              {codigo}
+            </p>
+          </div>
+          <p className="epr-ayuda">
+            Sin QR: entrá a <strong>{host}/escape/jugar</strong> y escribí el código.
+          </p>
+        </header>
+
+        <section
+          className="epr-equipos"
+          style={{ '--epr-columnas': gridColumns(equipos.length) }}
+          aria-label="Equipos"
+        >
+          {equipos.map((eq) => (
+            <AvanceEquipo
+              key={eq.id}
+              equipo={eq}
+              presencia={teamPresence(datos.teams?.[eq.id])}
+              estado={enEspera ? 'Esperando inicio' : null}
+            />
+          ))}
+        </section>
+
+        <p className={`epr-espera${enEspera ? '' : ' epr-espera--en-juego'}`}>
+          {enEspera ? 'Esperando que el facilitador inicie el desafío…' : '¡El desafío comenzó!'}
         </p>
-        <p className="epr-ayuda">
-          Sin QR: entrá a <strong>{host}/escape/jugar</strong> y escribí el código.
-        </p>
-        <p className="epr-espera">Esperando que el facilitador inicie el desafío…</p>
       </main>
     </div>
   )

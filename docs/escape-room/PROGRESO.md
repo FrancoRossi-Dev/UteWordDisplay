@@ -160,7 +160,7 @@ Sigue pendiente para una persona: probar el PIN correcto (el agente no escribe e
 - Ver `DECISIONES.md` §F2.
 - Pendiente para F3: el link "Partidas" (la ruta `/escape` todavía no existe).
 
-## F3 · Partidas y vencimiento ★ — ESTADO: en revisión (esperando el control humano)
+## F3 · Partidas y vencimiento ★ — ESTADO: aprobada (control humano hecho)
 
 ### Tareas
 - [x] `database.rules.json` (con `words`, `feedback` y `escape/bank`) + `firebase.json` para el emulador
@@ -171,7 +171,7 @@ Sigue pendiente para una persona: probar el PIN correcto (el agente no escribe e
 - [x] Rutas `/escape`, `/escape/jugar` y `/escape/:codigo`; `EscapePartidas`, `EscapeIngresarCodigo`, `EscapePresentacion`, `PartidaNoDisponible`
 - [x] "Partidas" habilitado en la barra lateral
 - [x] README: "Cómo publicar las reglas de Firebase"
-- [ ] **Control humano ★**: comparar las reglas con las de la consola, publicarlas y verificar `/emocion` y `/opinion`
+- [x] **Control humano ★**: reglas publicadas por el responsable (16/12/2026), verificadas contra el proyecto real y F3 aprobada
 
 ### Controles (npm run verify)
 C1 ✅ C2 ✅ (123 tests) C3 ✅ 100 % líneas · 98 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · `npm run test:rules` ✅ (16 casos)
@@ -220,3 +220,58 @@ Las reglas publicadas son idénticas a `database.rules.json`. Script con el `esc
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F3.
 - F4: botón "Abrir panel", "Crear partida" → antesala, pantalla `/escape/{código}/jugar`.
+- **Aprobada por el responsable el 16/12/2026.**
+
+## F4 · Antesala y conexión de equipos — ESTADO: en revisión
+
+### Tareas
+- [x] `teams.js` (puro, con tests): `getTeams`, `canSetTeamCount`, `cleanTeamName`, `teamPresence`, `teamsWithoutRepresentative`, `gridColumns`, `phoneState`
+- [x] `bank.js`: `buildGameCopy` (copia ordenada del banco, valida antes de iniciar)
+- [x] `escapeDb.js`: `setTeamCount`, `setTeamName`, `releaseTeam`, `claimTeam`, `watchPresence` (`onDisconnect`), `startGame`, `EscapeUserError`
+- [x] Hooks: `useTeamDevice` (deviceId + equipo por partida en localStorage), `usePresencia`
+- [x] `EscapeFacilitador` con PIN y antesala (`AntesalaConfig`); marcador "El desafío está en juego" hasta F6
+- [x] `EscapeJuego`: "elegir-equipo" (con "Continuar en este celular") y "esperando"; "¡El desafío comenzó!" como marcador hasta F5
+- [x] Presentación: `AvanceEquipo` con la conexión, grilla de 2 a 6 equipos
+- [x] Partidas: "Abrir panel" habilitado; "Crear partida" abre la antesala
+- [x] Tarjeta del Hub
+- [x] Rutas `/escape/:codigo/jugar` y `/escape/:codigo/facilitador`
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (148 tests) C3 ✅ 100 % líneas · 98,6 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · `npm run test:rules` ✅ (16 casos, sin cambios en las reglas)
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-1 CA1: el QR abre `/escape/{código}/jugar` y lista los equipos configurados | cumple | navegador: código en minúsculas redirige; lista de equipos |
+| HU-1 CA2: al recargar vuelve al mismo equipo | cumple | navegador: recarga y reapertura después de iniciar → mismo equipo (`escape:{código}:equipo`) |
+| HU-1 CA3: equipo con otro celular → aviso y "Continuar en este celular" | cumple | navegador (captura 09) + integración: el nuevo celular conserva `currentIndex` |
+| HU-1 CA4: la presentación muestra "Conectado" | cumple | navegador |
+| HU-13 CA1: arranca con 3 equipos, "Equipo 1" a "Equipo 3" | cumple | test de `getTeams` + navegador |
+| HU-13 CA2: de 2 a 6 equipos y nombres, al instante | cumple | navegador: 4 equipos y "Los Escuchas" aparecen en la presentación y en el celular |
+| HU-13 CA3: no se quita un equipo con representante; "Desconectar" lo libera | cumple | tests de `canSetTeamCount` + integración + navegador (captura 11) |
+| HU-13 CA4: después de iniciar no se cambian cantidad ni nombres | cumple | integración: `setTeamCount` y `setTeamName` rechazados; la antesala desaparece |
+| HU-13 CA5: una categoría por equipo | cumple | "Sala final: …" usa `itemsForGame(n)` (tests de F1) |
+| HU-16 CA1: "Iniciar desafío" copia preguntas y desempate | cumple | tests de `buildGameCopy` + integración (7 preguntas en orden, sin `order`; editar el banco después no cambia la copia) |
+| Cambiar la cantidad → el celular se actualiza en < 2 s | cumple | navegador: inmediato (onValue) |
+| Cerrar el celular → "Sin representante" en < 1 min | cumple | navegador: ~3 s; integración con `goOffline` |
+| `startGame` con banco inválido no inicia y muestra el error en español | cumple | integración + navegador: "La pregunta 2 del banco tiene errores (…). Corregila en «Preguntas»." |
+| Tests mínimos: `getTeams` y `canSetTeamCount` | cumple | `teams.test.js` (19 tests) |
+
+### Verificación manual (para el humano)
+1. `/` → la tarjeta "Desafío: Comunicación Efectiva" lleva a `/escape`.
+2. `/escape` → "Crear partida" → abre la antesala. "Abrir presentación" en otra pestaña (o en el proyector).
+3. Con 3 celulares reales (o 3 navegadores distintos: el equipo se recuerda por navegador), escanear el QR y elegir un equipo cada uno → "Conectado" en la presentación y en el panel.
+4. En el panel: pasar a 4 equipos y ponerle nombre al 4 → se ve al instante en la presentación y en la lista de los celulares.
+5. Con un celular en el equipo 4, intentar bajar a 3 → aviso. "Desconectar" → ese celular vuelve a elegir equipo → bajar a 3.
+6. Cerrar la pestaña de un celular → en la presentación pasa a "Sin representante" (en el panel, "Se desconectó").
+7. "Iniciar desafío" → pide confirmación si falta algún representante → la presentación dice "¡El desafío comenzó!", el panel queda bloqueado y la lista de partidas dice "En juego".
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Integración (`escapeDb.js` real): 19/19. Tomar equipo, subir a 5 con nombre, bajar bloqueado con mensaje, desconectar y bajar, nombre vacío, cambio de celular conservando el avance, presencia con `goOffline`/`goOnline`, celular desplazado que no baja la presencia del nuevo, banco inválido, copia del banco, índice "playing", doble inicio bloqueado (también simultáneo), configuración bloqueada, banco editado después de iniciar.
+- Navegador: la demo de 04 completa. Los "otros celulares" se simularon escribiendo en el emulador: dos pestañas del mismo navegador comparten `localStorage` y la extensión no permite otros orígenes.
+- Capturas en `caso-de-estudio/capturas/`.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F4.
+- F5: preguntas en el celular con temporizadores (reemplaza "¡El desafío comenzó!").

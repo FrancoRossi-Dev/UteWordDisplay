@@ -1,0 +1,92 @@
+/* Celular del representante: mobile first, botones grandes (≥ 56 px) en una columna. */
+.ej-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.25rem 3rem;
+  font-family: sans-serif;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.ej-sala {
+  font: 700 0.8rem/1.2 sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 1.25rem;
+}
+
+.ej-titulo { font-size: 1.5rem; line-height: 1.2; color: var(--color-primary); }
+.ej-texto { color: #555; line-height: 1.45; }
+
+.ej-elegir,
+.ej-centro {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ej-centro { align-items: stretch; margin-top: 8vh; }
+.ej-aviso { text-align: left; }
+
+.ej-equipos { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+
+.ej-equipo {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  border: 2px solid rgba(0, 76, 186, 0.35);
+  background: #fff;
+  color: var(--color-primary);
+  font: 700 1.15rem/1.2 sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.ej-equipo:active:not(:disabled) { transform: scale(0.98); }
+.ej-equipo:hover:not(:disabled) { background: #eef3fb; }
+.ej-equipo:disabled { opacity: 0.5; cursor: wait; }
+.ej-equipo:focus-visible { outline: 3px solid rgba(0, 76, 186, 0.45); outline-offset: 2px; }
+.ej-equipo--tomado { border-style: dashed; color: #555; }
+
+.ej-equipo-nombre-boton { overflow-wrap: anywhere; }
+.ej-equipo-marca { font: 600 0.8rem/1.2 sans-serif; color: #7a3d00; }
+
+.ej-equipo-etiqueta { color: #555; }
+.ej-equipo-nombre {
+  font: 700 1.8rem/1.15 sans-serif;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ej-espera {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #333;
+  animation: ej-latido 2.4s ease-in-out infinite;
+}
+
+.ej-boton { min-height: 56px; font-size: 1rem; }
+.ej-boton-chico { margin-top: 2rem; align-self: center; }
+
+.ej-cargando {
+  margin-top: 30vh;
+  text-align: center;
+  font: 1.1rem sans-serif;
+  color: #444;
+}
+
+@keyframes ej-latido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}

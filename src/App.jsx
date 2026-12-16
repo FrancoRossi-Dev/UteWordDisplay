@@ -8,6 +8,8 @@ import EscapePartidas from './pages/escape/EscapePartidas'
 import EscapePreguntas from './pages/escape/EscapePreguntas'
 import EscapeIngresarCodigo from './pages/escape/EscapeIngresarCodigo'
 import EscapePresentacion from './pages/escape/EscapePresentacion'
+import EscapeJuego from './pages/escape/EscapeJuego'
+import EscapeFacilitador from './pages/escape/EscapeFacilitador'
 
 export default function App() {
   return (
@@ -22,6 +24,8 @@ export default function App() {
         <Route path="/escape/preguntas" element={<EscapePreguntas />} />
         <Route path="/escape/jugar" element={<EscapeIngresarCodigo />} />
         <Route path="/escape/:codigo" element={<EscapePresentacion />} />
+        <Route path="/escape/:codigo/jugar" element={<EscapeJuego />} />
+        <Route path="/escape/:codigo/facilitador" element={<EscapeFacilitador />} />
       </Routes>
     </BrowserRouter>
   )

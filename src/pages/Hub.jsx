@@ -14,6 +14,12 @@ const ROOMS = [
     title: 'Retroalimentación del curso',
     desc: 'Los participantes califican y dejan comentarios al final.',
   },
+  {
+    path: '/escape',
+    emoji: '🔐',
+    title: 'Desafío: Comunicación Efectiva',
+    desc: 'Trivia por equipos con sala de escape final.',
+  },
 ]
 
 export default function Hub() {

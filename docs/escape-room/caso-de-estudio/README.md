@@ -1,0 +1,103 @@
+# Caso de estudio · «Desafío: Comunicación Efectiva»
+
+Carpeta de material para escribir más adelante el caso de estudio y llevar el registro del avance.
+Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerrar cada etapa.
+
+> Para el detalle técnico: `../PROGRESO.md` (estado y evidencia por etapa), `../DECISIONES.md` (cada decisión con su porqué) y `../log.md` (bitácora de las sesiones).
+
+---
+
+## 1. Contexto
+
+- **Qué es:** una sala nueva de la app de pantallas en vivo de UTE (`/emocion`, `/opinion`). Es un juego de trivia por equipos con una sala de escape final, para un taller presencial de comunicación efectiva.
+- **Antes:** el taller usaba 3 Microsoft Forms con QR, sin puntaje en vivo ni coordinación entre equipos.
+- **Cómo se juega:** el facilitador crea una partida, la proyecta con un QR, cada equipo se conecta con un celular, responde preguntas con tiempo, argumenta y al final cada equipo tiene una pieza de la salida, así que tienen que hablar entre ellos para escapar.
+- **Restricciones:** sin backend (solo Firebase Realtime Database y Netlify), en el mismo proyecto Firebase que ya está en producción, interfaz estrictamente en español, partidas que se borran a los 7 días.
+
+## 2. Cómo se trabajó
+
+- **Especificación primero.** Antes de escribir código había 4 documentos: spec funcional, diseño técnico, contenido y plan de desarrollo en 10 etapas (F0–F9), cada una con criterios de aceptación.
+- **Desarrollo con un agente (Claude Code)** que sigue el plan etapa por etapa. Una persona aprueba en los puntos de control ★ (F3, F5 y F9) y hace todo lo que toca producción: publicar las reglas de Firebase y probar con el PIN real.
+- **Controles automáticos en cada etapa** (`npm run verify`): compila, tests, cobertura ≥ 90 % de la lógica, lint, chequeo de textos en inglés en la interfaz, chequeo de que no se tocaron archivos fuera del alcance y reglas de arquitectura (por ejemplo, la hora siempre sale del servidor).
+- **Pruebas en tres niveles:** tests unitarios de la lógica pura, scripts de integración contra el **emulador** de Firebase (y contra el proyecto real solo con permiso) y recorrido en el navegador.
+- **Una rama por etapa** (`feat/escape-fN-…`) sobre `feature/escape-room`.
+
+## 3. Registro del avance
+
+| Etapa | Fecha | Qué quedó funcionando | Tests |
+|---|---|---|---|
+| F0 · Base de calidad | 15/12/2026 | Controles C1–C7, documentos en el repo, `content.js` | 40 |
+| F1 · Dominio | 15/12/2026 | Puntaje, ranking, desempate, códigos de partida, vencimiento (lógica pura) | 90 |
+| F2 · Banco de preguntas | 15/12/2026 | Editor de preguntas con validación por campo, varias correctas, vista previa del celular | 113 |
+| F3 · Partidas ★ | 15–16/12/2026 | Crear/listar/eliminar partidas, presentación con QR, reglas con vencimiento a 7 días, publicadas y probadas en producción | 123 + 16 de reglas |
+| F4 · Antesala | 16/12/2026 | Configurar equipos, conectar celulares, presencia en vivo, iniciar copiando el banco | 148 + 16 de reglas |
+
+### F0–F1 · Base y dominio
+- La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
+- Problemas: `0 × −3` daba `−0` en JavaScript; la cobertura contaba cada archivo dos veces porque Windows a veces escribe la unidad `c:` y a veces `C:`.
+
+### F2 · Banco de preguntas
+- El docente edita un banco único; cada partida **copia** las preguntas al iniciar, así editar no rompe un taller en curso.
+- Problema real: la base de producción rechazaba la escritura. Hubo que publicar una regla mínima (lo hizo el responsable del proyecto, no el agente).
+- Capturas 02–04.
+
+### F3 · Partidas y vencimiento ★
+- Códigos de 4 caracteres sin letras ambiguas; dos partidas creadas a la vez nunca comparten código (transacción).
+- **Vencimiento sin backend:** las reglas de Firebase bloquean leer o escribir una partida a los 7 días, y la app borra las vencidas al abrir la lista.
+- Hallazgo de seguridad: la regla del diseño original permitía cambiar la fecha de creación y alargar la vida de una partida. Se corrigió y se cubrió con tests en el emulador.
+- Error encontrado en el navegador: una partida recién creada decía «Vence en 8 días». Se corrigió con un test primero.
+- Control humano: las reglas se publicaron en producción y se verificaron 12 casos contra la base real, sin tocar `/emocion` ni `/opinion`.
+- Capturas 05, 07, 20.
+
+### F4 · Antesala y conexión de equipos
+- El facilitador elige de 2 a 6 equipos y les pone nombre; todo se ve al instante en la presentación y en los celulares.
+- No se puede quitar un equipo que tiene representante: hay que desconectarlo primero (captura 11).
+- **Presencia:** cerrar la pestaña del celular pasa el equipo a «Sin representante» en unos 3 s (`onDisconnect` de Firebase). En el panel se distingue «Se desconectó» de «Sin representante» (capturas 13–14).
+- Si un representante cambia de celular, «Continuar en este celular» lo pasa al nuevo sin perder el avance (captura 09). El celular anterior cancela su `onDisconnect` para no marcar al nuevo como desconectado: un caso que solo aparece pensando en dos celulares a la vez.
+- **Iniciar** copia el banco en una sola transacción: dos pestañas no pueden iniciar la misma partida dos veces. Con el banco inválido no inicia y dice qué pregunta corregir.
+- 19 casos de integración en el emulador, todos pasan.
+- Capturas 06–19.
+
+## 4. Aprendizajes (para el caso)
+
+1. **Especificar antes de construir rindió:** cada etapa tenía criterios de aceptación verificables, y el agente podía decir «cumple / no cumple» con evidencia.
+2. **Controles automáticos como red de seguridad:** el chequeo de alcance y el de idioma atraparon problemas antes de que llegaran a una revisión humana.
+3. **El humano en los puntos críticos:** publicar reglas en producción y usar el PIN real quedaron siempre del lado de la persona responsable.
+4. **Probar en el emulador antes que en producción:** permitió simular partidas vencidas, desconexiones y conflictos sin riesgo para las salas que ya se usan.
+5. **Lo difícil no fue la interfaz sino la concurrencia:** dos facilitadores, dos celulares para el mismo equipo, una conexión que se corta. Cada caso se resolvió con transacciones o con el diseño de quién escribe qué.
+6. **Revisión en el navegador:** encontró errores que los tests no veían («8 días», títulos de pestaña que no se restauraban).
+
+## 5. Índice de capturas
+
+Todas tomadas el 16/12/2026 contra el **emulador local** (datos de prueba; los «otros celulares» se simularon escribiendo en la base del emulador). Partida de ejemplo: «Taller Paysandú – mañana», código `PTX4`.
+
+| # | Archivo | Qué muestra | Etapa |
+|---|---|---|---|
+| 01 | `01-hub-con-la-nueva-sala.jpg` | Inicio de la app con la tarjeta del desafío junto a las dos salas existentes | F4 |
+| 02 | `02-banco-de-preguntas.jpg` | Banco con las 7 preguntas originales: orden, correctas, editar, subir, bajar, quitar | F2 |
+| 03 | `03-pregunta-errores-por-campo.jpg` | Pregunta nueva con dos correctas (B y D) y el error junto al campo vacío | F2 |
+| 04 | `04-pregunta-vista-previa-celular.jpg` | «Ver como en el celular»: la pregunta tal como la ve el equipo | F2 |
+| 05 | `05-partidas-lista.png` | Lista de partidas con código, vencimiento, estado «En juego» y acciones | F3–F4 |
+| 06 | `06-antesala-nueva.jpg` | Antesala recién creada: 3 equipos, sala final, preguntas, «Iniciar desafío» | F4 |
+| 07 | `07-presentacion-sin-representantes.jpg` | Proyector: QR, código grande y equipos «Sin representante» | F3–F4 |
+| 08 | `08-celular-elegir-equipo.png` | Celular: «¿De qué equipo sos representante?» con dos equipos ya tomados | F4 |
+| 09 | `09-celular-equipo-ocupado.png` | Aviso «Este equipo ya tiene un representante» y «Continuar en este celular» | F4 |
+| 10 | `10-celular-esperando.png` | Celular esperando el inicio | F4 |
+| 11 | `11-antesala-bajar-bloqueado.jpg` | 4 equipos, uno con nombre propio, e intento de bajar a 3 bloqueado | F4 |
+| 12 | `12-presentacion-4-equipos.jpg` | Proyector con grilla 2×2 y el nombre propio en vivo | F4 |
+| 13 | `13-presentacion-celular-cerrado.jpg` | Equipo 1 pasa a «Sin representante» al cerrar su celular | F4 |
+| 14 | `14-antesala-se-desconecto.jpg` | En el panel, el mismo equipo figura «Se desconectó» | F4 |
+| 15 | `15-confirmar-inicio.jpg` | «Hay 1 equipo sin representante. ¿Iniciar igual?» | F4 |
+| 16 | `16-panel-en-juego.png` | Panel después de iniciar: preguntas copiadas, configuración bloqueada (marcador hasta F6) | F4 |
+| 17 | `17-presentacion-en-juego.jpg` | Proyector: «¡El desafío comenzó!» | F4 |
+| 18 | `18-celular-en-juego.png` | Celular al reabrirlo: vuelve a su equipo, ya en juego (marcador hasta F5) | F4 |
+| 19 | `19-celular-ingresar-codigo.png` | Alternativa al QR: campo «Código de partida» | F3 |
+| 20 | `20-partida-no-disponible.png` | Partida inexistente, vencida o eliminada | F3 |
+
+**Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
+
+## 6. Cómo seguir sumando material
+
+- Al cerrar cada etapa: agregar una fila en §3, un apartado con problemas y decisiones, y las capturas numeradas a continuación (`21-…`).
+- Tomar las capturas contra el emulador (`npm run test:rules` necesita Java; para la app: emulador + `VITE_FIREBASE_DATABASE_URL=http://127.0.0.1:9000/?ns=…`), nunca con datos reales de participantes.
+- Ideas para el caso: tiempos por etapa, cantidad de errores atrapados por cada control, comparación con el flujo anterior de Microsoft Forms, opinión de los facilitadores después del primer taller real.

@@ -1,0 +1,63 @@
+/* Tarjeta de equipo en el proyector: legible a 5 m. */
+.aeq-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  padding: clamp(0.8rem, 1.6vw, 1.6rem);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 24px rgba(0, 76, 186, 0.1);
+  font-family: sans-serif;
+  text-align: left;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.aeq-tarjeta--conectado {
+  border-color: rgba(21, 128, 61, 0.55);
+  box-shadow: 0 4px 24px rgba(21, 128, 61, 0.15);
+}
+
+.aeq-numero {
+  font: 700 clamp(0.75rem, 1vw, 1.1rem) / 1.2 sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.aeq-nombre {
+  font-size: clamp(1.2rem, 2.2vw, 2.4rem);
+  line-height: 1.15;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.aeq-conexion {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 700 clamp(0.9rem, 1.3vw, 1.5rem) / 1.2 sans-serif;
+}
+.aeq-conexion--si { color: #15803d; }
+.aeq-conexion--no { color: #777; }
+
+.aeq-punto {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.aeq-conexion--si .aeq-punto { animation: aeq-pulso 2s ease-in-out infinite; }
+
+.aeq-estado {
+  margin-top: 0.2em;
+  font-size: clamp(0.85rem, 1.2vw, 1.35rem);
+  color: #444;
+}
+
+@keyframes aeq-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.45); }
+  50% { box-shadow: 0 0 0 0.35em rgba(21, 128, 61, 0); }
+}

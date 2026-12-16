@@ -62,3 +62,28 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Si el servidor de desarrollo queda en blanco con `__DEFINES__ is not defined`, arrancarlo con la raíz explícita: `npx vite C:/code/comoMeSientoHoy`.
 - Para probar contra el emulador sin tocar el proyecto real: `npx firebase emulators:start --only database --project demo-escape` y, en otra terminal, el servidor de desarrollo con `VITE_FIREBASE_DATABASE_URL="http://127.0.0.1:9000/?ns=<namespace del proyecto>"`.
 - Al detener servidores lanzados con `npx`, revisar que no quede el proceso hijo ocupando el puerto (pasó dos veces en esta sesión).
+
+---
+
+## Sesión del 16/12/2026
+
+### Control humano de F3 (★)
+- El responsable publicó en la consola las reglas de `database.rules.json` (idénticas al archivo).
+- Prueba contra el **proyecto real** con el `escapeDb.js` real: 12/12. `words` y `feedback` se leen (no se escribió en ellas, para no aparecer en una pantalla en uso), crear y borrar una partida de prueba, y las reglas rechazan cambiar `createdAt` o inventarlo. No quedó nada de la prueba en la base.
+- **F3 aprobada** por el responsable.
+
+### F4 · Antesala y conexión de equipos (`feat/escape-f4-antesala`)
+- Antesala en `/escape/{código}/facilitador`: cantidad de equipos (2–6), nombres, representantes con "Desconectar", preguntas que se van a usar e "Iniciar desafío" (copia el banco en una transacción).
+- Celular en `/escape/{código}/jugar`: elegir equipo, aviso si ya tiene representante ("Continuar en este celular"), espera; al recargar vuelve al mismo equipo.
+- Presentación con una tarjeta por equipo y su conexión, en grilla de 2 a 6. Presencia con `onDisconnect`: al cerrar el celular, "Sin representante" en ~3 s.
+- Tarjeta del desafío en el Hub; "Crear partida" ahora abre la antesala.
+- Pruebas: 148 tests, integración en el emulador 19/19 (incluye cortes de conexión simulados y dos inicios simultáneos) y la demo completa en Chrome.
+- Limitación de la prueba en el navegador: dos pestañas del mismo navegador comparten el `deviceId`, así que los otros celulares se simularon escribiendo en el emulador.
+
+### Pedido del responsable: material para el caso de estudio
+- Carpeta `docs/escape-room/caso-de-estudio/` con 20 capturas numeradas (F2–F4, tomadas contra el emulador) y `README.md` con contexto, método, registro por etapa, aprendizajes e índice de capturas. Se actualiza al cerrar cada etapa.
+
+### Pendiente
+1. Revisión humana de F4 (no es ★, pero conviene probarla con celulares reales antes de F5: pasos en `PROGRESO.md` §F4).
+2. Abrir los PRs F0 → F4 en orden.
+3. Siguiente: **F5 · Cuestionario con temporizadores ★**.

@@ -10,11 +10,14 @@ import {
   set,
   remove,
   push,
+  child,
+  onDisconnect,
   serverTimestamp,
 } from 'firebase/database'
 import { db } from '../firebase'
 import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER } from './content.js'
-import { buildDefaultBank, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
+import { buildDefaultBank, buildGameCopy, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
+import { canSetTeamCount, cleanTeamName } from './teams.js'
 import { generateCode } from './gameCode.js'
 import { expiredCodes } from './expiry.js'
 import { cleanGameName } from './partidas.js'
@@ -146,6 +149,116 @@ export const deleteGame = (code) => update(ref(db, 'escape'), deletePaths([code]
 // inexistente llega como error PERMISSION_DENIED (onError). Devuelve unsubscribe.
 export const listenGame = (code, cb, onError) =>
   onValue(ref(db, `${GAMES}/${code}`), (snap) => cb(snap.exists() ? snap.val() : null), onError)
+
+// ---- Antesala: equipos (solo mientras la partida está en espera) ----
+
+// Error con un mensaje en español para mostrar tal cual (validaciones, no fallas de red).
+export class EscapeUserError extends Error {}
+
+const NOT_LOBBY = 'La partida ya comenzó: la configuración está bloqueada.'
+
+async function assertLobby(code) {
+  const status = (await get(ref(db, `${GAMES}/${code}/session/status`))).val()
+  if (status != null && status !== 'lobby') throw new EscapeUserError(NOT_LOBBY)
+}
+
+// Cambia la cantidad de equipos. No deja quitar un equipo con representante (canSetTeamCount).
+export async function setTeamCount(code, n) {
+  await assertLobby(code)
+  const [teams, config] = await Promise.all([
+    get(ref(db, `${GAMES}/${code}/teams`)),
+    get(ref(db, `${GAMES}/${code}/config`)),
+  ])
+  const check = canSetTeamCount(n, teams.val(), config.val())
+  if (!check.ok) throw new EscapeUserError(check.error)
+  await set(ref(db, `${GAMES}/${code}/config/teamCount`), n)
+}
+
+// Nombre propio de un equipo. Vacío → se borra y vuelve a "Equipo N".
+export async function setTeamName(code, teamId, name) {
+  await assertLobby(code)
+  await set(ref(db, `${GAMES}/${code}/config/teamNames/${teamId}`), cleanTeamName(name))
+}
+
+// "Desconectar": libera el equipo. Su celular vuelve a "elegir equipo".
+export const releaseTeam = (code, teamId) => remove(ref(db, `${GAMES}/${code}/teams/${teamId}`))
+
+// El celular toma un equipo. `currentIndex` arranca en 0 solo si el equipo no tenía avance
+// (si otro celular lo tenía, "Continuar en este celular" sigue desde el mismo punto).
+// Transacción: si dos celulares eligen el mismo equipo a la vez, queda uno solo.
+export async function claimTeam(code, teamId, deviceId) {
+  const result = await runTransaction(ref(db, `${GAMES}/${code}/teams/${teamId}`), (current) => ({
+    ...(current ?? {}),
+    deviceId,
+    online: true,
+    currentIndex: current?.currentIndex ?? 0,
+  }))
+  return result.snapshot.val()?.deviceId === deviceId
+}
+
+// Presencia ("Conectado") mientras este celular es el representante del equipo (02 §4.6).
+// Al conectarse registra onDisconnect → online:false y marca online:true. Si algo lo pone
+// en false mientras sigue conectado (por ejemplo, el onDisconnect atrasado de otro celular),
+// lo vuelve a marcar. La limpieza cancela el onDisconnect: un celular que deja de ser el
+// representante no debe tocar el estado del que lo reemplazó.
+export function watchPresence(code, teamId, deviceId) {
+  const teamRef = ref(db, `${GAMES}/${code}/teams/${teamId}`)
+  const onlineRef = child(teamRef, 'online')
+  let connected = false
+  let team = null
+  const log = (err) => console.error('No se pudo actualizar la presencia', err)
+  const mark = () => {
+    if (connected && team?.deviceId === deviceId && team.online !== true) set(onlineRef, true).catch(log)
+  }
+  const offConnected = onValue(ref(db, '.info/connected'), (snap) => {
+    connected = snap.val() === true
+    if (!connected) return
+    onDisconnect(onlineRef)
+      .set(false)
+      .then(mark)
+      .catch(log)
+  })
+  const offTeam = onValue(
+    teamRef,
+    (snap) => {
+      team = snap.val()
+      mark()
+    },
+    log,
+  )
+  return () => {
+    offConnected()
+    offTeam()
+    onDisconnect(onlineRef).cancel().catch(() => {})
+  }
+}
+
+// "Iniciar desafío" (HU-16 CA1): copia el banco a la partida (una lectura, `get`) y pasa a
+// "playing" en una sola transacción sobre la partida, así dos pestañas no pueden iniciarla
+// dos veces ni copiar dos bancos distintos. Banco vacío o inválido → EscapeUserError.
+export async function startGame(code) {
+  const copy = buildGameCopy((await get(ref(db, BANK))).val())
+  if (copy.error) throw new EscapeUserError(copy.error)
+  let notLobby = false
+  const result = await runTransaction(ref(db, `${GAMES}/${code}`), (game) => {
+    // Sin caché local la primera llamada llega con null: devolverlo tal cual hace que el
+    // servidor rechace por diferencia y reintente con los datos reales.
+    if (game === null) return game
+    notLobby = game.session?.status != null && game.session.status !== 'lobby'
+    if (notLobby) return undefined
+    return {
+      ...game,
+      challenges: copy.challenges,
+      tiebreaker: copy.tiebreaker,
+      session: { ...(game.session ?? {}), status: 'playing', startedAt: serverTimestamp() },
+    }
+  })
+  if (notLobby) throw new EscapeUserError(NOT_LOBBY)
+  if (!result.committed || !result.snapshot.exists()) {
+    throw new Error(`No se pudo iniciar la partida ${code}`)
+  }
+  await update(ref(db, `${INDEX}/${code}`), { status: 'playing' })
+}
 
 // ¿Existe una partida vigente con ese código? (para el campo "Código de partida")
 export async function gameExists(code) {

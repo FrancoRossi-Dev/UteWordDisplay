@@ -57,3 +57,20 @@ Decisiones de producto y de implementación tomadas durante el desarrollo, y con
 9. **Mientras no exista F4:** "Abrir panel" está deshabilitado; "Crear partida" deja la nueva resaltada en la lista en lugar de abrir la antesala; un código válido en `/escape/jugar` lleva a `/escape/{código}/jugar`, que todavía no existe.
 10. **Hora en 24 h.** `es-UY` formatea con reloj de 12 h ("03:30 p. m."); se fuerza 24 h, que es lo habitual en Uruguay.
 11. **"Abrir presentación" abre otra pestaña**, para llevarla al proyector sin perder la lista.
+
+## F4 · Antesala y conexión de equipos
+
+1. **Resuelve F3 §9.** "Crear partida" abre la antesala (HU-10 CA1) y "Abrir panel" está habilitado. Ya no hace falta resaltar la partida nueva en la lista.
+2. **Presencia con tres estados en el panel.** `teamPresence` distingue "conectado", "desconectado" (tiene representante pero el celular se cerró) y "sin-representante". La presentación muestra solo "Conectado" / "Sin representante", como dice la spec; el panel muestra "Se desconectó" para que el facilitador sepa que ese equipo tiene dueño.
+3. **Bajar equipos se bloquea por `deviceId`, no por `online`** (02 §5). Un celular cerrado sigue siendo el representante: hay que "Desconectar" antes de quitar el equipo. Más seguro que quitarlo solo porque se cortó la conexión.
+4. **Cambio de celular.** "Continuar en este celular" reemplaza el `deviceId` con una transacción que conserva `currentIndex`. El celular anterior vuelve a "elegir equipo" con un aviso. Se avisa siempre que el equipo tiene otro `deviceId`, esté o no conectado.
+5. **El celular desplazado cancela su `onDisconnect`.** Si no, al cerrarse marcaría `online: false` en el equipo que ya es de otro. `watchPresence` además vuelve a marcar `online: true` si, siendo todavía el representante y estando conectado, ve `false` (por ejemplo, un `onDisconnect` atrasado). Probado en integración.
+6. **`startGame` en una sola transacción sobre la partida**, en lugar de varios `update`: así dos pestañas no la inician dos veces ni copian dos versiones del banco. La primera llamada de la transacción llega con `null` si no hay caché; se devuelve `null` tal cual para que el servidor la rechace y reintente con los datos reales. El `status` del índice se actualiza después, aparte (es solo para la lista).
+7. **`EscapeUserError`** para los errores que se muestran tal cual (validaciones en español). Cualquier otro error muestra el mensaje genérico de conexión y el detalle va a la consola (02 §8).
+8. **`buildGameCopy` valida el banco al iniciar** con `validateChallenge`, la cantidad (1–20) y el desempate, y dice qué pregunta corregir.
+9. **"No es mi equipo: elegir otro"** en la espera del celular (no estaba en la spec). Si alguien tocó el equipo equivocado, puede corregirlo sin pedirle al facilitador que lo desconecte. Solo en la antesala.
+10. **Nombres de equipo:** se guardan después de una pausa de 400 ms, al salir del campo o con Enter. El campo corta en 24 caracteres (`maxNameLength`); a diferencia del editor de preguntas, es un nombre corto y el corte se ve mientras se escribe.
+11. **Marcadores provisorios:** el celular muestra "¡El desafío comenzó!" (F5 lo reemplaza) y el panel "El desafío está en juego" con la conexión de cada equipo (F6 lo reemplaza).
+12. **`deviceId` por navegador** (`escape:dispositivo` en localStorage). Dos pestañas del mismo navegador son el mismo "celular": para probar con varios celulares hacen falta navegadores o perfiles distintos.
+13. **Grilla de la presentación:** `gridColumns` (2 → 2, 3 → 3, 4 → 2×2, 5–6 → 3×2) como función pura con test; en pantallas angostas, 2 columnas.
+14. **Carpeta `caso-de-estudio/`** (pedido del cliente): capturas numeradas y notas para escribir el caso de estudio y registrar el avance. Se actualiza al cerrar cada etapa.

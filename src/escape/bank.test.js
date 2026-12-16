@@ -12,9 +12,61 @@ import {
   canRemoveChallenge,
   correctSummary,
   truncate,
+  buildGameCopy,
 } from './bank.js'
 
 const { minQuestions, maxQuestions } = CONFIG.editor
+
+describe('buildGameCopy (copia del banco al iniciar)', () => {
+  const bank = () => buildDefaultBank(DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER)
+
+  it('copia las preguntas en orden, con su id y sin order ni updatedAt', () => {
+    const node = bank()
+    node.challenges.d7.order = -1 // d7 pasa a ser la primera
+    node.challenges.d1.updatedAt = 123
+    const { challenges, tiebreaker, error } = buildGameCopy(node)
+    expect(error).toBeUndefined()
+    expect(challenges.map((c) => c.id)).toEqual(['d7', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'])
+    expect(challenges[1]).toEqual({ id: 'd1', ...toBankChallenge(DEFAULT_CHALLENGES[0]) })
+    expect(challenges.every((c) => !('order' in c) && !('updatedAt' in c))).toBe(true)
+    expect(tiebreaker).toEqual(toBankChallenge(DEFAULT_TIEBREAKER))
+  })
+
+  it('conserva varias correctas', () => {
+    const node = bank()
+    node.challenges.d1.correct = ['B', 'D']
+    expect(buildGameCopy(node).challenges[0].correct).toEqual(['B', 'D'])
+  })
+
+  it('banco vacío o inexistente → error y no inicia', () => {
+    expect(buildGameCopy({ challenges: {} }).error).toMatch(/no tiene preguntas/)
+    expect(buildGameCopy(null).error).toMatch(/no tiene preguntas/)
+  })
+
+  it('más preguntas que el máximo → error', () => {
+    const many = Object.fromEntries(
+      Array.from({ length: maxQuestions + 1 }, (_, i) => [`q${i}`, { ...toBankChallenge(DEFAULT_CHALLENGES[0]), order: i }]),
+    )
+    expect(buildGameCopy({ challenges: many, tiebreaker: DEFAULT_TIEBREAKER }).error).toMatch(/máximo es 20/)
+  })
+
+  it('una pregunta inválida → error con su número', () => {
+    const node = bank()
+    node.challenges.d3.correct = []
+    expect(buildGameCopy(node).error).toBe(
+      'La pregunta 3 del banco tiene errores (Marcá al menos una opción correcta.). Corregila en «Preguntas».',
+    )
+  })
+
+  it('desempate faltante o inválido → error', () => {
+    const sinDesempate = bank()
+    delete sinDesempate.tiebreaker
+    expect(buildGameCopy(sinDesempate).error).toMatch(/desempate/)
+    const malo = bank()
+    malo.tiebreaker.question = ''
+    expect(buildGameCopy(malo).error).toMatch(/desempate/)
+  })
+})
 
 describe('sortChallenges', () => {
   it('convierte el nodo de Firebase en una lista ordenada por `order`, con su id', () => {
