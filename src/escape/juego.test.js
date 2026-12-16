@@ -144,6 +144,20 @@ describe('phoneState (estado del celular)', () => {
     expect(phoneState(partida({ status: 'finished', team: { finishedAt: 9 } }), 'team2', 'yo')).toBe('escapamos')
     expect(phoneState(partida({ status: 'finished', team: { currentIndex: 1 } }), 'team2', 'yo')).toBe('fin')
   })
+
+  it('desempate activo: solo los equipos empatados; después de responder → desempate-enviado', () => {
+    const g = partida({ status: 'finished', team: { finishedAt: 9 } })
+    g.session.tiebreak = { active: true, teamIds: ['team1', 'team2'] }
+    expect(phoneState(g, 'team2', 'yo')).toBe('desempate')
+    expect(phoneState({ ...g, tiebreakAnswers: { team2: { option: 'A', correct: false, ts: 1 } } }, 'team2', 'yo')).toBe(
+      'desempate-enviado',
+    )
+    // No empatado, o desempate cerrado → pantalla normal.
+    g.session.tiebreak = { active: true, teamIds: { 0: 'team1', 1: 'team3' } }
+    expect(phoneState(g, 'team2', 'yo')).toBe('escapamos')
+    g.session.tiebreak = { active: false, teamIds: ['team2'], winnerId: 'team2' }
+    expect(phoneState(g, 'team2', 'yo')).toBe('escapamos')
+  })
 })
 
 describe('teamProgress (avance en la presentación)', () => {
@@ -201,6 +215,13 @@ describe('teamProgress (avance en la presentación)', () => {
     g.teams.team1 = { finishedAt: 1999 } // salió 1 ms antes
     expect(teamProgress(g, 'team2').estado).toBe('¡Escapó! (2.º)')
     expect(teamProgress(g, 'team1').estado).toBe('¡Escapó! (1.º)')
+  })
+
+  it('partida finalizada: "No escapó" para los que no escaparon; el puesto se mantiene para los demás', () => {
+    expect(teamProgress(partida({ status: 'finished', team: { currentIndex: 3 } }), 'team2').estado).toBe('No escapó')
+    expect(teamProgress(partida({ status: 'finished', team: { currentIndex: 3, finishedAt: 5 } }), 'team2').estado).toBe(
+      '¡Escapó! (1.º)',
+    )
   })
 
   it('un currentIndex fuera de rango no genera marcas de más', () => {

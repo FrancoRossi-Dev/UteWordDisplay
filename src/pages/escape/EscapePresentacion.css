@@ -74,6 +74,20 @@
 }
 .epr-espera--en-juego { color: var(--color-primary); animation: none; }
 
+/* Podio: ocupa toda la pantalla (sin QR). */
+.epr-podio {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(0.5rem, 2vh, 1.5rem);
+  padding: 4vh 4vw;
+  text-align: center;
+  font-family: sans-serif;
+  color: #1a1a1a;
+}
+
 .epr-cargando {
   margin-top: 30vh;
   text-align: center;

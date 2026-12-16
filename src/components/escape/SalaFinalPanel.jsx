@@ -7,7 +7,7 @@ import './SalaFinalPanel.css'
 // en el que está, las elecciones incorrectas y si escapó, con su puesto.
 export default function SalaFinalPanel({ datos, ajustes }) {
   const filas = finalRoomRows(datos)
-  const llegaron = filas.filter((f) => f.estado !== 'afuera').length
+  const llegaron = filas.filter((f) => f.llego).length
 
   return (
     <section className="esc-panel sfp" aria-labelledby="sfp-titulo">

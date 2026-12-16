@@ -14,5 +14,6 @@
 .sfp-fila--afuera td { color: #888; }
 .sfp-fila--jugando .sfp-estado { font-weight: 700; color: var(--color-accent); }
 .sfp-fila--escapo .sfp-estado { font-weight: 700; color: #15803d; }
+.sfp-fila--no-escapo .sfp-estado { font-weight: 700; color: #b91c1c; }
 .sfp-actual { color: #444; }
 .sfp-errores { font-variant-numeric: tabular-nums; white-space: nowrap; }

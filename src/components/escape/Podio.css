@@ -1,0 +1,52 @@
+/* Podio en el proyector (prefijo pod-): legible a 5 m. */
+.pod {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(0.6rem, 1.6vh, 1.2rem);
+  font-family: sans-serif;
+  animation: pod-aparecer 0.5s ease-out;
+}
+
+@keyframes pod-aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pod-titulo { font-size: clamp(2rem, 4vw, 4.2rem); color: var(--color-primary); text-align: center; }
+.pod-subtitulo { font-size: clamp(1.2rem, 2vw, 2rem); color: #555; margin-top: 0.6rem; text-align: left; }
+
+.pod-lista { list-style: none; display: flex; flex-direction: column; gap: clamp(0.4rem, 1vh, 0.8rem); }
+
+.pod-fila {
+  display: grid;
+  grid-template-columns: clamp(3rem, 5vw, 5.5rem) 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(0.5rem, 1.2vh, 1rem) clamp(0.8rem, 1.6vw, 1.6rem);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 24px rgba(0, 76, 186, 0.12);
+  text-align: left;
+}
+.pod-fila--1 { background: #fff8e1; box-shadow: 0 0 0 3px #f5b400, 0 6px 32px rgba(245, 180, 0, 0.3); }
+.pod-fila--1 .pod-nombre { font-size: clamp(1.8rem, 3.4vw, 3.6rem); }
+.pod-fila--resto { background: rgba(255, 255, 255, 0.7); box-shadow: none; }
+.pod-fila--resto .pod-nombre,
+.pod-fila--resto .pod-puntos { color: #555; }
+
+.pod-medalla { font: 700 clamp(1.6rem, 3vw, 3.2rem) / 1 sans-serif; text-align: center; color: #555; }
+.pod-nombre {
+  display: flex;
+  flex-direction: column;
+  font: 700 clamp(1.4rem, 2.6vw, 2.8rem) / 1.15 sans-serif;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+.pod-desempate { font: 700 clamp(0.9rem, 1.3vw, 1.4rem) / 1.2 sans-serif; color: #15803d; margin-top: 0.2rem; }
+.pod-puntos { font: 700 clamp(1.2rem, 2.2vw, 2.4rem) / 1 sans-serif; color: #333; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.pod-nadie { font: 700 clamp(1.6rem, 3vw, 3.2rem) / 1.2 sans-serif; color: #b91c1c; text-align: center; }
+.pod-empate { font: 600 clamp(1rem, 1.6vw, 1.7rem) / 1.3 sans-serif; color: #7a3d00; text-align: center; }

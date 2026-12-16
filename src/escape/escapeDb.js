@@ -348,6 +348,68 @@ export const setReview = (code, teamId, challengeId, partial) =>
 export const addAdjustment = (code, teamId, points, reason) =>
   push(ref(db, `${GAMES}/${code}/adjustments/${teamId}`), { points, reason, ts: serverTimestamp() })
 
+// ---- Cierre: control de la sesión (lo escribe SOLO el facilitador, salvo las respuestas
+// del desempate, que escribe cada celular en tiebreakAnswers/{teamId}) ----
+
+const sessionRef = (code, path = '') => ref(db, `${GAMES}/${code}/session${path ? `/${path}` : ''}`)
+
+// "Finalizar desafío": la partida pasa a "finished" y los puntajes se congelan en `endedAt`
+// (scoringNow). Solo desde "playing"; el estado se copia al índice.
+export async function endGame(code) {
+  let committed = false
+  await runTransaction(sessionRef(code), (session) => {
+    if (session === null) return session // sin caché: que el servidor reintente con el dato real
+    if (session.status !== 'playing') return undefined
+    committed = true
+    return { ...session, status: 'finished', endedAt: serverTimestamp() }
+  })
+  if (!committed) throw new EscapeUserError('La partida no está en juego.')
+  await update(ref(db, `${INDEX}/${code}`), { status: 'finished' })
+}
+
+// "Mostrar podio en la presentación" / "Ocultar podio".
+export const setShowPodium = (code, show) => set(sessionRef(code, 'showPodium'), show === true)
+
+// "Lanzar desempate" entre los equipos empatados (tiebreakState). Borra respuestas viejas.
+export const launchTiebreak = (code, teamIds) =>
+  update(ref(db, `${GAMES}/${code}`), {
+    'session/tiebreak': { active: true, teamIds, winnerId: null, launchedAt: serverTimestamp() },
+    tiebreakAnswers: null,
+  })
+
+// Respuesta de un equipo al desempate: un solo intento (transacción; un doble toque o
+// una recarga no la cambian).
+export async function submitTiebreak(code, teamId, option, correct) {
+  const result = await runTransaction(ref(db, `${GAMES}/${code}/tiebreakAnswers/${teamId}`), (current) =>
+    current == null ? { option, correct, ts: serverTimestamp() } : undefined,
+  )
+  return result.committed
+}
+
+// Cierra el desempate con un ganador (el primero que acertó, o el que elija el facilitador
+// si nadie acertó). Los celulares vuelven a su pantalla de finalización.
+export const setTiebreakWinner = (code, teamId) =>
+  update(sessionRef(code, 'tiebreak'), { active: false, winnerId: teamId })
+
+// "Reiniciar partida" (HU-14): vuelve a la antesala. Borra la copia del banco y de los
+// ajustes, los equipos conectados, los intentos, argumentos, evaluaciones, ajustes, sala
+// final y desempate. Conserva meta (código, nombre, vencimiento original) y config.
+export async function resetGame(code) {
+  await update(ref(db, `${GAMES}/${code}`), {
+    challenges: null,
+    tiebreaker: null,
+    settings: null,
+    session: null,
+    teams: null,
+    progress: null,
+    reviews: null,
+    adjustments: null,
+    finalRoom: null,
+    tiebreakAnswers: null,
+  })
+  await update(ref(db, `${INDEX}/${code}`), { status: 'lobby' })
+}
+
 // ¿Existe una partida vigente con ese código? (para el campo "Código de partida")
 export async function gameExists(code) {
   try {

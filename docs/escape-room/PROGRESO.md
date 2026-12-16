@@ -449,3 +449,51 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F7.
 - F8: ranking final, desempate, podio, "Finalizar desafío" y "Reiniciar partida" (que también debe borrar `finalRoom`).
+
+## F8 · Cierre: ranking, desempate, podio y reinicio — ESTADO: en revisión
+
+Rama `feat/escape-f8-cierre`, sobre `feat/escape-f7-sala-final`.
+
+### Tareas
+- [x] `cierre.js` (puro, con tests): `scoringNow` (puntajes congelados al finalizar), `finalRows`, `tiebreakState`, `podium`, `medal`
+- [x] `juego.js`: `phoneState` con "desempate" y "desempate-enviado"; `teamProgress` con "No escapó" al finalizar
+- [x] `salaFinal.js`: estado "no-escapo" en la sección del panel al finalizar
+- [x] `escapeDb.js`: `endGame`, `setShowPodium`, `launchTiebreak`, `submitTiebreak`, `setTiebreakWinner`, `resetGame`
+- [x] Panel: `ControlPartida` (Finalizar desafío · Mostrar/Ocultar podio · Reiniciar partida, con confirmaciones), `DesempatePanel`, columna "Puesto" en la tabla de puntajes
+- [x] Presentación: `Podio` a pantalla completa; mensajes "El desafío terminó" / "¡Desempate en curso!"
+- [x] Celular: `DesempateCelular` (un solo intento), "Respuesta enviada", "¡Ganaron el desempate!", pantalla de fin para los que no escaparon
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (233 tests) C3 ✅ 100 % líneas · 97,3 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · reglas sin cambios
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-8 CA1: ranking con los que escaparon primero, por puntaje, y después el resto | cumple | `podium` (tests) + tabla "Puesto" en el panel (capturas 48, 54); en la demo, Las Claves (+5) queda 3.º detrás de dos equipos con 0 que escaparon |
+| HU-8 CA2: "Lanzar desempate" solo con empate en el primer puesto entre los que escaparon | cumple | `tiebreakState` (tests) + integración; deshabilitado en juego (captura 48), habilitado al finalizar |
+| HU-8 CA3: solo los empatados ven la pregunta; gana el primero que acierta, en el panel y en el podio | cumple | integración (el 3.º no la ve) + navegador (capturas 51–56) |
+| HU-8 CA4: nadie escapó → "Ningún equipo logró escapar" y el ranking por puntaje | cumple | tests + integración + navegador (captura 60) |
+| HU-14 CA1: reiniciar borra equipos, intentos, argumentos, evaluaciones, ajustes, sala final y estado; conserva código, nombre, configuración y vencimiento | cumple | integración (10 nodos en `null`, `meta` y `config` intactos) + navegador (capturas 57–59) |
+| HU-16 CA3: después de reiniciar, iniciar copia el banco **actual** | cumple | integración: pregunta y ajustes editados entre partidas aparecen al volver a iniciar |
+| HU-11 CA3: reiniciar no afecta a otras partidas | cumple | integración ("la otra partida no se tocó") |
+| Podio: los que no escaparon después, con "No escaparon" | cumple | navegador (captura 56) |
+| Un solo intento en el desempate (doble toque) | cumple | integración (dos envíos simultáneos → uno) + navegador (doble clic) |
+
+### Verificación manual (para el humano)
+1. Jugar hasta que dos equipos escapen con el mismo puntaje (o igualarlos con "Ajustar puntos").
+2. "Lanzar desempate" está deshabilitado mientras se juega: "Finalizar desafío" (confirmar) y lanzarlo.
+3. Solo los celulares empatados ven la pregunta; responder con los dos. El panel muestra quién respondió y propone al primero que acertó: "Confirmar ganador".
+4. "Mostrar podio en la presentación": el ganador arriba con "Ganó el desempate", y los que no escaparon debajo de "No escaparon".
+5. "Reiniciar partida" (confirmar): vuelve a la antesala con los mismos nombres; la presentación muestra el QR y los celulares vuelven a elegir equipo.
+6. Editar una pregunta en el banco, iniciar de nuevo y comprobar que aparece la versión nueva.
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Integración (`escapeDb.js` real): 17/17. Se volvió a correr F7 (12/12).
+- Navegador: celular real del equipo 1, dos equipos simulados. Finalizar, desempate (un solo intento con doble clic), ganador, podio, reinicio, y una segunda partida sin escapados. Sin errores en la consola. Capturas 48–60.
+- **Error encontrado y corregido en el navegador:** el diálogo de confirmación quedaba recortado dentro de la barra de control (captura 49): `backdrop-filter` de `.esc-panel` crea un bloque contenedor para `position: fixed`. Se movieron los diálogos afuera de la sección.
+- **Ajuste tras la demo:** la sección "Sala final" del panel seguía diciendo "Paso 2 de 3" para un equipo que no escapó después de finalizar (visible en la captura 54); ahora dice "No escapó (paso 2 de 3)".
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F8.
+- F9 ★: pulido y entrega (auditoría de idioma, grilla de 2 a 6 equipos, legibilidad a 5 m, animaciones, accesibilidad, README/CLAUDE/AGENTS) y ensayo general con el equipo docente.

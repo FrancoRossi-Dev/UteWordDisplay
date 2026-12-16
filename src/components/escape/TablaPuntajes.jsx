@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CONFIG } from '../../escape/content'
-import { formatPoints } from '../../escape/juego'
+import { formatPoints, ordinal } from '../../escape/juego'
 import { formatClock, validateAdjustment } from '../../escape/panel'
 import './escape-comun.css'
 import './TablaPuntajes.css'
@@ -16,7 +16,7 @@ const COLUMNAS = [
 ]
 
 // Puntajes por equipo con su desglose y "Ajustar puntos" (spec §6.2 d, HU-5 CA5).
-// `filas` sale de scoreRows (ya en orden de ranking); `ajustes`, de adjustmentList.
+// `filas` sale de podium (ranking final, con puesto); `ajustes`, de adjustmentList.
 // `onAjustar(teamId, puntos, motivo)` guarda.
 export default function TablaPuntajes({ filas, ajustes, onAjustar }) {
   const [abierto, setAbierto] = useState(null) // teamId del formulario abierto
@@ -28,6 +28,7 @@ export default function TablaPuntajes({ filas, ajustes, onAjustar }) {
         <table className="tpu-tabla">
           <thead>
             <tr>
+              <th scope="col">Puesto</th>
               <th scope="col">Equipo</th>
               {COLUMNAS.map(([k, t]) => (
                 <th key={k} scope="col" className="tpu-num">
@@ -45,9 +46,11 @@ export default function TablaPuntajes({ filas, ajustes, onAjustar }) {
           <tbody>
             {filas.map((f) => (
               <tr key={f.teamId}>
+                <td className="tpu-puesto">{f.puesto != null ? ordinal(f.puesto) : ''}</td>
                 <th scope="row">
                   {f.name}
                   {f.escaped && <span className="tpu-escapo"> · escapó</span>}
+                  {f.ganoDesempate && <span className="tpu-escapo"> · ganó el desempate</span>}
                 </th>
                 {COLUMNAS.map(([k]) => (
                   <td key={k} className="tpu-num">

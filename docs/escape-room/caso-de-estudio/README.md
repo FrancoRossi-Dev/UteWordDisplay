@@ -35,6 +35,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | Ajustes (pedido extra) | 16/12/2026 | Tiempos y puntos editables desde una pantalla, copiados en cada partida al iniciar | 184 + 16 de reglas |
 | F6 · Panel en vivo | 16/12/2026 | El facilitador ve cada intento y argumento en vivo, evalúa, anula penalizaciones y ajusta puntos | 207 + 16 de reglas |
 | F7 · Sala final | 16/12/2026 | Cada equipo recibe un ítem, los comparten en voz alta y escapan eligiendo en orden; puesto de salida en el celular, la presentación y el panel | 220 + 16 de reglas |
+| F8 · Cierre | 16/12/2026 | Finalizar, desempate con un solo intento, podio en la pantalla grande y reinicio para el siguiente grupo | 233 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -97,6 +98,15 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Caso borde pensado de antemano:** si la conexión se corta justo entre el último acierto y la hora de salida, el celular vuelve a registrarla al reconectarse.
 - La presentación solo muestra el paso («Sala final: paso 1 de 3») y el puesto («¡Escapó! (2.º)»), nunca los ítems ni los errores (capturas 46–47). El panel sí muestra todo (captura 44).
 - Capturas 41–47.
+
+### F8 · Cierre: ranking, desempate, podio y reinicio
+- **Escapar pesa más que los puntos:** el ranking pone primero a los que escaparon. En la demo, un equipo con +5 que no escapó quedó 3.º detrás de dos equipos con 0 que sí (capturas 54, 56).
+- **Al finalizar, el reloj se congela:** si no, un equipo que quedó a mitad de una pregunta seguiría perdiendo puntos por tiempo después del cierre. Un caso que no estaba en la especificación y salió de pensar «¿qué pasa después?».
+- **Desempate:** solo los equipos empatados ven la pregunta, con un solo intento (un doble clic no cuenta dos veces). El panel muestra quién respondió y propone al primero que acertó; el facilitador confirma (capturas 51–55).
+- **Podio a pantalla completa** en el proyector, con medallas, «Ganó el desempate» y «No escaparon» (captura 56); si nadie escapó, lo dice y muestra el ranking (captura 60).
+- **Reiniciar para el siguiente grupo** conserva el código, los nombres y el vencimiento, y vuelve a copiar el banco al iniciar: una pregunta editada entre talleres aparece en la nueva partida (probado en integración).
+- **Error encontrado en el navegador:** el diálogo de «Finalizar desafío» quedaba recortado dentro de la barra de control (captura 49) por un detalle de CSS (`backdrop-filter`). Los tests no lo ven; la revisión visual sí.
+- Capturas 48–60.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -175,6 +185,19 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 45 | `45-celular-escaparon-puesto-2.jpg` | Pantalla de finalización: «¡Escaparon! Salieron en el puesto N.º 2.» | F7 |
 | 46 | `46-presentacion-escapo-con-puesto.jpg` | Presentación con dos equipos escapados y su puesto | F7 |
 | 47 | `47-presentacion-sala-final-paso.png` | Tarjetas de la presentación: «¡Escapó! (2.º)», «(1.º)» y «Sala final: paso 1 de 3» | F7 |
+| 48 | `48-panel-control-en-juego.jpg` | Barra de control, tabla con «Puesto» y desempate deshabilitado mientras se juega | F8 |
+| 49 | `49-error-dialogo-recortado.jpg` | Error encontrado: el diálogo de confirmación recortado dentro de la barra de control | F8 |
+| 50 | `50-panel-confirmar-finalizar.jpg` | Ya corregido: «¿Finalizar el desafío?» sobre toda la página | F8 |
+| 51 | `51-celular-desempate.jpg` | Celular de un equipo empatado: pregunta de desempate, un solo intento | F8 |
+| 52 | `52-celular-desempate-respuesta-enviada.jpg` | «Respuesta enviada»: el celular no dice si acertó | F8 |
+| 53 | `53-panel-desempate-primero-en-acertar.jpg` | Panel: quién respondió y «Primero en acertar» con «Confirmar ganador» | F8 |
+| 54 | `54-panel-ganador-del-desempate.jpg` | Ganador confirmado, primero en la tabla; podio visible (antes del ajuste «No escapó» en la sala final) | F8 |
+| 55 | `55-celular-ganaron-el-desempate.jpg` | Celular del ganador: puesto de salida y «¡Ganaron el desempate!» | F8 |
+| 56 | `56-presentacion-podio.jpg` | Podio: el ganador del desempate arriba y «No escaparon» abajo | F8 |
+| 57 | `57-panel-confirmar-reiniciar.jpg` | «¿Reiniciar la partida?» con lo que se borra y lo que se conserva | F8 |
+| 58 | `58-panel-antesala-tras-reiniciar.jpg` | Después de reiniciar: antesala con los mismos nombres y sin representantes | F8 |
+| 59 | `59-presentacion-tras-reiniciar.jpg` | Presentación de nuevo con el QR y «Esperando inicio» | F8 |
+| 60 | `60-presentacion-podio-nadie-escapo.jpg` | Podio sin escapados: «Ningún equipo logró escapar» y el ranking por puntaje | F8 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

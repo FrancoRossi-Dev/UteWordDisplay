@@ -122,6 +122,15 @@ describe('finalRoomRows y finalRoomStatus (panel)', () => {
     expect(finalRoomStatus(t3)).toBe('Todavía en las preguntas')
   })
 
+  it('partida finalizada: los que no escaparon → "No escapó" (con el paso si llegaron)', () => {
+    const fin = { ...g, session: { status: 'finished' } }
+    const [t1, t2, t3] = finalRoomRows(fin)
+    expect(t1.estado).toBe('escapo')
+    expect([t2.estado, t3.estado]).toEqual(['no-escapo', 'no-escapo'])
+    expect(finalRoomStatus(t2)).toBe('No escapó (paso 2 de 3)')
+    expect(finalRoomStatus(t3)).toBe('No escapó (no llegó)')
+  })
+
   it('sin partida: equipos por defecto, ninguno llegó', () => {
     const rows = finalRoomRows(undefined)
     expect(rows).toHaveLength(3)

@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { settingsOf, settingsSummary } from '../../escape/ajustes'
 import { addAdjustment, setReview } from '../../escape/escapeDb'
 import { challengesOf, formatPoints, teamProgress } from '../../escape/juego'
-import { adjustmentList, pendingReviews, scoreRows, teamCards } from '../../escape/panel'
+import { adjustmentList, pendingReviews, teamCards } from '../../escape/panel'
+import { podium, scoringNow, tiebreakState } from '../../escape/cierre'
+import ControlPartida from './ControlPartida'
+import DesempatePanel from './DesempatePanel'
 import { getTeams, teamPresence } from '../../escape/teams'
 import { useServerNow } from '../../escape/useServerNow'
 import PreguntaRevision from './PreguntaRevision'
@@ -14,21 +17,27 @@ import './PanelJuego.css'
 
 const TODOS = 'todos'
 
-// Panel del facilitador con la partida en juego (spec §6.2 b, c, d y referencia; HU-5).
-// Todo sale de la partida en vivo: los intentos y argumentos aparecen al instante, y el
-// puntaje se recalcula con cada evaluación. El ranking final y el desempate llegan en F8.
+// Panel del facilitador con la partida en juego o finalizada (spec §6.2 a–e y referencia;
+// HU-5, HU-8). Todo sale de la partida en vivo: los intentos y argumentos aparecen al
+// instante, y el puntaje se recalcula con cada evaluación.
 export default function PanelJuego({ codigo, datos }) {
-  const ahora = useServerNow(1000)
+  // Al finalizar, el reloj de los puntajes y de las tarjetas se congela en el cierre.
+  const ahora = scoringNow(datos, useServerNow(1000))
   const [filtro, setFiltro] = useState(TODOS)
   const ajustes = settingsOf(datos)
   const equipos = getTeams(datos.config)
   const visibles = filtro === TODOS ? equipos : equipos.filter((e) => e.id === filtro)
   const pendientes = pendingReviews(datos)
-  const filas = scoreRows(datos, ahora, ajustes)
+  // Orden final: los que escaparon (el ganador del desempate primero) y después el resto.
+  const { escaparon, noEscaparon } = podium(datos, ahora, ajustes)
+  const filas = [...escaparon, ...noEscaparon]
   const totales = Object.fromEntries(filas.map((f) => [f.teamId, f.total]))
+  const nombres = Object.fromEntries(equipos.map((e) => [e.id, e.name]))
 
   return (
     <div className="pjg">
+      <ControlPartida codigo={codigo} status={datos.session?.status} showPodium={datos.session?.showPodium === true} />
+
       <div className="pjg-barra">
         <p className={`pjg-pendientes${pendientes > 0 ? ' pjg-pendientes--hay' : ''}`} role="status">
           {pendientes === 0
@@ -93,6 +102,8 @@ export default function PanelJuego({ codigo, datos }) {
         ajustes={adjustmentList(datos)}
         onAjustar={(teamId, puntos, motivo) => addAdjustment(codigo, teamId, puntos, motivo)}
       />
+
+      <DesempatePanel codigo={codigo} estado={tiebreakState(datos, ahora, ajustes)} nombres={nombres} />
 
       <Referencia challenges={challengesOf(datos)} teamCount={equipos.length} />
     </div>

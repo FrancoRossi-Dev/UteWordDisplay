@@ -1,0 +1,18 @@
+/* Sección "Desempate" del panel (prefijo dsp-). */
+.dsp { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; font-family: sans-serif; }
+.dsp h2 { font-size: 1.1rem; color: #222; }
+.dsp-texto { color: #333; line-height: 1.45; }
+.dsp-nota { color: #666; font-size: 0.88rem; }
+
+.dsp-respuestas { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; width: 100%; }
+.dsp-respuesta { padding: 0.45rem 0.7rem; border-radius: 10px; background: #f6f8fc; font-size: 0.92rem; }
+.dsp-respuesta strong { color: var(--color-primary); }
+.dsp-respuesta--ganador { background: #ecfdf3; box-shadow: inset 0 0 0 2px #15803d; }
+.dsp-bien { color: #15803d; font-weight: 600; }
+.dsp-mal { color: #b91c1c; font-weight: 600; }
+.dsp-esperando { color: #777; font-style: italic; }
+.dsp-hora { color: #777; font-weight: 400; }
+
+.dsp-ganador { font-size: 1.05rem; color: #15803d; }
+.dsp-cierre { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.dsp-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }

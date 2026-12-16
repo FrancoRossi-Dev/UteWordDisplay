@@ -16,6 +16,7 @@ import { useTituloPestania } from '../../escape/useTituloPestania'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
 import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
 import SalaFinal from '../../components/escape/SalaFinal'
+import DesempateCelular from '../../components/escape/DesempateCelular'
 import { escapePosition } from '../../escape/salaFinal'
 import '../../components/escape/escape-comun.css'
 import '../../components/escape/SalaFinal.css'
@@ -25,8 +26,7 @@ const ERROR_CONEXION = 'No pudimos conectarnos. Revisá la conexión e intentá 
 
 // Vista 3 · Cuestionario (celular del representante): elegir equipo, esperar el inicio y
 // responder y argumentar cada pregunta, la sala final y la pantalla de finalización
-// (spec §4 pasos 1 a 6; HU-1 a HU-4, HU-6). El desempate y el fin (F8) tienen por ahora
-// un marcador provisorio.
+// (spec §4 pasos 1 a 7; HU-1 a HU-4, HU-6, HU-8): también el desempate y el fin.
 export default function EscapeJuego() {
   const { codigo: param } = useParams()
   const codigo = normalizeCode(param)
@@ -90,13 +90,26 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
         />
       ) : fase === 'sala-final' ? (
         <SalaFinal codigo={codigo} teamId={teamId} datos={datos} ajustes={ajustes} />
+      ) : fase === 'desempate' || fase === 'desempate-enviado' ? (
+        <DesempateCelular
+          codigo={codigo}
+          teamId={teamId}
+          pregunta={datos.tiebreaker ?? null}
+          enviado={fase === 'desempate-enviado'}
+        />
       ) : fase === 'escapamos' ? (
-        <Escaparon equipo={equipo} puesto={escapePosition(datos.teams, teamId)} />
+        <Escaparon
+          equipo={equipo}
+          puesto={escapePosition(datos.teams, teamId)}
+          terminado={datos.session?.status === 'finished'}
+          ganoDesempate={datos.session?.tiebreak?.winnerId === teamId}
+        />
       ) : (
         <section className="ej-centro">
           <p className="ej-equipo-etiqueta">Representante de</p>
           <p className="ej-equipo-nombre">{equipo.name}</p>
-          {fase === 'fin' && <h1 className="ej-titulo">El desafío terminó</h1>}
+          <h1 className="ej-titulo">El desafío terminó</h1>
+          <p className="ej-texto">No llegaron a escapar esta vez. ¡Gracias por participar! Miren la pantalla para ver el podio.</p>
         </section>
       )}
       {import.meta.env.DEV && <DepuracionPuntaje datos={datos} teamId={teamId} ajustes={ajustes} ahora={ahora} />}
@@ -105,14 +118,17 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
 }
 
 // Pantalla de finalización (spec §4 paso 6): el puesto de salida, sin puntajes.
-function Escaparon({ equipo, puesto }) {
+function Escaparon({ equipo, puesto, terminado, ganoDesempate }) {
   return (
     <section className="pej sf-escaparon" aria-live="polite">
       <p className="sf-escaparon-icono" aria-hidden="true">🎉</p>
       <p className="ej-equipo-etiqueta">{equipo.name}</p>
       <h1 className="sf-escaparon-titulo">¡Escaparon!</h1>
       {puesto && <p className="sf-escaparon-puesto">Salieron en el puesto N.º {puesto}.</p>}
-      <p className="ej-texto">Esperen a que el facilitador cierre el desafío.</p>
+      {ganoDesempate && <p className="sf-escaparon-puesto">🏆 ¡Ganaron el desempate!</p>}
+      <p className="ej-texto">
+        {terminado ? 'El desafío terminó. Miren la pantalla para ver el podio.' : 'Esperen a que el facilitador cierre el desafío.'}
+      </p>
     </section>
   )
 }

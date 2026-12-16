@@ -106,7 +106,13 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Elecciones guardadas con clave categoría + opción (un doble toque deja una sola) y `finishedAt` con la hora del servidor, una sola vez.
 - Pruebas: 220 tests, integración 12/12 (dos escapes a 7 ms quedan en el orden correcto) y demo en Chrome. Capturas 41–47.
 
+### F8 · Cierre (`feat/escape-f8-cierre`, sobre `feat/escape-f7-sala-final`)
+- El responsable pidió seguir con F8.
+- Panel: "Finalizar desafío" (puntajes congelados), "Mostrar podio", "Reiniciar partida", sección "Desempate" y columna "Puesto". Presentación: podio. Celular: desempate con un solo intento y pantallas de fin.
+- Pruebas: 233 tests, integración 17/17 (y F7 12/12 de nuevo) y demo en Chrome. Capturas 48–60.
+- Error encontrado en el navegador y corregido: diálogo de confirmación recortado por el `backdrop-filter` del panel.
+
 ### Pendiente
-1. Revisar F6, F7 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
-2. Siguiente: **F8 · Cierre: ranking, desempate, podio y reinicio**.
-3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7.
+1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
+2. Siguiente: **F9 · Pulido y entrega ★** (con el ensayo general del equipo docente como control humano).
+3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8.

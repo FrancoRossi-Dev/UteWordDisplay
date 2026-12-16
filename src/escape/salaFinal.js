@@ -63,19 +63,24 @@ export function choiceFor(view, option) {
 
 // Sección "Sala final" del panel (spec §6.2 c): por equipo, el ítem que recibió, el paso
 // en el que está, las elecciones incorrectas y si escapó, con su puesto.
-// estado: "afuera" (todavía en las preguntas) | "jugando" | "escapo".
+// estado: "afuera" (todavía en las preguntas) | "jugando" | "escapo" | "no-escapo"
+// (la partida terminó sin que escapara).
 export function finalRoomRows(game) {
   const preguntas = challengesOf(game).length
+  const terminada = game?.session?.status === 'finished'
   return getTeams(game?.config).map(({ id, name }) => {
     const team = game?.teams?.[id]
     const view = finalRoomView(game, id)
     const escapo = team?.finishedAt != null
     const llego = escapo || (team?.currentIndex ?? 0) >= preguntas
+    let estado = escapo ? 'escapo' : llego ? 'jugando' : 'afuera'
+    if (terminada && !escapo) estado = 'no-escapo'
     return {
       teamId: id,
       name,
       encontrado: view.encontrado,
-      estado: escapo ? 'escapo' : llego ? 'jugando' : 'afuera',
+      estado,
+      llego,
       paso: Math.min(view.stepIndex + 1, view.total),
       total: view.total,
       actual: view.actual,
@@ -89,5 +94,6 @@ export function finalRoomRows(game) {
 export function finalRoomStatus(row) {
   if (row.estado === 'escapo') return row.puesto ? `¡Escapó! (${ordinal(row.puesto)})` : '¡Escapó!'
   if (row.estado === 'afuera') return 'Todavía en las preguntas'
+  if (row.estado === 'no-escapo') return row.llego ? `No escapó (paso ${row.paso} de ${row.total})` : 'No escapó (no llegó)'
   return `Paso ${row.paso} de ${row.total}`
 }

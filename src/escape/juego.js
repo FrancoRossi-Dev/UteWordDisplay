@@ -59,12 +59,19 @@ export const answerWasLate = (progress, time = CONFIG.time) =>
   progress?.correctAt != null &&
   progress.correctAt - progress.shownAt > time.answerSeconds * 1000
 
-// Estado del celular (02-diseno-tecnico §6).
+// Estado del celular (02-diseno-tecnico §6): elegir-equipo | esperando | desempate |
+// desempate-enviado | escapamos | fin | sala-final | respondiendo | argumentando |
+// argumento-enviado.
 export function phoneState(game, teamId, deviceId) {
   const mine = teamId && getTeams(game?.config).some((t) => t.id === teamId)
   if (!mine || !deviceId || game?.teams?.[teamId]?.deviceId !== deviceId) return 'elegir-equipo'
   const status = game?.session?.status ?? 'lobby'
   if (status === 'lobby') return 'esperando'
+  // Desempate (HU-8 CA3): solo los equipos empatados, con un solo intento.
+  const tb = game.session?.tiebreak
+  if (tb?.active && list(tb.teamIds).includes(teamId)) {
+    return game.tiebreakAnswers?.[teamId] != null ? 'desempate-enviado' : 'desempate'
+  }
   if (game.teams[teamId].finishedAt != null) return 'escapamos'
   if (status === 'finished') return 'fin'
   const q = currentQuestion(game, teamId)
@@ -94,6 +101,8 @@ export function teamProgress(game, teamId) {
   if (team?.finishedAt != null) {
     const puesto = escapeOrder(game.teams).indexOf(teamId) + 1
     estado = `¡Escapó! (${ordinal(puesto)})`
+  } else if (status === 'finished') {
+    estado = 'No escapó'
   } else if (enSalaFinal) {
     const pasos = teamCountOf(game?.config)
     const { stepIndex } = finalRoomStep(pasos, game?.finalRoom?.[teamId]?.attempts)

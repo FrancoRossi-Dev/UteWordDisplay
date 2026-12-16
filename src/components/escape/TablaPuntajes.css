@@ -11,6 +11,7 @@
 .tpu-tabla tbody th { font-weight: 700; color: var(--color-primary); }
 .tpu-num { text-align: right !important; font-variant-numeric: tabular-nums; }
 .tpu-total { font-weight: 700; font-size: 1rem; }
+.tpu-puesto { font-weight: 700; color: #555; font-variant-numeric: tabular-nums; }
 .tpu-escapo { color: #15803d; font-weight: 600; font-size: 0.8rem; }
 .tpu-boton { min-height: 32px; padding: 0.25rem 0.7rem; font-size: 0.8rem; }
 
