@@ -260,6 +260,44 @@ export async function startGame(code) {
   await update(ref(db, `${INDEX}/${code}`), { status: 'playing' })
 }
 
+// ---- Cuestionario (lo escribe SOLO el celular del equipo, en progress/{teamId}) ----
+// Todas son idempotentes: recargar, un doble toque o una reconexión no duplican nada.
+
+const progressRef = (code, teamId, challengeId, path = '') =>
+  ref(db, `${GAMES}/${code}/progress/${teamId}/${challengeId}${path ? `/${path}` : ''}`)
+
+// Escribe un valor con la hora del servidor solo si todavía no existe.
+const writeOnce = (r) => runTransaction(r, (current) => (current == null ? serverTimestamp() : undefined))
+
+// Inicio de la etapa de respuesta: se marca una sola vez, al mostrar la pregunta.
+export const markShown = (code, teamId, challengeId) => writeOnce(progressRef(code, teamId, challengeId, 'shownAt'))
+
+// Un intento. La clave es la opción (attempts/{A..D}), no un push: un doble toque, o el
+// mismo intento enviado dos veces, deja un solo registro. Si es correcto, marca el
+// inicio de la etapa de argumento (una sola vez).
+export async function submitAttempt(code, teamId, challengeId, option, correct) {
+  await runTransaction(progressRef(code, teamId, challengeId, `attempts/${option}`), (current) =>
+    current == null ? { option, correct, ts: serverTimestamp() } : undefined,
+  )
+  if (correct) await writeOnce(progressRef(code, teamId, challengeId, 'correctAt'))
+}
+
+// Argumento: se envía una sola vez y no se edita (HU-3 CA3). Devuelve si quedó guardado
+// este (false = ya había uno).
+export async function submitArgument(code, teamId, challengeId, text) {
+  const result = await runTransaction(progressRef(code, teamId, challengeId), (current) => {
+    if (current?.argument != null) return undefined
+    return { ...(current ?? {}), argument: text.trim(), argumentAt: serverTimestamp() }
+  })
+  return result.committed
+}
+
+// Pasar a la pregunta siguiente (o a la sala final). Nunca retrocede (HU-2 CA4).
+export const advance = (code, teamId, nextIndex) =>
+  runTransaction(ref(db, `${GAMES}/${code}/teams/${teamId}/currentIndex`), (current) =>
+    (current ?? 0) < nextIndex ? nextIndex : undefined,
+  )
+
 // ¿Existe una partida vigente con ese código? (para el campo "Código de partida")
 export async function gameExists(code) {
   try {

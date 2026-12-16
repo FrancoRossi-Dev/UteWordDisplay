@@ -1,11 +1,16 @@
 import './AvanceEquipo.css'
 
-// Tarjeta de un equipo en la presentación (spec §5). En F4 muestra solo el nombre, la
-// conexión y "Esperando inicio"; el avance por pregunta llega en F5–F7.
-// Nunca muestra puntajes, respuestas, ítems ni temporizadores.
+const MARCA = { hecha: 'hecha', actual: 'en curso', pendiente: 'pendiente' }
+
+// Tarjeta de un equipo en la presentación (spec §5): nombre, conexión, una marca por
+// pregunta más la sala final (hecha / actual / pendiente) y el estado en texto.
+// Nunca muestra puntajes, respuestas, aciertos, ítems ni temporizadores.
 // `presencia`: "conectado" | "desconectado" | "sin-representante" (teamPresence).
-export default function AvanceEquipo({ equipo, presencia, estado }) {
+// `progreso`: { marcas, estado } (teamProgress).
+export default function AvanceEquipo({ equipo, presencia, progreso }) {
   const conectado = presencia === 'conectado'
+  const { marcas, estado } = progreso
+  const hechas = marcas.filter((m) => m === 'hecha').length
   return (
     <article className={`aeq-tarjeta${conectado ? ' aeq-tarjeta--conectado' : ''}`}>
       <p className="aeq-numero">Equipo {equipo.number}</p>
@@ -14,6 +19,19 @@ export default function AvanceEquipo({ equipo, presencia, estado }) {
         <span className="aeq-punto" aria-hidden="true" />
         {conectado ? 'Conectado' : 'Sin representante'}
       </p>
+      {marcas.length > 0 && (
+        <ol className="aeq-marcas" aria-label={`Avance: ${hechas} de ${marcas.length} etapas`}>
+          {marcas.map((m, i) => (
+            <li
+              key={i}
+              className={`aeq-marca aeq-marca--${m}${i === marcas.length - 1 ? ' aeq-marca--final' : ''}`}
+              title={i === marcas.length - 1 ? `Sala final: ${MARCA[m]}` : `Pregunta ${i + 1}: ${MARCA[m]}`}
+            >
+              {i === marcas.length - 1 && <span aria-hidden="true">🔐</span>}
+            </li>
+          ))}
+        </ol>
+      )}
       {estado && <p className="aeq-estado">{estado}</p>}
     </article>
   )

@@ -9,7 +9,6 @@ import {
   teamPresence,
   teamsWithoutRepresentative,
   gridColumns,
-  phoneState,
 } from './teams.js'
 
 const { min, max, maxNameLength } = CONFIG.teams
@@ -110,37 +109,5 @@ describe('presencia', () => {
 describe('gridColumns (grilla de la presentación)', () => {
   it('2 → 2, 3 → 3, 4 → 2×2, 5 y 6 → 3×2', () => {
     expect([2, 3, 4, 5, 6].map(gridColumns)).toEqual([2, 3, 2, 3, 3])
-  })
-})
-
-describe('phoneState (estado del celular)', () => {
-  const game = (status, teams = { team2: { deviceId: 'yo', online: true } }) => ({
-    config: { teamCount: 3 },
-    teams,
-    session: status ? { status } : undefined,
-  })
-
-  it('sin equipo elegido → elegir-equipo', () => {
-    expect(phoneState(game(), null, 'yo')).toBe('elegir-equipo')
-  })
-
-  it('mi equipo ya no está en la configuración → elegir-equipo', () => {
-    expect(phoneState(game(), 'team5', 'yo')).toBe('elegir-equipo')
-  })
-
-  it('el equipo tiene otro celular, o lo desconectaron → elegir-equipo', () => {
-    expect(phoneState(game(null, { team2: { deviceId: 'otro' } }), 'team2', 'yo')).toBe('elegir-equipo')
-    expect(phoneState(game(null, {}), 'team2', 'yo')).toBe('elegir-equipo')
-    expect(phoneState(game(), 'team2', null)).toBe('elegir-equipo')
-  })
-
-  it('mi equipo en la antesala → esperando (también sin session)', () => {
-    expect(phoneState(game(), 'team2', 'yo')).toBe('esperando')
-    expect(phoneState(game('lobby'), 'team2', 'yo')).toBe('esperando')
-  })
-
-  it('después de iniciar → en-juego', () => {
-    expect(phoneState(game('playing'), 'team2', 'yo')).toBe('en-juego')
-    expect(phoneState(game('finished'), 'team2', 'yo')).toBe('en-juego')
   })
 })

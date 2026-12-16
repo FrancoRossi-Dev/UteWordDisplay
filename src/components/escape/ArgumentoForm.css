@@ -1,0 +1,7 @@
+/* Formulario del argumento (prefijo arg-). */
+.arg-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.arg-etiqueta { font: 700 1.05rem/1.35 sans-serif; color: #1a1a1a; }
+.arg-campo { resize: vertical; font-size: 1rem; }
+.arg-ayuda { display: flex; justify-content: space-between; font-size: 0.85rem; color: #666; }
+.arg-contador { font-variant-numeric: tabular-nums; }
+.arg-boton { min-height: 56px; font-size: 1.05rem; }

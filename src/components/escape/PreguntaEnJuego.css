@@ -1,0 +1,43 @@
+/* Pregunta en el celular (prefijo pej-). Mobile first. */
+.pej {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.pej-cuerpo { display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 0.25rem 2rem; }
+
+.pej-avisos { display: flex; flex-direction: column; gap: 0.5rem; }
+.pej-avisos:empty { display: none; }
+
+.pej-aviso {
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  font: 700 0.95rem/1.35 sans-serif;
+  animation: esc-aparecer 0.2s ease-out;
+}
+.pej-aviso--mal { background: #fdecec; color: #b91c1c; }
+.pej-aviso--tiempo { background: #fff4e5; color: #7a3d00; }
+.pej-aviso--bien { background: #ecfdf3; color: #15803d; font-size: 1.1rem; text-align: center; }
+
+.pej-boton { min-height: 56px; font-size: 1.05rem; width: 100%; }
+
+.pej-resumen {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pej-resumen-pregunta { font-weight: 600; color: var(--color-primary); line-height: 1.35; }
+.pej-resumen-respuesta { color: #333; line-height: 1.35; }
+
+/* Argumento enviado */
+.pej-enviado { align-items: center; text-align: center; gap: 0.7rem; margin-top: 8vh; }
+.pej-enviado-icono { font-size: 2.6rem; line-height: 1; }
+.pej-enviado-titulo { font-size: 1.5rem; color: var(--color-primary); }
+.pej-enviado-texto { color: #444; line-height: 1.45; margin-bottom: 1rem; }

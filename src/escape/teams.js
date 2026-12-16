@@ -56,11 +56,4 @@ export const teamsWithoutRepresentative = (config, teams) =>
 // Columnas de la grilla de la presentación (02 §9): 2 → 2, 3 → 3, 4 → 2×2, 5–6 → 3×2.
 export const gridColumns = (count) => (count === 2 || count === 4 ? 2 : 3)
 
-// Estado del celular (02-diseno-tecnico §6). En F4 todo lo que no es la antesala es
-// "en-juego"; F5 en adelante lo divide en respondiendo, argumentando, sala final…
-export function phoneState(game, teamId, deviceId) {
-  const mine = teamId && getTeams(game?.config).some((t) => t.id === teamId)
-  if (!mine || !deviceId || game?.teams?.[teamId]?.deviceId !== deviceId) return 'elegir-equipo'
-  const status = game?.session?.status ?? 'lobby'
-  return status === 'lobby' ? 'esperando' : 'en-juego'
-}
+// El estado del celular (phoneState) está en juego.js.

@@ -275,3 +275,57 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F4.
 - F5: preguntas en el celular con temporizadores (reemplaza "¡El desafío comenzó!").
+
+## F5 · Cuestionario con temporizadores ★ — ESTADO: en revisión (esperando el control humano)
+
+### Tareas
+- [x] `juego.js` (puro, con tests): `phoneState` (movido desde `teams.js`), `currentQuestion`, `timerState`, `teamProgress`, `formatPoints`, `wrongOptions`, `lastAttemptWrong`, `correctOption`, `answerWasLate`
+- [x] `escapeDb.js`: `markShown`, `submitAttempt`, `submitArgument`, `advance` (todas idempotentes)
+- [x] `useServerNow` (ya estaba desde F3) con tic de 250 ms en el celular
+- [x] Componentes: `Temporizador`, `ArgumentoForm`, `PreguntaEnJuego` (usa `PreguntaCard`)
+- [x] `EscapeJuego`: estados "respondiendo", "argumentando", "argumento-enviado"; marcadores para "sala-final", "escapamos" y "fin"
+- [x] Presentación: marcas de avance por pregunta + sala final, "Pregunta N de M" / "Argumentando pregunta N"
+- [x] Indicador de puntaje de depuración en el celular, solo en desarrollo
+- [x] `CONFIG.time.warningSeconds` (15): últimos segundos del temporizador
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (169 tests) C3 ✅ 100 % líneas · 98,1 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · `npm run test:rules` sin cambios (las reglas no cambiaron)
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-2 CA1: "Responder" deshabilitado sin opción elegida | cumple | navegador (captura 21) |
+| HU-2 CA2: incorrecta resta 3, tacha y permite otra; no pide argumento | cumple | navegador (captura 22) + puntaje de depuración |
+| HU-2 CA3: correcta suma 4 y pasa a argumentar | cumple | navegador (captura 23) |
+| HU-2 CA4: no se vuelve atrás | cumple | no hay control para volver; integración: `advance` nunca baja `currentIndex` |
+| HU-2 CA5: un doble toque no genera dos intentos | cumple | integración (dos envíos simultáneos → 1 intento) + navegador (doble clic → 1 intento en la base) |
+| HU-3 CA1: el argumento aparece solo después de acertar | cumple | `phoneState` (tests) + navegador |
+| HU-3 CA2: "Enviar argumento" deshabilitado con < 10 caracteres; máximo 280 | cumple | navegador (contador 0/280, botón deshabilitado) |
+| HU-3 CA3: se envía una vez y no se edita | cumple | integración: dos envíos simultáneos → uno solo; un tercero no cambia nada |
+| HU-4 CA1: 1:00 desde que se muestra, con reintentos; 4:00 desde que acierta | cumple | `timerState` (tests) + navegador con tiempos reducidos |
+| HU-4 CA2: recargar no reinicia el temporizador | cumple | navegador: 0:08 → recarga → 0:06; vencido sigue vencido |
+| HU-4 CA3: vencida, se ve "Tiempo agotado" y se puede seguir | cumple | navegador (capturas 22, 24, 25) |
+| HU-4 CA4: −3 una sola vez por pregunta | cumple | navegador: respuesta y argumento vencidos → tiempo −3 (no −6); solo argumento → −3 (captura 25); tests de `isLate` |
+| HU-4 CA5: celular y facilitador coinciden (±1 s) | cumple en el celular | los dos usan la marca del servidor y `useServerNow`; el panel que lo muestra es F6 |
+| HU-17 CA1: con B y D correctas, cualquiera suma +4 | cumple | `isCorrectOption` (tests de F1) es la que usa el celular |
+| Presentación: avance por pregunta y "Argumentando pregunta N" | cumple | navegador (capturas 28 y 29) |
+| Tiempos reducidos (10 s / 20 s): el −3 aparece al vencer cada etapa y no se repite | cumple | navegador con el indicador de depuración |
+| Recargar en cada estado deja al equipo en el mismo lugar | cumple | navegador: recargas en "respondiendo" (vencido y en curso) y en "argumentando" |
+| Dos toques rápidos en "Responder" o "Enviar argumento" → un solo registro | cumple | integración + navegador |
+
+### ★ Control humano
+1. Probar en **celulares reales**, en el salón o con la red del taller: 2 o 3 celulares, una partida con pocas preguntas.
+2. Validar que **1 minuto** para responder y **4 minutos** para argumentar son razonables (se cambian en `CONFIG.time`).
+3. Validar que los textos se entienden: "Tiempo para responder", "Incorrecta · −3 puntos. Elijan otra opción.", "Tiempo agotado · −3 puntos. Pueden seguir respondiendo.", "¡Correcta! +4 puntos", "Expliquen por qué esta es la respuesta correcta", "Argumento enviado. El facilitador lo va a evaluar (hasta +6 puntos).".
+4. Recargar un celular a mitad de una pregunta y comprobar que vuelve al mismo punto.
+5. Mirar la presentación mientras juegan: las marcas avanzan y no se ve si un equipo acertó o no.
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Integración (`escapeDb.js` real): 16/16. `markShown` una sola vez, doble intento → uno, correcta marca `correctAt` una vez, doble argumento → uno, no se edita, `advance` idempotente y sin retroceso, puntaje derivado (+4 −3), dos etapas vencidas → −3 una vez.
+- Navegador con `CONFIG.time` en 10 s / 20 s (revertido después) y un banco de 3 preguntas: errores, aciertos, las dos etapas vencidas, solo el argumento vencido, recargas, doble clic en "Responder", "Enviar argumento" y "Siguiente pregunta", y la presentación con el avance. Un segundo celular simulado escribiendo en el emulador. Sin errores en la consola.
+- Capturas 21–29 en `caso-de-estudio/capturas/`.
+
+### Decisiones y pendientes
+- Ver `DECISIONES.md` §F5.
+- F6: panel en vivo y evaluación (reemplaza el marcador "El desafío está en juego").

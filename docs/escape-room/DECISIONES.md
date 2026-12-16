@@ -74,3 +74,20 @@ Decisiones de producto y de implementación tomadas durante el desarrollo, y con
 12. **`deviceId` por navegador** (`escape:dispositivo` en localStorage). Dos pestañas del mismo navegador son el mismo "celular": para probar con varios celulares hacen falta navegadores o perfiles distintos.
 13. **Grilla de la presentación:** `gridColumns` (2 → 2, 3 → 3, 4 → 2×2, 5–6 → 3×2) como función pura con test; en pantallas angostas, 2 columnas.
 14. **Carpeta `caso-de-estudio/`** (pedido del cliente): capturas numeradas y notas para escribir el caso de estudio y registrar el avance. Se actualiza al cerrar cada etapa.
+
+## F5 · Cuestionario con temporizadores
+
+1. **Intentos con la opción como clave** (`attempts/{A..D}`) en lugar de `push` (02 §4). Una opción incorrecta queda deshabilitada, así que nunca se intenta dos veces: usar la opción como clave hace que un doble toque, un reenvío o dos celulares a la vez dejen **un solo** intento, sin depender de la interfaz. `scoring.js` ya leía los intentos como lista, así que no cambió.
+2. **Escrituras de una sola vez con transacciones:** `shownAt` y `correctAt` (solo si están vacíos), el argumento (transacción sobre la pregunta: si ya hay argumento, no hace nada) y `advance` (solo sube `currentIndex`). Probado con envíos simultáneos en el emulador.
+3. **`juego.js`** junta lo que depende del juego en marcha (estado del celular, pregunta actual, temporizador, avance de la presentación). `phoneState` se movió ahí desde `teams.js`.
+4. **"sin-mostrar" se muestra como "respondiendo"**: el celular dibuja la pregunta y escribe `shownAt` al mismo tiempo. Hasta que llega la marca, el temporizador muestra el tiempo completo.
+5. **"Tiempo agotado" usa el mismo criterio que `isLate`** (pasó más del tiempo), así el aviso y el −3 aparecen juntos. El reloj muestra los segundos redondeados hacia arriba (con 0,4 s transcurridos todavía dice 1:00).
+6. **`CONFIG.time.warningSeconds` (15)**: los últimos segundos del temporizador cambian de color (02 §9 los pide; faltaba el número en la configuración).
+7. **El −3 de la etapa de argumento** se anuncia solo si la respuesta no se había vencido: el aviso dice "Tiempo agotado" a secas cuando la penalización de esa pregunta ya estaba (spec §4.4).
+8. **"Incorrecta · −3 puntos"** sale de los datos (el último intento fue incorrecto), no de un estado local: se ve igual después de recargar.
+9. **En la etapa de argumento** se muestran la pregunta y la opción con que acertaron, para que el equipo sepa qué está justificando.
+10. **Indicador de puntaje de depuración** solo con `import.meta.env.DEV` (04 §F5): en el sitio publicado no existe. El celular real nunca muestra puntajes.
+11. **Estados de la presentación que la spec no define:** "Sin empezar" para un equipo que todavía no vio la primera pregunta (incluye equipos sin celular); "Sala final" sin el paso hasta F7; "¡Escapó!" sin el puesto hasta F7.
+12. **Prioridad de estados del celular:** "escapamos" antes que "fin" (un equipo que escapó sigue viendo su resultado cuando termina la partida); después, las preguntas.
+13. **Marcadores provisorios:** sala final ("¡Llegaron a la sala final!", F7), "¡Escaparon!" y "El desafío terminó" (F7–F8). El panel muestra el estado de cada equipo hasta que F6 lo reemplace.
+14. **Prueba con tiempos reducidos:** `CONFIG.time` se bajó a 10 s / 20 s / 5 s solo para la prueba en el navegador y se volvió a 60 / 240 / 15 antes de confirmar (el diff de `content.js` en esta etapa es solo `warningSeconds`).

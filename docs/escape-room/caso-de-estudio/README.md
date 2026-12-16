@@ -31,6 +31,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F2 · Banco de preguntas | 15/12/2026 | Editor de preguntas con validación por campo, varias correctas, vista previa del celular | 113 |
 | F3 · Partidas ★ | 15–16/12/2026 | Crear/listar/eliminar partidas, presentación con QR, reglas con vencimiento a 7 días, publicadas y probadas en producción | 123 + 16 de reglas |
 | F4 · Antesala | 16/12/2026 | Configurar equipos, conectar celulares, presencia en vivo, iniciar copiando el banco | 148 + 16 de reglas |
+| F5 · Cuestionario ★ | 16/12/2026 | Responder y argumentar en el celular con temporizadores, avance en la presentación | 169 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -57,6 +58,16 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Iniciar** copia el banco en una sola transacción: dos pestañas no pueden iniciar la misma partida dos veces. Con el banco inválido no inicia y dice qué pregunta corregir.
 - 19 casos de integración en el emulador, todos pasan.
 - Capturas 06–19.
+
+### F5 · Cuestionario con temporizadores ★
+- El corazón del juego: el equipo responde, si se equivoca pierde 3 y reintenta; al acertar gana 4 y escribe por qué. Un minuto para responder y cuatro para argumentar; si se vence cualquiera de los dos, −3 **una sola vez** por pregunta, y se puede seguir.
+- **Los relojes no se guardan como cuentas regresivas sino como marcas del servidor** («se mostró a las…», «acertó a las…»). Por eso recargar el celular no reinicia nada: en la prueba, 0:08 → recarga → 0:06.
+- **A prueba de dobles toques:** cada intento se guarda con la opción como clave y cada marca se escribe una sola vez. En la prueba, un doble clic en «Responder», «Enviar argumento» o «Siguiente pregunta» dejó un solo registro.
+- Detalle de diseño: si se vencen las dos etapas, el celular no vuelve a anunciar «−3» en la segunda (captura 24); si solo se vence el argumento, sí (captura 25).
+- La presentación muestra el avance con marcas (hecha / en curso / pendiente) sin revelar si el equipo acertó (capturas 28–29).
+- Para probar los tiempos se bajaron temporalmente a 10 s y 20 s, con un indicador de puntaje que solo existe en desarrollo.
+- ★ Pendiente: prueba con celulares reales y validar si 1 y 4 minutos son tiempos razonables.
+- Capturas 21–29.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -93,6 +104,20 @@ Todas tomadas el 16/12/2026 contra el **emulador local** (datos de prueba; los �
 | 18 | `18-celular-en-juego.png` | Celular al reabrirlo: vuelve a su equipo, ya en juego (marcador hasta F5) | F4 |
 | 19 | `19-celular-ingresar-codigo.png` | Alternativa al QR: campo «Código de partida» | F3 |
 | 20 | `20-partida-no-disponible.png` | Partida inexistente, vencida o eliminada | F3 |
+
+Capturas 21–29 (16/12/2026, emulador, partida «Demo F5» con 3 preguntas y tiempos reducidos a 10 s / 20 s solo para la prueba; el recuadro punteado «Depuración» existe solo en desarrollo):
+
+| # | Archivo | Qué muestra | Etapa |
+|---|---|---|---|
+| 21 | `21-celular-respondiendo.png` | Pregunta 1 de 3 con «Tiempo para responder» y «Responder» deshabilitado | F5 |
+| 22 | `22-celular-incorrecta-y-tiempo-agotado.png` | Opción tachada, «Incorrecta · −3 puntos» y «Tiempo agotado · −3 puntos» | F5 |
+| 23 | `23-celular-argumentando.png` | «¡Correcta! +4 puntos», la respuesta elegida y el campo de argumento (0/280) | F5 |
+| 24 | `24-celular-argumento-vencido-sin-repetir-penalizacion.png` | Argumento vencido cuando la respuesta ya se había vencido: sin un segundo −3 | F5 |
+| 25 | `25-celular-solo-vence-el-argumento.png` | Solo se venció el argumento: «Tiempo agotado · −3 puntos» | F5 |
+| 26 | `26-celular-argumento-enviado.png` | «Argumento enviado» y «Siguiente pregunta» | F5 |
+| 27 | `27-celular-ir-a-la-sala-final.png` | Después de la última pregunta: «Ir a la sala final» | F5 |
+| 28 | `28-presentacion-avance-por-pregunta.jpg` | Proyector: marcas de avance y «Argumentando pregunta 3» | F5 |
+| 29 | `29-presentacion-sala-final.jpg` | Proyector: un equipo en la sala final y otro en la pregunta 1 | F5 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

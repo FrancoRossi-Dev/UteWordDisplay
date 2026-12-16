@@ -3,6 +3,7 @@ import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { gameTitle } from '../../escape/partidas'
 import { getTeams, gridColumns, teamPresence } from '../../escape/teams'
+import { teamProgress } from '../../escape/juego'
 import { usePartida } from '../../escape/usePartida'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import QrPanel from '../../components/QrPanel'
@@ -11,7 +12,7 @@ import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
 import './EscapePresentacion.css'
 
 // Vista 1 · Presentación + QR (proyector): título, nombre, código, QR y una tarjeta por
-// equipo. En F4 las tarjetas muestran la conexión; el avance llega en F5–F7.
+// equipo con su conexión y su avance (sin aciertos ni puntajes).
 // Nunca muestra navegación ni puntajes.
 export default function EscapePresentacion() {
   const { codigo: param } = useParams()
@@ -55,7 +56,7 @@ export default function EscapePresentacion() {
               key={eq.id}
               equipo={eq}
               presencia={teamPresence(datos.teams?.[eq.id])}
-              estado={enEspera ? 'Esperando inicio' : null}
+              progreso={teamProgress(datos, eq.id)}
             />
           ))}
         </section>

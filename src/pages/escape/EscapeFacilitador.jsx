@@ -4,6 +4,7 @@ import { normalizeCode } from '../../escape/gameCode'
 import { expiresAt } from '../../escape/expiry'
 import { formatDateTime, gameTitle, statusLabel } from '../../escape/partidas'
 import { getTeams, teamPresence } from '../../escape/teams'
+import { teamProgress } from '../../escape/juego'
 import { usePartida } from '../../escape/usePartida'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import EscapeLayout from '../../components/escape/EscapeLayout'
@@ -81,7 +82,8 @@ function EnJuego({ datos }) {
           const conectado = teamPresence(datos.teams?.[eq.id]) === 'conectado'
           return (
             <li key={eq.id}>
-              <strong>{eq.name}</strong> · {conectado ? 'Conectado' : 'Sin representante'}
+              <strong>{eq.name}</strong> · {conectado ? 'Conectado' : 'Sin representante'} ·{' '}
+              {teamProgress(datos, eq.id).estado}
             </li>
           )
         })}

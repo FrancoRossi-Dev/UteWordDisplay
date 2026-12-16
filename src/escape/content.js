@@ -27,6 +27,7 @@ export const CONFIG = {
   time: {
     answerSeconds: 60,     // desde que se muestra la pregunta hasta acertar (incluye reintentos)
     argumentSeconds: 240,  // desde que acierta hasta enviar el argumento
+    warningSeconds: 15,    // el temporizador cambia de color en los últimos segundos
   },
 
   minArgumentLength: 10,

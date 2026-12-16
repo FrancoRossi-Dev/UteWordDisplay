@@ -79,6 +79,15 @@
 .ej-boton { min-height: 56px; font-size: 1rem; }
 .ej-boton-chico { margin-top: 2rem; align-self: center; }
 
+.ej-depuracion {
+  margin-top: 2rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px dashed #999;
+  border-radius: 8px;
+  font: 0.75rem/1.3 ui-monospace, Consolas, monospace;
+  color: #666;
+}
+
 .ej-cargando {
   margin-top: 30vh;
   text-align: center;

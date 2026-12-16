@@ -83,7 +83,13 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 ### Pedido del responsable: material para el caso de estudio
 - Carpeta `docs/escape-room/caso-de-estudio/` con 20 capturas numeradas (F2–F4, tomadas contra el emulador) y `README.md` con contexto, método, registro por etapa, aprendizajes e índice de capturas. Se actualiza al cerrar cada etapa.
 
+### F5 · Cuestionario con temporizadores ★ (`feat/escape-f5-cuestionario`)
+- El responsable pidió seguir con F5 sin revisar F4 por separado.
+- Celular: responder con reintentos, argumentar, "Siguiente pregunta" / "Ir a la sala final", con temporizadores que salen de marcas del servidor. Presentación: marcas de avance por pregunta.
+- Intentos guardados con la opción como clave (un doble toque deja un solo intento) y todas las marcas escritas una sola vez con transacciones.
+- Pruebas: 169 tests, integración en el emulador 16/16 y demo en Chrome con `CONFIG.time` reducido a 10 s / 20 s (revertido antes de confirmar).
+- Capturas 21–29 sumadas al caso de estudio.
+
 ### Pendiente
-1. Revisión humana de F4 (no es ★, pero conviene probarla con celulares reales antes de F5: pasos en `PROGRESO.md` §F4).
-2. Abrir los PRs F0 → F4 en orden.
-3. Siguiente: **F5 · Cuestionario con temporizadores ★**.
+1. **Control humano de F5 (★):** probar con celulares reales y validar los tiempos (1 y 4 minutos) y los textos. Pasos en `PROGRESO.md` §F5. F6 empieza cuando esté aprobada.
+2. Abrir los PRs F0 → F5 en orden.

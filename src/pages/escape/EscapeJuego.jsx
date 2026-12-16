@@ -3,20 +3,25 @@ import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { gameTitle } from '../../escape/partidas'
-import { getTeams, phoneState } from '../../escape/teams'
+import { getTeams } from '../../escape/teams'
+import { currentQuestion, formatPoints, phoneState } from '../../escape/juego'
+import { computeScore } from '../../escape/scoring'
 import { claimTeam, releaseTeam } from '../../escape/escapeDb'
 import { usePartida } from '../../escape/usePartida'
+import { useServerNow } from '../../escape/useServerNow'
 import { useTeamDevice } from '../../escape/useTeamDevice'
 import { usePresencia } from '../../escape/usePresencia'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
+import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
 import '../../components/escape/escape-comun.css'
 import './EscapeJuego.css'
 
 const ERROR_CONEXION = 'No pudimos conectarnos. Revisá la conexión e intentá de nuevo.'
 
-// Vista 3 · Cuestionario (celular del representante). En F4: elegir equipo y esperar el
-// inicio (spec §4 pasos 1 y 2, HU-1). Las preguntas llegan en F5.
+// Vista 3 · Cuestionario (celular del representante): elegir equipo, esperar el inicio y
+// responder y argumentar cada pregunta (spec §4 pasos 1 a 4; HU-1 a HU-4). La sala final
+// (F7), el desempate y el fin (F8) tienen por ahora un marcador provisorio.
 export default function EscapeJuego() {
   const { codigo: param } = useParams()
   const codigo = normalizeCode(param)
@@ -29,7 +34,7 @@ function Juego({ codigo }) {
   const { estado, datos } = usePartida(codigo)
   const { deviceId, teamId, setTeamId } = useTeamDevice(codigo)
   const fase = datos ? phoneState(datos, teamId, deviceId) : null
-  usePresencia(codigo, teamId, deviceId, fase === 'esperando' || fase === 'en-juego')
+  usePresencia(codigo, teamId, deviceId, fase != null && fase !== 'elegir-equipo')
   useTituloPestania(`${datos ? gameTitle(datos.meta, codigo) : CONFIG.title} · Celular`)
 
   if (estado === 'cargando') return <p className="ej-cargando">Cargando partida…</p>
@@ -54,14 +59,63 @@ function Juego({ codigo }) {
       {fase === 'esperando' && (
         <Esperando codigo={codigo} equipo={miEquipo} onCambiar={() => setTeamId(null)} />
       )}
-      {fase === 'en-juego' && (
-        <section className="ej-centro">
-          <p className="ej-equipo-etiqueta">Representante de</p>
-          <p className="ej-equipo-nombre">{miEquipo.name}</p>
-          <h1 className="ej-titulo">¡El desafío comenzó!</h1>
-        </section>
+      {fase !== 'elegir-equipo' && fase !== 'esperando' && (
+        <EnJuego codigo={codigo} datos={datos} teamId={teamId} fase={fase} equipo={miEquipo} />
       )}
     </div>
+  )
+}
+
+function EnJuego({ codigo, datos, teamId, fase, equipo }) {
+  const ahora = useServerNow(250)
+  const pregunta = currentQuestion(datos, teamId)
+
+  return (
+    <>
+      {pregunta && (fase === 'respondiendo' || fase === 'argumentando' || fase === 'argumento-enviado') ? (
+        <PreguntaEnJuego
+          key={pregunta.challenge.id}
+          codigo={codigo}
+          teamId={teamId}
+          fase={fase}
+          pregunta={pregunta}
+          ahora={ahora}
+        />
+      ) : (
+        <section className="ej-centro">
+          <p className="ej-equipo-etiqueta">Representante de</p>
+          <p className="ej-equipo-nombre">{equipo.name}</p>
+          {fase === 'sala-final' && (
+            <>
+              <h1 className="ej-titulo">¡Llegaron a la sala final!</h1>
+              <p className="ej-texto">Esperen un momento: la sala final se habilita en breve.</p>
+            </>
+          )}
+          {fase === 'escapamos' && <h1 className="ej-titulo">¡Escaparon!</h1>}
+          {fase === 'fin' && <h1 className="ej-titulo">El desafío terminó</h1>}
+        </section>
+      )}
+      {import.meta.env.DEV && <DepuracionPuntaje datos={datos} teamId={teamId} ahora={ahora} />}
+    </>
+  )
+}
+
+// Solo en desarrollo (04 §F5): el puntaje del equipo, para comprobar que el −3 por tiempo
+// aparece al vencer cada etapa y una sola vez por pregunta. El celular real no muestra puntajes.
+function DepuracionPuntaje({ datos, teamId, ahora }) {
+  if (ahora == null) return null
+  const { total, subtotals } = computeScore({
+    questions: datos.progress?.[teamId],
+    reviews: datos.reviews?.[teamId],
+    adjustments: datos.adjustments?.[teamId],
+    finalRoom: datos.finalRoom?.[teamId],
+    now: ahora,
+  })
+  return (
+    <p className="ej-depuracion" aria-hidden="true">
+      Depuración · puntaje {formatPoints(total)} (aciertos {formatPoints(subtotals.aciertos)}, errores{' '}
+      {formatPoints(subtotals.errores)}, tiempo {formatPoints(subtotals.tiempo)})
+    </p>
   )
 }
 
