@@ -6,7 +6,7 @@
   min-width: 0;
   padding: clamp(0.8rem, 1.6vw, 1.6rem);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
+  background: #fff;
   border: 3px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 4px 24px rgba(0, 76, 186, 0.1);
   font-family: sans-serif;
@@ -20,7 +20,7 @@
 }
 
 .aeq-numero {
-  font: 700 clamp(0.75rem, 1vw, 1.1rem) / 1.2 sans-serif;
+  font: 700 clamp(0.85rem, 1.2vw, 1.4rem) / 1.2 sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-accent);
@@ -86,8 +86,9 @@
 
 .aeq-estado {
   margin-top: 0.2em;
-  font-size: clamp(0.85rem, 1.2vw, 1.35rem);
-  color: #444;
+  font-size: clamp(0.95rem, 1.35vw, 1.6rem);
+  font-weight: 600;
+  color: #333;
 }
 
 @keyframes aeq-actual {

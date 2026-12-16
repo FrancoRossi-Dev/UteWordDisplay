@@ -1,3 +1,4 @@
+import { CONFIG } from '../../escape/content'
 import './AvanceEquipo.css'
 
 const MARCA = { hecha: 'hecha', actual: 'en curso', pendiente: 'pendiente' }
@@ -11,9 +12,11 @@ export default function AvanceEquipo({ equipo, presencia, progreso }) {
   const conectado = presencia === 'conectado'
   const { marcas, estado } = progreso
   const hechas = marcas.filter((m) => m === 'hecha').length
+  // Con el nombre por defecto ("Equipo 4") el número ya está en el nombre: no se repite.
+  const nombrePropio = equipo.name !== CONFIG.teams.defaultName(equipo.number)
   return (
     <article className={`aeq-tarjeta${conectado ? ' aeq-tarjeta--conectado' : ''}`}>
-      <p className="aeq-numero">Equipo {equipo.number}</p>
+      {nombrePropio && <p className="aeq-numero">Equipo {equipo.number}</p>}
       <h2 className="aeq-nombre">{equipo.name}</h2>
       <p className={`aeq-conexion aeq-conexion--${conectado ? 'si' : 'no'}`}>
         <span className="aeq-punto" aria-hidden="true" />

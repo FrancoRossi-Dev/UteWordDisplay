@@ -112,7 +112,13 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Pruebas: 233 tests, integración 17/17 (y F7 12/12 de nuevo) y demo en Chrome. Capturas 48–60.
 - Error encontrado en el navegador y corregido: diálogo de confirmación recortado por el `backdrop-filter` del panel.
 
+### F9 · Pulido y entrega (`feat/escape-f9-pulido`, sobre `feat/escape-f8-cierre`)
+- Después de compactar, el responsable pidió "continuar": se tomó como pase a F9.
+- Auditoría de idioma sin hallazgos; animaciones de "falló" y "acertó" en el celular; movimiento reducido limitado a las clases del juego; textos de la presentación más grandes para leer a 5 m.
+- README (sala, rutas, modelo de datos, PIN, controles), CLAUDE.md y AGENTS.md actualizados.
+- Pruebas: 233 tests, `verify` en verde. Tras reconectar Chrome: presentación medida con 2 a 6 equipos de 720p a 1080p (se corrigió un desbordamiento con 6 equipos), animaciones y movimiento reducido verificados en el celular y el panel. Capturas 61–63.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
-2. Siguiente: **F9 · Pulido y entrega ★** (con el ensayo general del equipo docente como control humano).
-3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8.
+2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
+3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9.

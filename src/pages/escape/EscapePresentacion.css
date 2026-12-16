@@ -5,8 +5,8 @@
   align-items: center;
   justify-content: safe center;
   overflow-y: auto;
-  gap: clamp(1rem, 3vh, 2.5rem);
-  padding: 4vh 3vw;
+  gap: clamp(0.8rem, 2.2vh, 2rem);
+  padding: 3vh 3vw;
   text-align: center;
   font-family: sans-serif;
   color: #1a1a1a;
@@ -27,9 +27,10 @@
 }
 
 .epr-nombre {
-  font-size: clamp(1.8rem, 3.6vw, 4rem);
+  font-size: clamp(1.8rem, 3.2vw, 3.6rem);
   line-height: 1.1;
   color: var(--color-primary);
+  text-wrap: balance;
 }
 
 .epr-codigo-fila {
@@ -46,7 +47,7 @@
 }
 
 .epr-codigo {
-  font: 700 clamp(2.6rem, 6vw, 6.5rem) / 1 ui-monospace, Consolas, monospace;
+  font: 700 clamp(2.6rem, 5.2vw, 6rem) / 1 ui-monospace, Consolas, monospace;
   letter-spacing: 0.15em;
   color: var(--color-primary);
   background: rgba(255, 255, 255, 0.85);
@@ -55,7 +56,7 @@
   box-shadow: 0 4px 32px rgba(0, 76, 186, 0.15);
 }
 
-.epr-ayuda { font-size: clamp(0.95rem, 1.3vw, 1.4rem); color: #444; }
+.epr-ayuda { font-size: clamp(0.95rem, 1.35vw, 1.6rem); color: #333; }
 
 /* 2 → 2 columnas, 3 → 3, 4 → 2×2, 5–6 → 3×2 (la cantidad la calcula gridColumns). */
 .epr-equipos {
@@ -93,6 +94,14 @@
   text-align: center;
   font: 1.4rem sans-serif;
   color: #444;
+}
+
+/* Proyectores de poca altura (1280×720, 1366×768): se compacta para no tener que desplazar. */
+@media (min-width: 701px) and (max-height: 820px) {
+  .epr-principal { gap: 1.6vh; padding: 2vh 2.5vw; }
+  .epr-encabezado { gap: 0.2rem; }
+  .epr-codigo { font-size: clamp(2.2rem, 4.4vw, 6rem); }
+  .epr-equipos .aeq-tarjeta { padding: 0.65rem 0.9rem; gap: 0.2em; }
 }
 
 @media (max-width: 700px) {

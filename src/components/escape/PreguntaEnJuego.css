@@ -18,9 +18,15 @@
   font: 700 0.95rem/1.35 sans-serif;
   animation: esc-aparecer 0.2s ease-out;
 }
-.pej-aviso--mal { background: #fdecec; color: #b91c1c; }
+.pej-aviso--mal { background: #fdecec; color: #b91c1c; animation: esc-sacudir 0.45s ease-in-out; }
 .pej-aviso--tiempo { background: #fff4e5; color: #7a3d00; }
-.pej-aviso--bien { background: #ecfdf3; color: #15803d; font-size: 1.1rem; text-align: center; }
+.pej-aviso--bien {
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 1.1rem;
+  text-align: center;
+  animation: esc-festejo 0.5s ease-out;
+}
 
 .pej-boton { min-height: 56px; font-size: 1.05rem; width: 100%; }
 

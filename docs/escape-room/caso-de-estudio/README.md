@@ -36,6 +36,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F6 · Panel en vivo | 16/12/2026 | El facilitador ve cada intento y argumento en vivo, evalúa, anula penalizaciones y ajusta puntos | 207 + 16 de reglas |
 | F7 · Sala final | 16/12/2026 | Cada equipo recibe un ítem, los comparten en voz alta y escapan eligiendo en orden; puesto de salida en el celular, la presentación y el panel | 220 + 16 de reglas |
 | F8 · Cierre | 16/12/2026 | Finalizar, desempate con un solo intento, podio en la pantalla grande y reinicio para el siguiente grupo | 233 + 16 de reglas |
+| F9 · Pulido y entrega ★ | 16/12/2026 | Idioma, proyector de 2 a 6 equipos sin desplazar (de 720p a 1080p), animaciones de «falló» y «acertó», movimiento reducido y documentación. Falta el ensayo general | 233 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -107,6 +108,14 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Reiniciar para el siguiente grupo** conserva el código, los nombres y el vencimiento, y vuelve a copiar el banco al iniciar: una pregunta editada entre talleres aparece en la nueva partida (probado en integración).
 - **Error encontrado en el navegador:** el diálogo de «Finalizar desafío» quedaba recortado dentro de la barra de control (captura 49) por un detalle de CSS (`backdrop-filter`). Los tests no lo ven; la revisión visual sí.
 - Capturas 48–60.
+
+### F9 · Pulido y entrega
+- **La pantalla grande se mide, no se adivina:** con 6 equipos en 1920×1080 la presentación se desbordaba 31 px y aparecía una barra de desplazamiento (captura 61). En un proyector eso significa que la última fila o el mensaje quedan cortados. Se compactó y se midió en cinco tamaños de proyector (de 1280×720 a 1920×1080) con 2, 4 y 6 equipos: ninguno desplaza (capturas 62 y 63).
+- **Legibilidad a 5 m:** ningún texto del proyector baja de ~24 px en 1080p; en pantallas más chicas todo escala en proporción.
+- **Repetición innecesaria:** un equipo sin nombre propio mostraba «EQUIPO 4» arriba de «Equipo 4». Ahora el número solo aparece si el equipo tiene nombre.
+- **Feedback que se siente:** el aviso de respuesta incorrecta se sacude y el de correcta crece con un rebote. Cada error nuevo repite la sacudida (verificado midiendo la animación en el navegador).
+- **Accesibilidad sin romper lo que ya andaba:** quien pide «reducir movimiento» en su teléfono no ve animaciones del juego, pero la regla se limitó a las clases del juego para no cambiar `/emocion`.
+- Capturas 61–63.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -198,6 +207,9 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 58 | `58-panel-antesala-tras-reiniciar.jpg` | Después de reiniciar: antesala con los mismos nombres y sin representantes | F8 |
 | 59 | `59-presentacion-tras-reiniciar.jpg` | Presentación de nuevo con el QR y «Esperando inicio» | F8 |
 | 60 | `60-presentacion-podio-nadie-escapo.jpg` | Podio sin escapados: «Ningún equipo logró escapar» y el ranking por puntaje | F8 |
+| 61 | `61-presentacion-6-equipos-desbordaba.jpg` | Error encontrado: con 6 equipos en 1920×1080 la presentación pedía desplazar (barra a la derecha) | F9 |
+| 62 | `62-presentacion-6-equipos-1080p.jpg` | Corregido: 6 equipos en 1920×1080 sin desplazar, sin «EQUIPO 4» repetido | F9 |
+| 63 | `63-presentacion-6-equipos-720p.jpg` | 6 equipos en un proyector de 1280×720 | F9 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

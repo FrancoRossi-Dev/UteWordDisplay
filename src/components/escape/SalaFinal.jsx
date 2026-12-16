@@ -110,12 +110,17 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
               })}
             </div>
             <div className="pej-avisos" aria-live="polite">
+              {/* key: cada elección nueva vuelve a montar el aviso y repite su animación. */}
               {vista.ultimo === 'incorrecto' && (
-                <p className="pej-aviso pej-aviso--mal">
+                <p key={`mal-${stepIndex}-${vista.descartadas.length}`} className="pej-aviso pej-aviso--mal">
                   No es esta · {formatPoints(ajustes.points.wrongItem)} puntos. Elijan otra.
                 </p>
               )}
-              {vista.ultimo === 'correcto' && <p className="pej-aviso pej-aviso--bien">¡Correcto!</p>}
+              {vista.ultimo === 'correcto' && (
+                <p key={`bien-${stepIndex}`} className="pej-aviso pej-aviso--bien">
+                  ¡Correcto!
+                </p>
+              )}
               {error && (
                 <p className="esc-error" role="alert">
                   {error}

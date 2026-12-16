@@ -90,7 +90,8 @@ function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes
         />
         <div className="pej-avisos" aria-live="polite">
           {fallo && (
-            <p className="pej-aviso pej-aviso--mal">
+            // key: cada error nuevo vuelve a montar el aviso y repite la animación de "falló".
+            <p key={`mal-${descartadas.length}`} className="pej-aviso pej-aviso--mal">
               Incorrecta · {formatPoints(PUNTOS.wrong)} puntos. Elijan otra opción.
             </p>
           )}

@@ -497,3 +497,52 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 ### Decisiones y pendientes
 - Ver `DECISIONES.md` §F8.
 - F9 ★: pulido y entrega (auditoría de idioma, grilla de 2 a 6 equipos, legibilidad a 5 m, animaciones, accesibilidad, README/CLAUDE/AGENTS) y ensayo general con el equipo docente.
+
+## F9 · Pulido y entrega ★ — ESTADO: en revisión (falta el ensayo general)
+
+Rama `feat/escape-f9-pulido`, sobre `feat/escape-f8-cierre`.
+
+### Tareas
+- [x] Auditoría de idioma: C5 sobre el JSX + búsqueda de palabras en inglés en los textos de `src/escape/*.js` (mensajes de error y estados) + títulos de pestaña (`useTituloPestania`) + tarjeta del Hub. Sin hallazgos.
+- [x] Animaciones de feedback en el celular: "falló" sacude el aviso y "acertó" lo hace crecer (preguntas y sala final); cada error nuevo repite la animación. El paso resuelto y la pantalla "¡Escaparon!" aparecen con el mismo efecto. En el panel, la tarjeta nueva ya destellaba desde F6.
+- [x] Accesibilidad: `prefers-reduced-motion` apaga las animaciones y transiciones del juego (solo de sus clases: `/emocion` y `/opinion` no cambian). Foco visible, `aria-live` en los avisos y `aria-label` en español ya estaban desde las fases anteriores.
+- [x] Legibilidad a 5 m: textos mínimos de la presentación subidos a ~24 px en 1920×1080 (número de equipo, estado y ayuda), estado en negrita y con más contraste.
+- [x] Revisión visual de la grilla con 2 a 6 equipos en cinco tamaños de proyector: se corrigió un desbordamiento con 6 equipos en 1080p y en pantallas bajas (720p, 768p), y el «EQUIPO 4» repetido sobre «Equipo 4»
+- [x] `README.md`: la sala en "Pantallas", sus rutas, el modelo de datos de `escape/`, `VITE_ADMIN_PIN` y los controles de calidad
+- [x] `CLAUDE.md` y `AGENTS.md`: rutas actualizadas y sección del módulo (capas, datos, hora, reglas, idioma, alcance, emulador)
+- [x] Cierre de `PROGRESO.md` y `DECISIONES.md`
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (233 tests) C3 ✅ 100 % líneas · 97,3 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅ · reglas sin cambios
+
+### Criterios de aceptación
+| CA | Estado | Evidencia |
+|---|---|---|
+| HU-9 CA1: ningún texto en inglés (botones, estados, errores, títulos de pestaña, `alt`, `aria-label`) | cumple | C5 + búsqueda en `src/escape/*.js` (solo aparecen palabras en español como "error" o claves internas) |
+| HU-7 CA1: conexión, avance y estado de cada equipo en tiempo real | cumple | demos de F4 a F8; grilla de 2 a 6 equipos medida en el navegador sin desplazamiento de 1280×720 a 1920×1080 (capturas 61–63) |
+| HU-7 CA2: la presentación no muestra puntajes, respuestas, ítems ni argumentos (salvo el podio) | cumple | `AvanceEquipo` solo recibe marcas y estado; el podio solo con la partida finalizada y `showPodium` |
+| 02 §11: Definición de terminado | pendiente | Es el ensayo general (★), ver abajo |
+
+### Verificación manual (para el humano): ensayo general ★
+Con el equipo docente, en el deploy de prueba y con las reglas publicadas. Es la lista de `02-diseno-tecnico.md` §11:
+1. **Temporizadores:** en Ajustes, bajar los tiempos (por ejemplo, 10 s y 20 s). Comprobar que el −3 aparece al vencer cada etapa, una sola vez por pregunta, que se puede seguir fuera de tiempo, que recargar no reinicia el temporizador y que "Anular penalización" funciona. Volver a los tiempos originales.
+2. **Antesala:** pasar de 3 a 5 equipos y renombrar uno (se ve al instante en la presentación y en el celular); intentar bajar a 2 con el Equipo 3 conectado (se bloquea); desconectarlo; bajar; iniciar (la configuración queda bloqueada).
+3. **Partida completa** con 3 celulares + presentación + panel: errores y aciertos, argumentos aprobados y no aprobados, un ajuste, una recarga a mitad de una etapa, sala final compartiendo ítems en voz alta (con al menos una elección incorrecta), desempate forzado entre dos equipos que escaparon y podio con un equipo que no escapó.
+4. **Banco y copia:** agregar una pregunta con B y D correctas, subirla al principio, iniciar una partida (aparece primera y valen B y D), editarla con la partida en juego (la partida no cambia), quitarla y crear otra partida (ya no está). "Restaurar preguntas originales" vuelve a las 7.
+5. **Dos partidas en paralelo:** nada se mezcla, y reiniciar una no afecta a la otra.
+6. **Vencimiento:** ya probado en F3 con el emulador; en producción, una partida aparece como "Vence en N días" en la lista.
+7. **Proyector:** desde el fondo del salón (~5 m), se leen el código, los nombres de los equipos y su estado. Probar con 6 equipos.
+8. **Celulares:** el aviso de respuesta incorrecta se sacude y el de correcta crece; con "reducir movimiento" activado en el teléfono, no hay animaciones.
+9. `/emocion` y `/opinion` funcionan igual que antes.
+
+### Resultado de la prueba (2026-12-16)
+Todo contra el **emulador local**; no se tocó el proyecto real.
+- Presentación en un marco de tamaño exacto (1920×1080, 1366×768, 1280×800, 1280×720) con partidas de 2 a 6 equipos, nombres largos y estados mezclados: 3 columnas con 3, 5 y 6 equipos, 2 con 2 y 4; el título en una línea en 1080p; **0 px de desplazamiento en todos los casos**.
+- **Error encontrado y corregido:** con 6 equipos en 1080p la presentación se desbordaba 31 px (captura 61), y 45 px en 720p y 768p. Se compactaron márgenes, título y código, con un ajuste extra para pantallas de poca altura (capturas 62 y 63).
+- Celular (preguntas): dos errores seguidos → cada aviso es un nodo nuevo con la animación `esc-sacudir`; el acierto muestra `esc-festejo` (capturado a mitad de la animación, escala 1,04).
+- Celular (sala final): dos elecciones incorrectas (sacuden) y una correcta (crece); el paso pasa de 2 a 3 de 4 y el paso resuelto aparece con la misma animación.
+- Movimiento reducido: todo elemento animado del celular y del panel queda alcanzado por la regla. En la presentación quedan afuera solo las transiciones de mostrar/ocultar QR, que son de `QrPanel` (compartido con `/emocion`).
+- Sin errores en la consola.
+
+### Decisiones y pendientes- Ver `DECISIONES.md` §F9.
+- Abrir los PR en orden (F0 → F9); `gh` no está instalado en esta máquina.

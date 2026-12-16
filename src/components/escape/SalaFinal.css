@@ -79,6 +79,7 @@
 
 /* Pantalla de finalización */
 .sf-escaparon { align-items: center; text-align: center; gap: 0.7rem; margin-top: 8vh; }
-.sf-escaparon-icono { font-size: 3rem; line-height: 1; animation: esc-aparecer 0.4s ease-out; }
+.sf-escaparon-icono { font-size: 3rem; line-height: 1; animation: esc-festejo 0.6s ease-out; }
+.sf-resueltos li:last-child { animation: esc-festejo 0.4s ease-out; }
 .sf-escaparon-titulo { font-size: 1.8rem; color: var(--color-primary); }
 .sf-escaparon-puesto { font: 700 1.2rem/1.35 sans-serif; color: #15803d; }
