@@ -117,6 +117,18 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Auditoría de idioma sin hallazgos; animaciones de "falló" y "acertó" en el celular; movimiento reducido limitado a las clases del juego; textos de la presentación más grandes para leer a 5 m.
 - README (sala, rutas, modelo de datos, PIN, controles), CLAUDE.md y AGENTS.md actualizados.
 - Pruebas: 233 tests, `verify` en verde. Tras reconectar Chrome: presentación medida con 2 a 6 equipos de 720p a 1080p (se corrigió un desbordamiento con 6 equipos), animaciones y movimiento reducido verificados en el celular y el panel. Capturas 61–63.
+- Commit `f583070` subido a `feat/escape-f9-pulido`. Queda detenida en el ★: el ensayo general es del equipo docente.
+
+#### Notas de la sesión
+- **Orden de trabajo:** primero lo que no necesitaba navegador (idioma, animaciones, accesibilidad, documentación), con `verify` en verde; la revisión visual quedó para el final.
+- **Chrome no conectaba:** dos intentos fallaron ("extension not connected" y después ninguna instancia en `list_connected_browsers`). Se dejaron el emulador y el servidor corriendo con las partidas de prueba cargadas y se pidió al responsable reconectar. Funcionó después de **reiniciar Chrome**. No se publicó nada mientras tanto.
+- **Partidas de prueba:** un script (`f9-setup.mjs`, en el scratchpad) crea cinco partidas de 2 a 6 equipos con un nombre largo (el máximo permitido), un equipo sin representante y estados mezclados (sala final, escapado, pregunta 3, pregunta 1). El primer intento falló porque, con `VITE_FIREBASE_DATABASE_URL` apuntando al emulador, el *namespace* para la API REST salía `127`; se corrió sin esa variable (`connectDatabaseEmulator` ya redirige el SDK).
+- **Medir el proyector en una pantalla que no es la del proyector:** el navegador tenía zoom al 80 % (ventana de 2400×1181 px CSS). Se cargó la presentación dentro de un `iframe` de tamaño exacto (1920×1080, 1366×768, 1280×800, 1280×720) y se midió por código `scrollHeight − clientHeight`: así se comparan los cinco tamaños con números, no a ojo.
+- **Hallazgos de la revisión visual:** desbordamiento de 31 px con 6 equipos en 1080p (45 px en 720p y 768p), "EQUIPO 4" repetido sobre "Equipo 4", y el logo de fondo transparentándose en la última tarjeta. Los tres corregidos y vueltos a medir: 0 px en los 12 casos.
+- **Animaciones verificadas por código, no por captura:** una captura no garantiza agarrar una animación de 0,45 s. Se leyó `animationName` del aviso después de cada respuesta y se comprobó que cada error crea un nodo nuevo (por eso la sacudida se repite). El "acertó" se capturó a mitad de camino (escala 1,04).
+- **Movimiento reducido:** no se puede activar desde el navegador automatizado, así que se comprobó que el selector de la regla alcanza a todo elemento animado. Solo quedan afuera las transiciones de mostrar/ocultar el QR, de `QrPanel` (compartido con `/emocion`, fuera de alcance).
+- **Tropiezo técnico:** Vite no detectó una de dos ediciones seguidas del mismo archivo (el `import` de `CONFIG` en `AvanceEquipo.jsx`) y la presentación quedó en blanco con `CONFIG is not defined`, aunque el archivo en disco estaba bien. Se resolvió reiniciando el servidor con `--force`. No era un error del código.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados, `verify` en verde de nuevo antes del commit.
 
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
