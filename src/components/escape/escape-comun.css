@@ -1,0 +1,211 @@
+/* Estilos comunes de la sala "Desafío: Comunicación Efectiva" (prefijo esc-). */
+
+/* Tokens de diseño del juego (F10). Solo variables --esc-*: no cambian /emocion ni /opinion.
+   Superficies blancas sólidas con borde fino, una sola sombra, radios de 6 / 8 / 12 px,
+   estados con color y fondo propios, y la fuente del sistema. */
+:root {
+  --esc-fuente: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --esc-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --esc-texto: #1d2330;
+  --esc-texto-2: #4b5565;
+  --esc-tenue: #6b7280;
+  --esc-borde: #dfe2e8;
+  --esc-borde-fuerte: #c7ccd6;
+  --esc-superficie: #ffffff;
+  --esc-superficie-2: #f6f7f9;
+
+  --esc-ok: #15803d;
+  --esc-ok-fondo: #ecfdf3;
+  --esc-error: #b91c1c;
+  --esc-error-fondo: #fdecec;
+  --esc-aviso: #7a3d00;
+  --esc-aviso-fondo: #fff4e5;
+
+  --esc-r-sm: 6px;
+  --esc-r: 8px;
+  --esc-r-lg: 12px;
+  --esc-sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 8px rgba(16, 24, 40, 0.06);
+  --esc-foco: 0 0 0 3px rgba(0, 76, 186, 0.35);
+}
+
+.esc-panel {
+  background: var(--esc-superficie);
+  border: 1px solid var(--esc-borde);
+  border-radius: var(--esc-r-lg);
+  box-shadow: var(--esc-sombra);
+  padding: 1.25rem 1.5rem;
+  color: var(--esc-texto);
+}
+
+/* Íconos (lucide-react, vía Icono.jsx): alineados con el texto de al lado. */
+.esc-icono { display: inline-block; flex-shrink: 0; vertical-align: -0.15em; }
+
+.esc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--esc-r);
+  border: 1.5px solid rgba(0, 76, 186, 0.35);
+  background: #fff;
+  color: var(--color-primary);
+  font: 600 0.92rem/1.2 var(--esc-fuente);
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s, transform 0.1s;
+}
+
+.esc-btn:hover:not(:disabled) { background: #eef3fb; }
+.esc-btn:active:not(:disabled) { transform: scale(0.97); }
+.esc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.esc-btn:focus-visible,
+.esc-campo:focus-visible {
+  outline: 3px solid rgba(0, 76, 186, 0.45);
+  outline-offset: 2px;
+}
+
+.esc-btn--primario {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.esc-btn--primario:hover:not(:disabled) { background: #003d96; }
+
+.esc-btn--peligro {
+  border-color: rgba(185, 28, 28, 0.45);
+  color: var(--esc-error);
+}
+.esc-btn--peligro:hover:not(:disabled) { background: var(--esc-error-fondo); }
+.esc-btn--peligro.esc-btn--primario { background: var(--esc-error); border-color: var(--esc-error); color: #fff; }
+
+.esc-campo {
+  width: 100%;
+  border: 1px solid var(--esc-borde);
+  border-radius: var(--esc-r);
+  padding: 0.6rem 0.8rem;
+  font: 0.95rem/1.45 var(--esc-fuente);
+  color: var(--esc-texto);
+  background: #fff;
+}
+.esc-campo[aria-invalid='true'] { border-color: var(--esc-error); }
+
+.esc-error {
+  color: var(--esc-error);
+  font: 600 0.85rem/1.35 var(--esc-fuente);
+  margin-top: 0.3rem;
+}
+
+.esc-aviso {
+  background: var(--esc-aviso-fondo);
+  border: 1.5px solid var(--color-accent);
+  color: var(--esc-aviso);
+  border-radius: var(--esc-r);
+  padding: 0.6rem 0.9rem;
+  font: 0.9rem/1.4 var(--esc-fuente);
+}
+
+.esc-estado {
+  text-align: center;
+  font: 1rem/1.5 var(--esc-fuente);
+  color: var(--esc-texto-2);
+  padding: 2rem 1rem;
+}
+
+/* ── PIN ─────────────────────────────────────── */
+.esc-pin {
+  max-width: 340px;
+  margin: 4rem auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--esc-fuente);
+}
+.esc-pin h1 { color: var(--color-primary); font-size: 1.3rem; }
+.esc-pin label { font-weight: 600; color: var(--esc-texto-2); }
+.esc-pin-aviso { margin-bottom: 1rem; }
+
+/* ── Confirmación ────────────────────────────── */
+.esc-dialogo-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+  animation: esc-aparecer 0.15s ease-out;
+}
+.esc-dialogo {
+  max-width: 420px;
+  width: 100%;
+  background: #fff;
+  border-radius: var(--esc-r-lg);
+  padding: 1.5rem;
+  font-family: var(--esc-fuente);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+}
+.esc-dialogo h2 { font-size: 1.15rem; color: var(--esc-texto); margin-bottom: 0.5rem; }
+.esc-dialogo p { color: var(--esc-texto-2); line-height: 1.45; }
+.esc-dialogo-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+@keyframes esc-aparecer {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Feedback en el celular: "falló" sacude, "acertó" crece con un rebote. */
+@keyframes esc-sacudir {
+  0%, 100% { transform: translateX(0); }
+  15%, 55% { transform: translateX(-8px); }
+  35%, 75% { transform: translateX(8px); }
+}
+@keyframes esc-festejo {
+  0%   { opacity: 0; transform: scale(0.6); }
+  60%  { opacity: 1; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* Movimiento reducido: solo afecta a las clases del juego (no a /emocion ni /opinion).
+   Si se agrega un prefijo nuevo de clases, sumarlo acá. */
+@media (prefers-reduced-motion: reduce) {
+  :is([class*='aeq'], [class*='arg-'], [class*='cpa'], [class*='dsp'], [class*='eaj'], [class*='ean'],
+    [class*='efa'], [class*='eic'], [class*='ej-'], [class*='el-'], [class*='ep-'], [class*='epa'],
+    [class*='epr'], [class*='esc-'], [class*='pc-'], [class*='pej'], [class*='pf-'], [class*='pjg'],
+    [class*='pod'], [class*='prv'], [class*='ref-'], [class*='sf-'], [class*='sfp'], [class*='tmp'],
+    [class*='tpu']),
+  :is([class*='aeq'], [class*='arg-'], [class*='cpa'], [class*='dsp'], [class*='eaj'], [class*='ean'],
+    [class*='efa'], [class*='eic'], [class*='ej-'], [class*='el-'], [class*='ep-'], [class*='epa'],
+    [class*='epr'], [class*='esc-'], [class*='pc-'], [class*='pej'], [class*='pf-'], [class*='pjg'],
+    [class*='pod'], [class*='prv'], [class*='ref-'], [class*='sf-'], [class*='sfp'], [class*='tmp'],
+    [class*='tpu']) * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Partida no disponible ───────────────────── */
+.esc-no-disponible {
+  max-width: 420px;
+  margin: 15vh auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto-2);
+}
+.esc-no-disponible-icono { font-size: 2.6rem; line-height: 1; }
+.esc-no-disponible-titulo { font-size: 1.2rem; font-weight: 700; color: var(--color-primary); }
+.esc-no-disponible .esc-btn { margin-top: 0.5rem; text-decoration: none; }

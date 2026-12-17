@@ -1,0 +1,31 @@
+/* Temporizador del celular: fijo arriba, cambia de color al final y al agotarse. */
+.tmp {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 0 0 14px 14px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--esc-fuente);
+  box-shadow: var(--esc-sombra);
+  transition: background 0.3s;
+}
+
+.tmp-etiqueta { font: 600 0.9rem/1.2 var(--esc-fuente); }
+.tmp-valor { font: 700 1.6rem/1 var(--esc-mono); letter-spacing: 0.04em; }
+
+.tmp--final { background: var(--color-accent); }
+.tmp--final .tmp-valor { animation: tmp-latido 1s ease-in-out infinite; }
+
+.tmp--agotado { background: var(--esc-error); }
+
+@keyframes tmp-latido {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}

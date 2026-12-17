@@ -1,0 +1,123 @@
+/* Celular del representante: mobile first, botones grandes (≥ 56 px) en una columna. */
+.ej-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.25rem 3rem;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
+  text-align: left;
+}
+
+/* Cabecera compacta: el desafío a la izquierda y el equipo a la derecha. */
+.ej-cabecera {
+  width: calc(100% + 2.5rem);
+  max-width: calc(480px + 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 -1.25rem 1rem;
+  padding: 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--esc-borde);
+  background: var(--esc-superficie);
+}
+.ej-cabecera-sala {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: 700 0.75rem/1.2 var(--esc-fuente);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.ej-cabecera-equipo {
+  font: 700 0.85rem/1.2 var(--esc-fuente);
+  color: var(--color-primary);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ej-titulo { font-size: 1.4rem; line-height: 1.25; color: var(--esc-texto); }
+.ej-texto { color: var(--esc-tenue); line-height: 1.45; }
+
+.ej-elegir,
+.ej-centro {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ej-centro { align-items: stretch; margin-top: 8vh; }
+.ej-aviso { text-align: left; }
+
+.ej-equipos { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+
+.ej-equipo {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  border-radius: var(--esc-r-lg);
+  border: 1px solid var(--esc-borde-fuerte);
+  background: var(--esc-superficie);
+  color: var(--color-primary);
+  font: 700 1.15rem/1.2 var(--esc-fuente);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.ej-equipo:active:not(:disabled) { transform: scale(0.98); }
+.ej-equipo:hover:not(:disabled) { border-color: var(--color-primary); }
+.ej-equipo:disabled { opacity: 0.5; cursor: wait; }
+.ej-equipo:focus-visible { outline: none; box-shadow: var(--esc-foco); }
+.ej-equipo--tomado { border-style: dashed; color: var(--esc-tenue); }
+
+.ej-equipo-nombre-boton { overflow-wrap: anywhere; }
+.ej-equipo-marca { font: 600 0.8rem/1.2 var(--esc-fuente); color: var(--esc-aviso); }
+
+.ej-equipo-etiqueta { color: var(--esc-tenue); }
+.ej-equipo-nombre {
+  font: 700 1.8rem/1.15 var(--esc-fuente);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ej-espera {
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--esc-texto-2);
+  animation: ej-latido 2.4s ease-in-out infinite;
+}
+
+.ej-boton { min-height: 56px; font-size: 1rem; }
+.ej-boton-chico { margin-top: 2rem; align-self: flex-start; }
+
+.ej-depuracion {
+  margin-top: 2rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px dashed #999;
+  border-radius: var(--esc-r);
+  font: 0.75rem/1.3 var(--esc-mono);
+  color: var(--esc-tenue);
+}
+
+.ej-cargando {
+  margin-top: 30vh;
+  text-align: center;
+  font: 1.1rem var(--esc-fuente);
+  color: var(--esc-texto-2);
+}
+
+@keyframes ej-latido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}

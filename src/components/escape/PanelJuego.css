@@ -1,0 +1,53 @@
+/* Panel en juego (prefijo pjg-): una columna por equipo, hasta 3 a la vista; con más,
+   desplazamiento horizontal. El filtro deja ver un solo equipo en pantallas chicas. */
+.pjg { display: flex; flex-direction: column; gap: 1rem; font-family: var(--esc-fuente); }
+
+.pjg-barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+.pjg-pendientes {
+  font: 700 1rem/1.2 var(--esc-fuente);
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--esc-r-sm);
+  background: var(--esc-ok-fondo);
+  color: var(--esc-ok);
+}
+.pjg-pendientes--hay { background: var(--esc-aviso-fondo); color: var(--esc-aviso); animation: esc-aparecer 0.3s ease-out; }
+
+.pjg-filtro { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--esc-texto-2); }
+.pjg-filtro .esc-campo { width: auto; min-width: 12rem; }
+
+.pjg-ajustes { font-size: 0.82rem; color: var(--esc-tenue); }
+
+.pjg-columnas {
+  overflow-anchor: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(340px, calc((100% - 2rem) / 3));
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+}
+.pjg-columnas--una { grid-auto-columns: minmax(340px, 720px); }
+
+.pjg-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--esc-r-lg);
+  background: var(--esc-superficie);
+  border: 1px solid rgba(0, 76, 186, 0.12);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.pjg-columna-encabezado { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.5rem; align-items: center; }
+.pjg-columna-encabezado h2 { font-size: 1.1rem; color: var(--color-primary); overflow-wrap: anywhere; }
+.pjg-total { font: 700 1.3rem/1 var(--esc-mono); color: var(--esc-texto); }
+.pjg-columna-estado { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--esc-tenue); }
+.pjg-punto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #999; }
+.pjg-punto--si { background: var(--esc-ok); }
+
+.pjg-tarjetas { display: flex; flex-direction: column; gap: 0.6rem; }
+.pjg-vacio { color: var(--esc-tenue); font-size: 0.88rem; padding: 0.5rem 0; }

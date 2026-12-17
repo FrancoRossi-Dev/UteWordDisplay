@@ -1,0 +1,19 @@
+/* Sección "Sala final" del panel (prefijo sfp-). */
+.sfp { display: flex; flex-direction: column; gap: 0.8rem; font-family: var(--esc-fuente); }
+.sfp-encabezado { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.sfp h2 { font-size: 1.1rem; color: #222; }
+.sfp-resumen { font-size: 0.88rem; color: var(--esc-tenue); }
+
+.sfp-tabla-contenedor { overflow-x: auto; }
+.sfp-tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.sfp-tabla th,
+.sfp-tabla td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--esc-borde); text-align: left; }
+.sfp-tabla thead th { font-size: 0.78rem; color: var(--esc-tenue); font-weight: 700; white-space: nowrap; }
+.sfp-tabla tbody th { font-weight: 700; color: var(--color-primary); white-space: nowrap; }
+
+.sfp-fila--afuera td { color: #888; }
+.sfp-fila--jugando .sfp-estado { font-weight: 700; color: var(--color-accent); }
+.sfp-fila--escapo .sfp-estado { font-weight: 700; color: var(--esc-ok); }
+.sfp-fila--no-escapo .sfp-estado { font-weight: 700; color: var(--esc-error); }
+.sfp-actual { color: var(--esc-texto-2); }
+.sfp-errores { font-variant-numeric: tabular-nums; white-space: nowrap; }

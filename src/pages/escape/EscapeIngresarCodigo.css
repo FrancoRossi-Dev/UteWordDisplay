@@ -1,0 +1,41 @@
+.eic-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.25rem;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
+  text-align: center;
+}
+
+.eic-sala {
+  font: 700 0.8rem/1.2 var(--esc-fuente);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.eic-titulo { font-size: 1.6rem; color: var(--color-primary); margin: 0.3rem 0 0.4rem; }
+.eic-subtitulo { color: var(--esc-tenue); margin-bottom: 1.75rem; }
+
+.eic-form {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.eic-etiqueta { font-weight: 700; }
+
+.eic-campo {
+  font: 700 2rem/1.2 var(--esc-mono);
+  letter-spacing: 0.25em;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 0.6rem;
+}
+
+.eic-boton { min-height: 52px; font-size: 1rem; margin-top: 0.4rem; }

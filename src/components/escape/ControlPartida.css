@@ -1,0 +1,14 @@
+/* Control de la partida en juego (prefijo cpa-). */
+.cpa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  padding: 0.9rem 1.2rem;
+  font-family: var(--esc-fuente);
+}
+.cpa-estado { font-weight: 600; color: var(--esc-texto-2); }
+.cpa-estado--fin { color: var(--esc-error); }
+.cpa-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cpa .esc-error { flex-basis: 100%; }

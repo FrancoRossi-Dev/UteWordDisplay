@@ -1,0 +1,43 @@
+/* Tabla de puntajes del panel (prefijo tpu-). */
+.tpu { display: flex; flex-direction: column; gap: 0.8rem; font-family: var(--esc-fuente); }
+.tpu h2 { font-size: 1.1rem; color: #222; }
+.tpu h3 { font-size: 0.95rem; color: var(--esc-texto-2); }
+
+.tpu-scroll { overflow-x: auto; }
+.tpu-tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tpu-tabla th,
+.tpu-tabla td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--esc-borde); text-align: left; white-space: nowrap; }
+.tpu-tabla thead th { font-size: 0.78rem; color: var(--esc-tenue); font-weight: 700; }
+.tpu-tabla tbody th { font-weight: 700; color: var(--color-primary); }
+.tpu-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.tpu-total { font-weight: 700; font-size: 1rem; }
+.tpu-puesto { font-weight: 700; color: var(--esc-tenue); font-variant-numeric: tabular-nums; }
+.tpu-escapo { color: var(--esc-ok); font-weight: 600; font-size: 0.8rem; }
+.tpu-boton { min-height: 32px; padding: 0.25rem 0.7rem; font-size: 0.8rem; }
+
+.tpu-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tpu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--esc-r);
+  background: #f6f8fc;
+  border: 1.5px solid rgba(0, 76, 186, 0.25);
+  animation: esc-aparecer 0.2s ease-out;
+}
+.tpu-form-fila { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.tpu-campo { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.82rem; font-weight: 600; color: var(--esc-texto-2); }
+.tpu-campo--motivo { flex: 1; min-width: 240px; }
+.tpu-valor { width: 7rem; }
+.tpu-form-botones { display: flex; gap: 0.5rem; }
+
+.tpu-ajustes ul { list-style: none; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; margin-top: 0.3rem; }
+.tpu-hora { color: var(--esc-tenue); }

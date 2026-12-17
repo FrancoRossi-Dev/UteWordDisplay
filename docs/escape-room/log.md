@@ -1,0 +1,188 @@
+# Desafío: Comunicación Efectiva · Bitácora de trabajo
+
+Registro cronológico de las sesiones de desarrollo con el agente. El detalle de cada feature (tareas, criterios, evidencia, checklist manual) está en `PROGRESO.md`; las decisiones, en `DECISIONES.md`. Esto es el **resumen de qué pasó, en qué orden y qué quedó pendiente**.
+
+---
+
+## Sesión del 15/12/2026
+
+### Punto de partida
+- La documentación del juego estaba en `.claude/v2/` (carpeta ignorada por git), con duplicados idénticos (`*_1.md`, un `.zip` y una carpeta `escape-room-docs/`).
+- El repo no tenía tests, lint ni reglas de Firebase versionadas. La rama `v2_escapeRoom` era igual a `main`.
+- Decisiones del responsable al arrancar: crear `feature/escape-room` (como pide el plan) y hacer la F0 completa.
+
+### Ramas (apiladas, ninguna mergeada todavía)
+```
+main
+ └─ feature/escape-room        (rama de integración, igual a main)
+     └─ feat/escape-f0-base
+         └─ feat/escape-f1-dominio
+             └─ feat/escape-f2-banco
+                 └─ feat/escape-f3-partidas   ← última
+```
+Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/escape-room`; así cada PR muestra solo lo suyo. `gh` no está instalado: los PRs se abren desde GitHub.
+
+### F0 · Base de calidad
+- Documentos copiados a `docs/escape-room/` (sin duplicados); `content.js` a `src/escape/`.
+- Herramientas: vitest + cobertura, ESLint solo sobre los archivos del juego, y los controles `check:es` (idioma), `check:scope` (alcance) y `check:arch` (arquitectura). Todo junto en `npm run verify` (C1–C7).
+- Se probó que cada control falla con un caso malo puesto a propósito.
+
+### F1 · Dominio puro
+- `scoring.js` (puntaje, etapas, sala final, ranking, desempate), `gameCode.js` (códigos de 4 caracteres) y `expiry.js` (vencimiento), con los tests escritos antes que el código.
+- Error encontrado por los tests: `0 × −3` daba `-0`. Corregido.
+
+### F2 · Banco de preguntas (`/escape/preguntas`)
+- Editor con PIN: agregar, editar, subir/bajar, quitar, desempate, restaurar originales, vista previa "como en el celular", errores en español junto a cada campo.
+- Primera prueba contra Firebase: **permiso denegado** (las reglas de la consola solo abrían `words` y `feedback`). El responsable publicó una regla mínima para `escape/bank`.
+- La extensión de Chrome tardó varios intentos en conectar; mientras tanto se probó la capa de datos con un script contra Firebase (9 casos, todo pasa; el banco quedó restaurado a las 7 preguntas originales).
+- Después, en Chrome: revisión visual completa sin guardar cambios.
+- **Pedido del responsable:** barra lateral de navegación (`EscapeLayout`) en las pantallas del facilitador. No va en el proyector ni en el celular.
+- Problemas de entorno resueltos: la unidad `c:`/`C:` duplicaba archivos en la cobertura y dejaba en blanco el servidor de desarrollo (ver DECISIONES §F2.15); el título de la pestaña no se restauraba al salir.
+
+### F3 · Partidas y vencimiento ★ (`/escape`, `/escape/jugar`, `/escape/{código}`)
+- Crear y listar partidas, presentación con QR, campo "Código de partida", pantalla "no disponible", limpieza de vencidas al abrir `/escape`.
+- `database.rules.json` con dos ajustes al diseño: `createdAt` inmutable (no se puede extender la vida de una partida) y `status` del índice actualizable (lo necesita F4).
+- Emulador de Firebase (`firebase-tools`, `@firebase/rules-unit-testing` 3.x): `npm run test:rules` → 16 tests de reglas en verde. Requiere Java (instalado).
+- Todo se probó contra el **emulador**, no contra el proyecto real: integración 10/10 y revisión en Chrome.
+- Error encontrado y corregido: una partida recién creada decía "Vence en 8 días".
+
+### Estado al cerrar la sesión
+- `npm run verify` y `npm run test:rules` en verde en `feat/escape-f3-partidas`.
+- Datos en el proyecto real: solo `escape/bank` con las 7 preguntas originales. No hay partidas.
+- No quedó ningún proceso corriendo (servidores de desarrollo y emulador detenidos).
+
+### Pendiente
+1. **Control humano de F3 (★):** comparar `database.rules.json` con la consola y **publicarlo** (previsto para dentro de ~2 horas, fuera de horario de talleres). Pasos en el README, "Cómo publicar las reglas de Firebase", y checklist en `PROGRESO.md` §F3.
+2. Después de publicar: probar `/emocion` y `/opinion`, y crear/eliminar partidas en `/escape` contra el proyecto real.
+3. Probar una vez el **PIN correcto** en `/escape/preguntas` o `/escape` (el agente nunca escribió el PIN real).
+4. Abrir los PRs F0 → F3 en orden.
+5. Siguiente feature: **F4 · Antesala y conexión de equipos** (empieza cuando F3 esté aprobada).
+
+### Notas para retomar
+- Si el servidor de desarrollo queda en blanco con `__DEFINES__ is not defined`, arrancarlo con la raíz explícita: `npx vite C:/code/comoMeSientoHoy`.
+- Para probar contra el emulador sin tocar el proyecto real: `npx firebase emulators:start --only database --project demo-escape` y, en otra terminal, el servidor de desarrollo con `VITE_FIREBASE_DATABASE_URL="http://127.0.0.1:9000/?ns=<namespace del proyecto>"`.
+- Al detener servidores lanzados con `npx`, revisar que no quede el proceso hijo ocupando el puerto (pasó dos veces en esta sesión).
+
+---
+
+## Sesión del 16/12/2026
+
+### Control humano de F3 (★)
+- El responsable publicó en la consola las reglas de `database.rules.json` (idénticas al archivo).
+- Prueba contra el **proyecto real** con el `escapeDb.js` real: 12/12. `words` y `feedback` se leen (no se escribió en ellas, para no aparecer en una pantalla en uso), crear y borrar una partida de prueba, y las reglas rechazan cambiar `createdAt` o inventarlo. No quedó nada de la prueba en la base.
+- **F3 aprobada** por el responsable.
+
+### F4 · Antesala y conexión de equipos (`feat/escape-f4-antesala`)
+- Antesala en `/escape/{código}/facilitador`: cantidad de equipos (2–6), nombres, representantes con "Desconectar", preguntas que se van a usar e "Iniciar desafío" (copia el banco en una transacción).
+- Celular en `/escape/{código}/jugar`: elegir equipo, aviso si ya tiene representante ("Continuar en este celular"), espera; al recargar vuelve al mismo equipo.
+- Presentación con una tarjeta por equipo y su conexión, en grilla de 2 a 6. Presencia con `onDisconnect`: al cerrar el celular, "Sin representante" en ~3 s.
+- Tarjeta del desafío en el Hub; "Crear partida" ahora abre la antesala.
+- Pruebas: 148 tests, integración en el emulador 19/19 (incluye cortes de conexión simulados y dos inicios simultáneos) y la demo completa en Chrome.
+- Limitación de la prueba en el navegador: dos pestañas del mismo navegador comparten el `deviceId`, así que los otros celulares se simularon escribiendo en el emulador.
+
+### Pedido del responsable: material para el caso de estudio
+- Carpeta `docs/escape-room/caso-de-estudio/` con 20 capturas numeradas (F2–F4, tomadas contra el emulador) y `README.md` con contexto, método, registro por etapa, aprendizajes e índice de capturas. Se actualiza al cerrar cada etapa.
+
+### F5 · Cuestionario con temporizadores ★ (`feat/escape-f5-cuestionario`)
+- El responsable pidió seguir con F5 sin revisar F4 por separado.
+- Celular: responder con reintentos, argumentar, "Siguiente pregunta" / "Ir a la sala final", con temporizadores que salen de marcas del servidor. Presentación: marcas de avance por pregunta.
+- Intentos guardados con la opción como clave (un doble toque deja un solo intento) y todas las marcas escritas una sola vez con transacciones.
+- Pruebas: 169 tests, integración en el emulador 16/16 y demo en Chrome con `CONFIG.time` reducido a 10 s / 20 s (revertido antes de confirmar).
+- Capturas 21–29 sumadas al caso de estudio.
+
+### Ajustes de tiempos y puntos (`feat/escape-ajustes`, pedido del responsable)
+- Pregunta del responsable: ¿tiempos y puntos están hardcodeados? Respuesta: en `CONFIG` (`content.js`), un solo archivo, pero cambiarlos pedía redesplegar. Pedido: llevarlos a Firebase con una pantalla.
+- Pantalla `/escape/ajustes` (PIN), guardado en `escape/bank/settings` (sin cambiar reglas), copia en cada partida al iniciar, `CONFIG` como valores por defecto y de respaldo.
+- Pruebas: 184 tests, integración en el emulador 11/11 y recorrido en Chrome. Capturas 30–34.
+
+### F5 aprobada · F6 · Panel en vivo y evaluación (`feat/escape-f6-panel`, sobre `feat/escape-ajustes`)
+- El responsable aprobó F5 y pidió seguir con F6.
+- Panel con una columna por equipo, tarjetas por pregunta (intentos con hora, tiempos en vivo, argumento junto al de referencia, aprobar / no aprobar, anular penalización), contador "por evaluar", tabla de puntajes con "Ajustar puntos" y referencia plegable.
+- Pruebas: 207 tests, integración 6/6 y demo en Chrome (evaluación reflejada en el total en 16 ms; 6 equipos a 1280 px). Capturas 35–40.
+
+### F7 · Sala final (`feat/escape-f7-sala-final`, sobre `feat/escape-f6-panel`)
+- Después de compactar la conversación, el responsable pidió "continuar": se tomó como pase a F7.
+- Celular: ítem encontrado fijo arriba, una categoría por paso con opciones como tarjetas, "No es esta · −3 puntos" / "¡Correcto!", y pantalla "¡Escaparon! Salieron en el puesto N.º X.". Presentación: "Sala final: paso K de N" y "¡Escapó! (N.º)". Panel: sección "Sala final".
+- Elecciones guardadas con clave categoría + opción (un doble toque deja una sola) y `finishedAt` con la hora del servidor, una sola vez.
+- Pruebas: 220 tests, integración 12/12 (dos escapes a 7 ms quedan en el orden correcto) y demo en Chrome. Capturas 41–47.
+
+### F8 · Cierre (`feat/escape-f8-cierre`, sobre `feat/escape-f7-sala-final`)
+- El responsable pidió seguir con F8.
+- Panel: "Finalizar desafío" (puntajes congelados), "Mostrar podio", "Reiniciar partida", sección "Desempate" y columna "Puesto". Presentación: podio. Celular: desempate con un solo intento y pantallas de fin.
+- Pruebas: 233 tests, integración 17/17 (y F7 12/12 de nuevo) y demo en Chrome. Capturas 48–60.
+- Error encontrado en el navegador y corregido: diálogo de confirmación recortado por el `backdrop-filter` del panel.
+
+### F9 · Pulido y entrega (`feat/escape-f9-pulido`, sobre `feat/escape-f8-cierre`)
+- Después de compactar, el responsable pidió "continuar": se tomó como pase a F9.
+- Auditoría de idioma sin hallazgos; animaciones de "falló" y "acertó" en el celular; movimiento reducido limitado a las clases del juego; textos de la presentación más grandes para leer a 5 m.
+- README (sala, rutas, modelo de datos, PIN, controles), CLAUDE.md y AGENTS.md actualizados.
+- Pruebas: 233 tests, `verify` en verde. Tras reconectar Chrome: presentación medida con 2 a 6 equipos de 720p a 1080p (se corrigió un desbordamiento con 6 equipos), animaciones y movimiento reducido verificados en el celular y el panel. Capturas 61–63.
+- Commit `f583070` subido a `feat/escape-f9-pulido`. Queda detenida en el ★: el ensayo general es del equipo docente.
+
+#### Notas de la sesión
+- **Orden de trabajo:** primero lo que no necesitaba navegador (idioma, animaciones, accesibilidad, documentación), con `verify` en verde; la revisión visual quedó para el final.
+- **Chrome no conectaba:** dos intentos fallaron ("extension not connected" y después ninguna instancia en `list_connected_browsers`). Se dejaron el emulador y el servidor corriendo con las partidas de prueba cargadas y se pidió al responsable reconectar. Funcionó después de **reiniciar Chrome**. No se publicó nada mientras tanto.
+- **Partidas de prueba:** un script (`f9-setup.mjs`, en el scratchpad) crea cinco partidas de 2 a 6 equipos con un nombre largo (el máximo permitido), un equipo sin representante y estados mezclados (sala final, escapado, pregunta 3, pregunta 1). El primer intento falló porque, con `VITE_FIREBASE_DATABASE_URL` apuntando al emulador, el *namespace* para la API REST salía `127`; se corrió sin esa variable (`connectDatabaseEmulator` ya redirige el SDK).
+- **Medir el proyector en una pantalla que no es la del proyector:** el navegador tenía zoom al 80 % (ventana de 2400×1181 px CSS). Se cargó la presentación dentro de un `iframe` de tamaño exacto (1920×1080, 1366×768, 1280×800, 1280×720) y se midió por código `scrollHeight − clientHeight`: así se comparan los cinco tamaños con números, no a ojo.
+- **Hallazgos de la revisión visual:** desbordamiento de 31 px con 6 equipos en 1080p (45 px en 720p y 768p), "EQUIPO 4" repetido sobre "Equipo 4", y el logo de fondo transparentándose en la última tarjeta. Los tres corregidos y vueltos a medir: 0 px en los 12 casos.
+- **Animaciones verificadas por código, no por captura:** una captura no garantiza agarrar una animación de 0,45 s. Se leyó `animationName` del aviso después de cada respuesta y se comprobó que cada error crea un nodo nuevo (por eso la sacudida se repite). El "acertó" se capturó a mitad de camino (escala 1,04).
+- **Movimiento reducido:** no se puede activar desde el navegador automatizado, así que se comprobó que el selector de la regla alcanza a todo elemento animado. Solo quedan afuera las transiciones de mostrar/ocultar el QR, de `QrPanel` (compartido con `/emocion`, fuera de alcance).
+- **Tropiezo técnico:** Vite no detectó una de dos ediciones seguidas del mismo archivo (el `import` de `CONFIG` en `AvanceEquipo.jsx`) y la presentación quedó en blanco con `CONFIG is not defined`, aunque el archivo en disco estaba bien. Se resolvió reiniciando el servidor con `--force`. No era un error del código.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados, `verify` en verde de nuevo antes del commit.
+
+### F10 · Rediseño tras la prueba manual (`feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`)
+- Después de probar todo de punta a punta, el responsable pidió: diseño menos "hecho por IA", íconos en lugar de emojis, ilustraciones para la sala final (sin estética de mazmorra), quitar la pista sobre los otros equipos, una pantalla de victoria sin puesto ni puntos, y en el panel no saltar al evaluar y subir el resumen.
+- Se escribió un plan (modo plan) con cuatro decisiones del responsable: `lucide-react`, Puntajes + Sala final arriba, victoria con tiempo / correctas al primer intento / intentos incorrectos, y una ilustración por opción.
+- Primero el pedido de imágenes (`ilustraciones.md`, 19 imágenes que genera el responsable). Mientras tanto, a pedido: íconos y arreglos del panel.
+- El salto del panel se reprodujo con el código anterior (la tarjeta evaluada bajaba al final y el foco quedaba en la página) y se verificó el arreglo en Chrome. Chrome tardó en conectar: hubo que reiniciarlo y volver a conectar la extensión.
+- Pruebas: 240 tests, `verify` en verde. Captura 64.
+- Después, a pedido: pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos) y sin la pista sobre los otros equipos en la sala final. 243 tests; verificado en Chrome con el emulador. Capturas 65–66.
+- El responsable pidió quitar también el puesto del proyector: las tarjetas dicen "¡Escapó!"; el orden se ve recién en el podio.
+- Pasada general de diseño con ilustraciones propias (el responsable pidió que el agente las haga en lugar de esperar las imágenes): 19 dibujos en SVG, sala final en grilla ilustrada, tokens de diseño en todo el CSS del juego, superficies sólidas, cabecera en el celular. Se revisó el set completo en una galería armada en el navegador y se emparejaron tres dibujos que destacaban. Presentación medida de nuevo sin desplazamiento. 244 tests. Capturas 67–73.
+- Commits en `feat/escape-f10-rediseno`: `0fc490a` (íconos y panel), `867c523` (victoria y pista), `72e640e` (proyector sin puesto), `b7cd620` (diseño e ilustraciones). Queda en revisión.
+
+- Después, a pedido: barajar las respuestas (distinto para cada equipo) y qué pieza de la sala final recibe cada equipo, también el orden de las opciones de la sala final. A mitad del trabajo, el responsable pidió cambiar "Todas las anteriores" por "Todas las otras respuestas". 262 tests; verificado en Chrome. Captura 74.
+
+#### Notas de la sesión
+- **De la prueba manual a un plan:** el pedido del responsable llegó como una lista de observaciones después de probar todo de punta a punta. Antes de tocar código se armó un plan en modo plan y se le hicieron cuatro preguntas (biblioteca de íconos, qué subir en el panel, qué datos mostrar al escapar, cuántas ilustraciones). La biblioteca de íconos necesitaba aprobación explícita porque las reglas del proyecto (04 §3.3) no permiten dependencias de producción nuevas.
+- **Trabajo por partes, cada una verificada y subida:** primero el pedido de imágenes; mientras el responsable las generaba, íconos y panel; después victoria y pista; después el proyector; al final el diseño. Cuatro commits, cada uno con `verify` en verde y revisión en Chrome.
+- **Diagnosticar antes de arreglar el salto del panel:** se volvió temporalmente al código anterior (`git stash` de tres archivos), se evaluó una tarjeta y se midió: la tarjeta bajaba al final de su columna y el foco volvía a la página. Con el arreglo, el mismo clic deja la tarjeta, el botón y el desplazamiento en su lugar.
+- **Las ilustraciones cambiaron de plan a mitad de camino:** primero iban a ser imágenes generadas por el responsable a partir de un pedido escrito; después pidió que el agente las hiciera. Se dibujaron en SVG siguiendo ese mismo pedido como guía de estilo.
+- **Revisar el set completo junto:** para ver las 19 ilustraciones a la vez se montaron en el navegador con los módulos del propio servidor de desarrollo (sin crear una página nueva en el proyecto). Así se vio que la opción correcta del mapa era la más colorida, y se emparejó.
+- **La pasada de diseño se hizo con reemplazos mecánicos y revisión visual:** primero se definieron tokens `--esc-*`, después un script reemplazó en todo el CSS del juego los radios, grises, sombras y fuentes sueltos, y por último se ajustaron a mano el celular, la sala final, el podio y el proyector. La presentación se volvió a medir (14 combinaciones de tamaño y cantidad de equipos, 0 px de desplazamiento).
+- **Tropiezos:**
+  - Chrome se desconectó dos veces; una vez volvió solo con reiniciar el navegador y otra hubo que reconectar la extensión.
+  - La herramienta de recorte de capturas recortaba mal el marco del celular; se usaron capturas completas recortadas con `System.Drawing`.
+  - Una medición en el navegador superó los 45 s de límite y se dividió en dos.
+  - Un emulador lanzado desde Bash quedó vivo después de que su terminal terminó, y el segundo falló por puerto ocupado: se usó el que ya estaba.
+  - Un `push` tardó más de dos minutos y terminó bien en segundo plano.
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados, nada fuera del juego modificado.
+
+#### Notas de la sesión · barajado (17/12/2026)
+- **Pedido:** barajar las respuestas de las preguntas y qué equipo recibe qué pieza de la sala final (el responsable escribió el pedido en español; desde ahí, las respuestas también).
+- **Dos preguntas antes de empezar:**
+  - ¿Barajar una vez por partida o distinto para cada equipo? El responsable eligió **por equipo**, para que "¡es la B!" no le sirva a otro equipo. Esto obligaba a que el panel muestre las letras de cada equipo.
+  - ¿Barajar también las cuatro opciones de la sala final? **Sí, por partida**: los equipos las nombran por su nombre ("la puerta azul"), no por letra.
+- **Decisión de diseño clave:** en la base se siguen guardando las letras ORIGINALES de cada opción; solo cambia cómo se muestran. Así no se tocaron intentos, correctas, puntajes, evaluaciones ni reglas de Firebase. El orden de cada equipo se sortea una vez al iniciar (en la misma transacción que copia el banco) y se guarda en `shuffle`: recargar no lo cambia y reiniciar lo vuelve a sortear. Las partidas sin `shuffle` se ven como antes.
+- **Código:** `barajar.js` puro (el azar entra por parámetro, para testearlo con una semilla fija), 17 tests y 100 % de cobertura. Al iniciar se usa `Math.random`.
+- **Un detalle que apareció al revisar el banco:** la pregunta 1 tenía la opción "Todas las anteriores", que deja de tener sentido si se mueve. Se resolvió dejando fijas las opciones que dependen de su lugar ("anteriores", "ambas", "todas las opciones").
+- **Pedido a mitad del trabajo:** el responsable pidió cambiar esa opción por "Todas las otras respuestas", que sí se puede barajar. Se cambió en el banco por defecto (`content.js`) y en los documentos de contenido (`docs/escape-room/content.js` y `03-contenido.md`). La regla de opciones fijas quedó para preguntas que el docente cargue en el futuro.
+- **Verificación en Chrome (emulador), partida de 3 equipos:**
+  - en la pregunta 1, la respuesta correcta apareció como C, A y D según el equipo;
+  - el equipo 1 eligió su B (incorrecta) y su C (correcta), y se guardaron A y D (las letras del banco);
+  - después de recargar, el orden fue el mismo;
+  - el panel mostró "✗ B · ✓ C" y "Correcta: C" para ese equipo;
+  - la referencia mostró qué equipo recibe cada pieza (candado → equipo 1, puerta → 2, llave → 3);
+  - las puertas salieron en el orden sorteado.
+  - Captura 74.
+- **Pendiente en producción:** el banco guardado en Firebase sigue con "Todas las anteriores": cambiar el valor por defecto no modifica un banco existente. Lo tiene que editar el responsable en `/escape/preguntas`. El agente no escribe en la base de producción. Mientras tanto, esa opción queda fija y sigue teniendo sentido.
+- **Tropiezo:** el primer `push` se cortó a los 100 s sin subir nada (la rama quedó 2 commits adelante). Se detectó comparando con `origin` y se reintentó en segundo plano, con éxito.
+- **Commits:** `d452929` (barajado). `da17137` (notas anteriores) subió en el mismo push.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### Pendiente
+1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
+2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
+3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
+4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado).
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.

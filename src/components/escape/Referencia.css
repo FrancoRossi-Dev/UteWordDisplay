@@ -1,0 +1,10 @@
+/* Referencia plegable del panel (prefijo ref-). */
+.ref { font: 0.88rem/1.45 var(--esc-fuente); color: var(--esc-texto-2); }
+.ref summary { cursor: pointer; font-weight: 700; color: var(--color-primary); font-size: 1rem; }
+.ref h3 { margin: 1rem 0 0.4rem; font-size: 0.95rem; color: #222; }
+.ref-preguntas { margin: 0.8rem 0 0 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.ref-pregunta { font-weight: 600; }
+.ref-correctas { color: var(--esc-ok); font-weight: 600; }
+.ref-argumento { color: var(--esc-tenue); font-size: 0.82rem; }
+.ref-items { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+.ref-nota { margin: 0.5rem 0 0.25rem; font-size: 0.85rem; color: var(--esc-tenue); }

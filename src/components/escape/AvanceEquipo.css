@@ -1,0 +1,101 @@
+/* Tarjeta de equipo en el proyector: legible a 5 m. */
+.aeq-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  padding: clamp(0.8rem, 1.6vw, 1.6rem);
+  border-radius: var(--esc-r-lg);
+  background: #fff;
+  border: 2px solid var(--esc-borde);
+  box-shadow: var(--esc-sombra);
+  font-family: var(--esc-fuente);
+  text-align: left;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.aeq-tarjeta--conectado {
+  border-color: rgba(21, 128, 61, 0.6);
+}
+
+.aeq-numero {
+  font: 700 clamp(0.85rem, 1.2vw, 1.4rem) / 1.2 var(--esc-fuente);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.aeq-nombre {
+  font-size: clamp(1.2rem, 2.2vw, 2.4rem);
+  line-height: 1.15;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.aeq-conexion {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 700 clamp(0.9rem, 1.3vw, 1.5rem) / 1.2 var(--esc-fuente);
+}
+.aeq-conexion--si { color: var(--esc-ok); }
+.aeq-conexion--no { color: var(--esc-tenue); }
+
+.aeq-punto {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.aeq-conexion--si .aeq-punto { animation: aeq-pulso 2s ease-in-out infinite; }
+
+.aeq-marcas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(0.2rem, 0.4vw, 0.45rem);
+  margin-top: 0.2em;
+}
+
+.aeq-marca {
+  width: clamp(0.8rem, 1.3vw, 1.4rem);
+  height: clamp(0.8rem, 1.3vw, 1.4rem);
+  border-radius: 50%;
+  border: 2px solid rgba(0, 76, 186, 0.35);
+  background: transparent;
+  transition: background 0.3s, transform 0.3s;
+}
+.aeq-marca--hecha { background: var(--color-primary); border-color: var(--color-primary); }
+.aeq-marca--actual {
+  border-color: var(--color-accent);
+  background: rgba(240, 130, 25, 0.25);
+  animation: aeq-actual 1.6s ease-in-out infinite;
+}
+
+.aeq-marca--final {
+  width: auto;
+  height: auto;
+  border-radius: var(--esc-r);
+  padding: 0 0.25em;
+  font-size: clamp(0.8rem, 1.2vw, 1.3rem);
+  line-height: 1.3;
+}
+
+.aeq-estado {
+  margin-top: 0.2em;
+  font-size: clamp(0.95rem, 1.35vw, 1.6rem);
+  font-weight: 600;
+  color: var(--esc-texto-2);
+}
+
+@keyframes aeq-actual {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@keyframes aeq-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.45); }
+  50% { box-shadow: 0 0 0 0.35em rgba(21, 128, 61, 0); }
+}

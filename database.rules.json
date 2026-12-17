@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "words": { ".read": true, ".write": true },
+    "feedback": { ".read": true, ".write": true },
+    "escape": {
+      "bank": { ".read": true, ".write": true },
+      "index": {
+        ".read": true,
+        "$codigo": {
+          ".write": "!newData.exists() || (!data.exists() && newData.child('createdAt').val() === now) || (data.exists() && newData.child('createdAt').val() === data.child('createdAt').val() && data.child('createdAt').val() + 604800000 > now)"
+        }
+      },
+      "games": {
+        "$codigo": {
+          ".read": "data.child('meta/createdAt').val() + 604800000 > now",
+          ".write": "!newData.exists() || (!data.exists() && newData.child('meta/createdAt').val() === now) || (data.exists() && newData.child('meta/createdAt').val() === data.child('meta/createdAt').val() && data.child('meta/createdAt').val() + 604800000 > now)"
+        }
+      }
+    }
+  }
+}
