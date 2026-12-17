@@ -2,6 +2,8 @@
 
 App interactiva en tiempo real para eventos y cursos. Los participantes escanean un QR con su teléfono y sus respuestas aparecen en pantalla al instante.
 
+**Sitio publicado:** [utemostrarpalabras.netlify.app](https://utemostrarpalabras.netlify.app) (Netlify). El Desafío está en [utemostrarpalabras.netlify.app/escape](https://utemostrarpalabras.netlify.app/escape).
+
 ## Pantallas
 
 Hay tres modos de uso, accesibles desde el hub central (`/`):
