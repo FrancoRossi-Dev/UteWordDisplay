@@ -97,3 +97,35 @@ export function finalRoomStatus(row) {
   if (row.estado === 'no-escapo') return row.llego ? `No escapó (paso ${row.paso} de ${row.total})` : 'No escapó (no llegó)'
   return `Paso ${row.paso} de ${row.total}`
 }
+
+// Resumen del equipo para la pantalla "¡Escaparon!" (F10). Solo datos propios y objetivos:
+// sin puntos (los argumentos los evalúa el facilitador) ni puesto de salida.
+// - tiempoMs: desde el inicio de la partida hasta que escaparon (hora del servidor), o null.
+// - primerIntento: preguntas acertadas en el primer intento, de `preguntas`.
+// - erroresPreguntas / erroresSala: intentos incorrectos en las preguntas y en la sala final.
+export function teamSummary(game, teamId) {
+  const progreso = game?.progress?.[teamId] ?? {}
+  const preguntas = challengesOf(game)
+  let primerIntento = 0
+  let erroresPreguntas = 0
+  for (const { id } of preguntas) {
+    const intentos = list(progreso[id]?.attempts).sort(byTs)
+    if (intentos[0]?.correct === true) primerIntento += 1
+    erroresPreguntas += intentos.filter((a) => !a.correct).length
+  }
+  const erroresSala = list(game?.finalRoom?.[teamId]?.attempts).filter((a) => !a.correct).length
+  const inicio = game?.session?.startedAt
+  const salida = game?.teams?.[teamId]?.finishedAt
+  const tiempoMs = typeof inicio === 'number' && typeof salida === 'number' && salida >= inicio ? salida - inicio : null
+  return { tiempoMs, primerIntento, preguntas: preguntas.length, erroresPreguntas, erroresSala }
+}
+
+// Duración legible: 42 000 → "42 s"; 1 122 000 → "18 min 42 s"; 3 900 000 → "1 h 5 min".
+export function formatDuration(ms) {
+  const s = Math.max(0, Math.floor((ms ?? 0) / 1000))
+  const h = Math.floor(s / 3600)
+  const min = Math.floor((s % 3600) / 60)
+  if (h > 0) return `${h} h ${min} min`
+  if (min > 0) return `${min} min ${s % 60} s`
+  return `${s} s`
+}

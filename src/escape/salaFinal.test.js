@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import { ITEMS } from './content.js'
-import { choiceFor, escapePosition, finalRoomRows, finalRoomStatus, finalRoomView } from './salaFinal.js'
+import {
+  choiceFor,
+  escapePosition,
+  finalRoomRows,
+  finalRoomStatus,
+  finalRoomView,
+  formatDuration,
+  teamSummary,
+} from './salaFinal.js'
 
 const C = (id) => ({ id, question: `¿${id}?`, options: { A: 'a', B: 'b', C: 'c', D: 'd' }, correct: ['B'] })
 const correcta = (item) => item.correct
@@ -136,5 +144,49 @@ describe('finalRoomRows y finalRoomStatus (panel)', () => {
     expect(rows).toHaveLength(3)
     // Sin preguntas, currentIndex 0 ya es la sala final.
     expect(rows.every((r) => r.estado === 'jugando')).toBe(true)
+  })
+})
+
+describe('teamSummary (pantalla "¡Escaparon!")', () => {
+  const at = (option, correct, ts) => ({ option, correct, ts })
+  const juego = {
+    challenges: [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }],
+    session: { status: 'playing', startedAt: 1_000_000 },
+    teams: { team1: { finishedAt: 1_000_000 + 1_122_000 } },
+    progress: {
+      team1: {
+        // q1: bien al primer intento; q2: el primero (por hora) fue un error; q3: sin intentos.
+        q1: { attempts: { a: at('B', true, 10) } },
+        q2: { attempts: { x: at('C', true, 30), y: at('A', false, 20), z: at('D', false, 25) } },
+      },
+    },
+    finalRoom: { team1: { attempts: { 'puerta-A': at('A', false, 40), 'puerta-B': at('B', true, 50) } } },
+  }
+
+  it('tiempo, correctas al primer intento e intentos incorrectos por separado', () => {
+    expect(teamSummary(juego, 'team1')).toEqual({
+      tiempoMs: 1_122_000,
+      primerIntento: 1,
+      preguntas: 3,
+      erroresPreguntas: 2,
+      erroresSala: 1,
+    })
+  })
+
+  it('sin hora de inicio o de salida, el tiempo es null; sin datos, todo en cero', () => {
+    expect(teamSummary({ ...juego, session: {} }, 'team1').tiempoMs).toBeNull()
+    expect(teamSummary({ ...juego, teams: {} }, 'team1').tiempoMs).toBeNull()
+    expect(teamSummary({ ...juego, teams: { team1: { finishedAt: 5 } } }, 'team1').tiempoMs).toBeNull()
+    expect(teamSummary(undefined, 'team1')).toEqual({ tiempoMs: null, primerIntento: 0, preguntas: 0, erroresPreguntas: 0, erroresSala: 0 })
+  })
+})
+
+describe('formatDuration', () => {
+  it('segundos, minutos y horas', () => {
+    expect(formatDuration(42_000)).toBe('42 s')
+    expect(formatDuration(1_122_000)).toBe('18 min 42 s')
+    expect(formatDuration(3_900_000)).toBe('1 h 5 min')
+    expect(formatDuration(null)).toBe('0 s')
+    expect(formatDuration(-5)).toBe('0 s')
   })
 })

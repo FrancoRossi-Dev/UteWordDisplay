@@ -19,7 +19,7 @@ import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
 import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
 import SalaFinal from '../../components/escape/SalaFinal'
 import DesempateCelular from '../../components/escape/DesempateCelular'
-import { escapePosition } from '../../escape/salaFinal'
+import { formatDuration, teamSummary } from '../../escape/salaFinal'
 import '../../components/escape/escape-comun.css'
 import '../../components/escape/SalaFinal.css'
 import './EscapeJuego.css'
@@ -102,7 +102,7 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
       ) : fase === 'escapamos' ? (
         <Escaparon
           equipo={equipo}
-          puesto={escapePosition(datos.teams, teamId)}
+          resumen={teamSummary(datos, teamId)}
           terminado={datos.session?.status === 'finished'}
           ganoDesempate={datos.session?.tiebreak?.winnerId === teamId}
         />
@@ -119,8 +119,12 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
   )
 }
 
-// Pantalla de finalización (spec §4 paso 6): el puesto de salida, sin puntajes.
-function Escaparon({ equipo, puesto, terminado, ganoDesempate }) {
+// Pantalla de finalización (spec §4 paso 6). F10: sin puesto de salida ni puntos (los
+// argumentos los evalúa el facilitador y el resultado se ve en el podio); solo datos del
+// propio equipo: tiempo, correctas al primer intento e intentos incorrectos.
+function Escaparon({ equipo, resumen, terminado, ganoDesempate }) {
+  const { tiempoMs, primerIntento, preguntas, erroresPreguntas, erroresSala } = resumen
+  const errores = erroresPreguntas + erroresSala
   return (
     <section className="pej sf-escaparon" aria-live="polite">
       <p className="sf-escaparon-icono">
@@ -128,9 +132,31 @@ function Escaparon({ equipo, puesto, terminado, ganoDesempate }) {
       </p>
       <p className="ej-equipo-etiqueta">{equipo.name}</p>
       <h1 className="sf-escaparon-titulo">¡Escaparon!</h1>
-      {puesto && <p className="sf-escaparon-puesto">Salieron en el puesto N.º {puesto}.</p>}
+      <dl className="sf-resumen">
+        {tiempoMs != null && (
+          <div className="sf-dato">
+            <dt>Tiempo</dt>
+            <dd>{formatDuration(tiempoMs)}</dd>
+          </div>
+        )}
+        <div className="sf-dato">
+          <dt>Correctas al primer intento</dt>
+          <dd>
+            {primerIntento} de {preguntas}
+          </dd>
+        </div>
+        <div className="sf-dato">
+          <dt>Intentos incorrectos</dt>
+          <dd>{errores}</dd>
+          {errores > 0 && (
+            <dd className="sf-dato-detalle">
+              {erroresPreguntas} en las preguntas · {erroresSala} en la sala final
+            </dd>
+          )}
+        </div>
+      </dl>
       {ganoDesempate && (
-        <p className="sf-escaparon-puesto">
+        <p className="sf-escaparon-desempate">
           <Icono de={Trophy} /> ¡Ganaron el desempate!
         </p>
       )}

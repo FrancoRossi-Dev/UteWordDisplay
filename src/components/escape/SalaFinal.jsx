@@ -12,7 +12,7 @@ import './SalaFinal.css'
 const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de nuevo.'
 
 // Sala final en el celular (spec §4 paso 5, HU-6). El ítem encontrado queda fijo arriba
-// para poder compartirlo con los otros equipos; abajo, el paso actual con sus opciones
+// (el equipo decide qué hacer con él: la pantalla no sugiere hablar con otros); abajo, el paso actual con sus opciones
 // como tarjetas. Todo sale de Firebase: recargar deja al equipo en el mismo paso.
 // `ajustes`: tiempos y puntos de ESTA partida (settingsOf).
 export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
@@ -64,7 +64,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
         <h1 className="sf-titulo">Sala final</h1>
         <p className="sf-explicacion">
           Para escapar tienen que elegir la opción correcta de cada categoría, en orden. Cada elección
-          incorrecta resta {resta} {resta === 1 ? 'punto' : 'puntos'}. Los otros equipos encontraron los demás ítems.
+          incorrecta resta {resta} {resta === 1 ? 'punto' : 'puntos'}.
         </p>
 
         {vista.resueltos.length > 0 && (

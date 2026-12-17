@@ -120,6 +120,8 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 ### F10 · Rediseño tras la prueba manual (en curso)
 - **La prueba manual encontró lo que los tests no ven:** un diseño con aire genérico (emojis, tarjetas de vidrio), una pista que facilitaba de más la sala final, una pantalla de victoria que adelantaba puntos que todavía no evaluó el facilitador, y un panel que "saltaba" al evaluar.
 - **Diagnosticar antes de arreglar:** el salto se reprodujo con el código anterior y se midió: la tarjeta evaluada bajaba al final de su columna y el foco volvía a la página. El arreglo mantiene el orden mientras el facilitador evalúa y solo reordena cuando el equipo trae trabajo nuevo (captura 64).
+- **Menos ayuda, mejor desafío:** la pista «los otros equipos encontraron los demás ítems» resolvía de antemano la parte de comunicación del juego. Sin ella, darse cuenta es parte del ejercicio (captura 66).
+- **Victoria sin puntos:** el celular ya no muestra el puesto ni puntos que todavía dependen de la evaluación del facilitador; muestra el tiempo, las correctas al primer intento y los errores (captura 65).
 - **Ilustraciones con pedido escrito:** el agente redactó un bloque de estilo y un prompt por imagen, con una regla clave para un juego: ninguna opción puede verse "más correcta" que las otras.
 
 ## 4. Aprendizajes (para el caso)
@@ -216,6 +218,8 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 62 | `62-presentacion-6-equipos-1080p.jpg` | Corregido: 6 equipos en 1920×1080 sin desplazar, sin «EQUIPO 4» repetido | F9 |
 | 63 | `63-presentacion-6-equipos-720p.jpg` | 6 equipos en un proyector de 1280×720 | F9 |
 | 64 | `64-panel-resumen-arriba-con-iconos.jpg` | Panel con Puntajes y Sala final arriba e íconos en lugar de emojis | F10 |
+| 65 | `65-celular-escaparon-resumen.png` | «¡Escaparon!» con tiempo, correctas al primer intento e intentos incorrectos; sin puesto ni puntos | F10 |
+| 66 | `66-celular-sala-final-sin-pista.png` | Sala final con íconos y sin la pista sobre los otros equipos | F10 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

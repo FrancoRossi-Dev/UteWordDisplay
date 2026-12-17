@@ -555,15 +555,18 @@ Rama `feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`. Sale de la prueb
 - [x] Íconos con `lucide-react` (`Icono.jsx`, `IconoItem`): sin emojis ni símbolos de texto en el juego; categorías de la sala final con nombre de ícono en `content.js` (`ITEMS[].icon`); medallas del podio como ícono de color (`medal()` devuelve `oro` / `plata` / `bronce`)
 - [x] Panel: resumen arriba (Puntajes y Sala final entre los controles y las columnas)
 - [x] Panel: evaluar no mueve la tarjeta ni le quita el foco (`stableOrder`, clave por pregunta, destello por cambio de clase)
-- [ ] Sala final con ilustraciones (esperando las imágenes) y sin la pista sobre los otros equipos
-- [ ] Pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos)
+- [x] Sala final sin la pista sobre los otros equipos ("Los otros equipos encontraron los demás ítems." eliminada; no queda otra mención en el celular)
+- [x] Pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (con el detalle preguntas / sala final), sin puesto ni puntos (`teamSummary`, `formatDuration`)
+- [ ] Sala final con ilustraciones (esperando las imágenes)
 - [ ] Pasada general de diseño
 
 ### Controles (npm run verify)
-C1 ✅ C2 ✅ (240 tests) C3 ✅ 100 % líneas · 97,35 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
+C1 ✅ C2 ✅ (243 tests) C3 ✅ C4 ✅ C5 ✅ C6 ✅ C7 ✅
 
 ### Resultado de la prueba (2026-12-17)
 Todo contra el **emulador local**. Partida con 3 equipos y 3 argumentos por evaluar cada uno.
 - **Causa del salto, reproducida con el panel anterior:** al tocar "Aprobar" en la primera tarjeta, la tarjeta bajó al final de la columna (`P1, P2, P3` → `P2, P3, P1`) y el foco quedó en la página (`BODY`). La posición no cambió, pero lo que estaba bajo el cursor sí, y el siguiente Tab o Enter arrancaba desde arriba.
 - **Con el arreglo:** mismo clic → la tarjeta queda en su lugar (`P1 Evaluada, P2, P3`), el botón en el mismo punto de la pantalla, el desplazamiento igual (878 px) y el foco en "Aprobar" (marcado como elegido).
 - Orden nuevo del panel verificado (Puntajes → Sala final → columnas) e íconos visibles. Sin errores en la consola. Captura 64.
+- **Pantalla de victoria:** partida con el equipo 1 escapado (2 preguntas con un error antes del acierto y 1 elección incorrecta en la sala final). El celular muestra "Tiempo 18 min 42 s", "Correctas al primer intento 5 de 7" e "Intentos incorrectos 3 (2 en las preguntas · 1 en la sala final)"; sin puesto ni puntos. El tiempo se ajustó en el emulador para una captura realista (el guion tarda ~1 s). Captura 65.
+- **Sin pista:** el celular del equipo 2 en la sala final no menciona a otros equipos. Captura 66.
