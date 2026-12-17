@@ -139,6 +139,22 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Después, a pedido: pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos) y sin la pista sobre los otros equipos en la sala final. 243 tests; verificado en Chrome con el emulador. Capturas 65–66.
 - El responsable pidió quitar también el puesto del proyector: las tarjetas dicen "¡Escapó!"; el orden se ve recién en el podio.
 - Pasada general de diseño con ilustraciones propias (el responsable pidió que el agente las haga en lugar de esperar las imágenes): 19 dibujos en SVG, sala final en grilla ilustrada, tokens de diseño en todo el CSS del juego, superficies sólidas, cabecera en el celular. Se revisó el set completo en una galería armada en el navegador y se emparejaron tres dibujos que destacaban. Presentación medida de nuevo sin desplazamiento. 244 tests. Capturas 67–73.
+- Commits en `feat/escape-f10-rediseno`: `0fc490a` (íconos y panel), `867c523` (victoria y pista), `72e640e` (proyector sin puesto), `b7cd620` (diseño e ilustraciones). Queda en revisión.
+
+#### Notas de la sesión
+- **De la prueba manual a un plan:** el pedido del responsable llegó como una lista de observaciones después de probar todo de punta a punta. Antes de tocar código se armó un plan en modo plan y se le hicieron cuatro preguntas (biblioteca de íconos, qué subir en el panel, qué datos mostrar al escapar, cuántas ilustraciones). La biblioteca de íconos necesitaba aprobación explícita porque las reglas del proyecto (04 §3.3) no permiten dependencias de producción nuevas.
+- **Trabajo por partes, cada una verificada y subida:** primero el pedido de imágenes; mientras el responsable las generaba, íconos y panel; después victoria y pista; después el proyector; al final el diseño. Cuatro commits, cada uno con `verify` en verde y revisión en Chrome.
+- **Diagnosticar antes de arreglar el salto del panel:** se volvió temporalmente al código anterior (`git stash` de tres archivos), se evaluó una tarjeta y se midió: la tarjeta bajaba al final de su columna y el foco volvía a la página. Con el arreglo, el mismo clic deja la tarjeta, el botón y el desplazamiento en su lugar.
+- **Las ilustraciones cambiaron de plan a mitad de camino:** primero iban a ser imágenes generadas por el responsable a partir de un pedido escrito; después pidió que el agente las hiciera. Se dibujaron en SVG siguiendo ese mismo pedido como guía de estilo.
+- **Revisar el set completo junto:** para ver las 19 ilustraciones a la vez se montaron en el navegador con los módulos del propio servidor de desarrollo (sin crear una página nueva en el proyecto). Así se vio que la opción correcta del mapa era la más colorida, y se emparejó.
+- **La pasada de diseño se hizo con reemplazos mecánicos y revisión visual:** primero se definieron tokens `--esc-*`, después un script reemplazó en todo el CSS del juego los radios, grises, sombras y fuentes sueltos, y por último se ajustaron a mano el celular, la sala final, el podio y el proyector. La presentación se volvió a medir (14 combinaciones de tamaño y cantidad de equipos, 0 px de desplazamiento).
+- **Tropiezos:**
+  - Chrome se desconectó dos veces; una vez volvió solo con reiniciar el navegador y otra hubo que reconectar la extensión.
+  - La herramienta de recorte de capturas recortaba mal el marco del celular; se usaron capturas completas recortadas con `System.Drawing`.
+  - Una medición en el navegador superó los 45 s de límite y se dividió en dos.
+  - Un emulador lanzado desde Bash quedó vivo después de que su terminal terminó, y el segundo falló por puerto ocupado: se usó el que ya estaba.
+  - Un `push` tardó más de dos minutos y terminó bien en segundo plano.
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados, nada fuera del juego modificado.
 
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).

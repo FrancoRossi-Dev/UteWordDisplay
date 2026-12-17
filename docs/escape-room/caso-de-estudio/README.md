@@ -37,6 +37,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F7 · Sala final | 16/12/2026 | Cada equipo recibe un ítem, los comparten en voz alta y escapan eligiendo en orden; puesto de salida en el celular, la presentación y el panel | 220 + 16 de reglas |
 | F8 · Cierre | 16/12/2026 | Finalizar, desempate con un solo intento, podio en la pantalla grande y reinicio para el siguiente grupo | 233 + 16 de reglas |
 | F9 · Pulido y entrega ★ | 16/12/2026 | Idioma, proyector de 2 a 6 equipos sin desplazar (de 720p a 1080p), animaciones de «falló» y «acertó», movimiento reducido y documentación. Falta el ensayo general | 233 + 16 de reglas |
+| F10 · Rediseño tras la prueba manual | 17/12/2026 | Íconos en lugar de emojis, ilustraciones propias para la sala final, diseño con tokens y superficies sólidas, panel que no salta al evaluar, victoria sin puesto ni puntos, sala final sin pista y proyector sin orden de salida. En revisión | 244 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -117,7 +118,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Accesibilidad sin romper lo que ya andaba:** quien pide «reducir movimiento» en su teléfono no ve animaciones del juego, pero la regla se limitó a las clases del juego para no cambiar `/emocion`.
 - Capturas 61–63.
 
-### F10 · Rediseño tras la prueba manual (en curso)
+### F10 · Rediseño tras la prueba manual (en revisión)
 - **La prueba manual encontró lo que los tests no ven:** un diseño con aire genérico (emojis, tarjetas de vidrio), una pista que facilitaba de más la sala final, una pantalla de victoria que adelantaba puntos que todavía no evaluó el facilitador, y un panel que "saltaba" al evaluar.
 - **Diagnosticar antes de arreglar:** el salto se reprodujo con el código anterior y se midió: la tarjeta evaluada bajaba al final de su columna y el foco volvía a la página. El arreglo mantiene el orden mientras el facilitador evalúa y solo reordena cuando el equipo trae trabajo nuevo (captura 64).
 - **Menos ayuda, mejor desafío:** la pista «los otros equipos encontraron los demás ítems» resolvía de antemano la parte de comunicación del juego. Sin ella, darse cuenta es parte del ejercicio (captura 66).
@@ -134,6 +135,10 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 4. **Probar en el emulador antes que en producción:** permitió simular partidas vencidas, desconexiones y conflictos sin riesgo para las salas que ya se usan.
 5. **Lo difícil no fue la interfaz sino la concurrencia:** dos facilitadores, dos celulares para el mismo equipo, una conexión que se corta. Cada caso se resolvió con transacciones o con el diseño de quién escribe qué.
 6. **Revisión en el navegador:** encontró errores que los tests no veían («8 días», títulos de pestaña que no se restauraban).
+7. **La prueba manual de punta a punta del responsable encontró otra clase de problemas:** no errores, sino decisiones de experiencia. Una pista que facilitaba de más, puntos mostrados antes de que el facilitador evaluara, un panel incómodo al evaluar y un diseño con aire genérico. Ningún control automático podía detectarlos.
+8. **Un plan con preguntas antes de un cambio grande:** convertir una lista de observaciones en un plan, con las decisiones del responsable explícitas (incluida una excepción a las reglas de dependencias), evitó rehacer trabajo.
+9. **Reproducir antes de arreglar:** volver al código anterior para medir el salto del panel mostró la causa real (la tarjeta se movía y perdía el foco), que no era la que sugería la descripción («se desplaza hacia arriba»).
+10. **El arte de un juego también tiene reglas de juego:** en una sala de escape, un dibujo puede delatar la respuesta. Revisar el set completo junto fue la forma de detectarlo.
 
 ## 5. Índice de capturas
 
