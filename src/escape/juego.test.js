@@ -206,21 +206,21 @@ describe('teamProgress (avance en la presentación)', () => {
     expect(teamProgress({ ...g, finalRoom: { team2: { attempts: todo } } }, 'team2').estado).toBe('Sala final: paso 3 de 3')
   })
 
-  it('escapó: "¡Escapó! (N.º)" con el puesto por finishedAt del servidor', () => {
+  it('escapó: "¡Escapó!" sin el puesto de salida (F10)', () => {
     expect(teamProgress(partida({ team: { currentIndex: 3, finishedAt: 9 } }), 'team2')).toEqual({
       marcas: ['hecha', 'hecha', 'hecha', 'hecha'],
-      estado: '¡Escapó! (1.º)',
+      estado: '¡Escapó!',
     })
     const g = partida({ team: { currentIndex: 3, finishedAt: 2000 } })
-    g.teams.team1 = { finishedAt: 1999 } // salió 1 ms antes
-    expect(teamProgress(g, 'team2').estado).toBe('¡Escapó! (2.º)')
-    expect(teamProgress(g, 'team1').estado).toBe('¡Escapó! (1.º)')
+    g.teams.team1 = { finishedAt: 1999 } // salió 1 ms antes: tampoco muestra el puesto
+    expect(teamProgress(g, 'team2').estado).toBe('¡Escapó!')
+    expect(teamProgress(g, 'team1').estado).toBe('¡Escapó!')
   })
 
-  it('partida finalizada: "No escapó" para los que no escaparon; el puesto se mantiene para los demás', () => {
+  it('partida finalizada: "No escapó" para los que no escaparon; "¡Escapó!" para los demás', () => {
     expect(teamProgress(partida({ status: 'finished', team: { currentIndex: 3 } }), 'team2').estado).toBe('No escapó')
     expect(teamProgress(partida({ status: 'finished', team: { currentIndex: 3, finishedAt: 5 } }), 'team2').estado).toBe(
-      '¡Escapó! (1.º)',
+      '¡Escapó!',
     )
   })
 

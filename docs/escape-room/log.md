@@ -137,9 +137,10 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - El salto del panel se reprodujo con el código anterior (la tarjeta evaluada bajaba al final y el foco quedaba en la página) y se verificó el arreglo en Chrome. Chrome tardó en conectar: hubo que reiniciarlo y volver a conectar la extensión.
 - Pruebas: 240 tests, `verify` en verde. Captura 64.
 - Después, a pedido: pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos) y sin la pista sobre los otros equipos en la sala final. 243 tests; verificado en Chrome con el emulador. Capturas 65–66.
+- El responsable pidió quitar también el puesto del proyector: las tarjetas dicen "¡Escapó!"; el orden se ve recién en el podio.
 
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
-3. F10: ilustraciones (esperando las imágenes) y pasada general de diseño. Decidir si el proyector deja de mostrar el puesto de salida.
+3. F10: ilustraciones (esperando las imágenes) y pasada general de diseño.
 4. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.

@@ -2,7 +2,7 @@
 // Las usan el celular (02-diseno-tecnico §6), la presentación y el panel. `now` y los
 // datos de la partida llegan siempre por parámetro.
 import { CONFIG } from './content.js'
-import { escapeOrder, finalRoomStep, stageOf } from './scoring.js'
+import { finalRoomStep, stageOf } from './scoring.js'
 import { getTeams, teamCountOf } from './teams.js'
 
 const list = (v) => (v ? Object.values(v) : [])
@@ -85,7 +85,8 @@ export function phoneState(game, teamId, deviceId) {
 // Avance de un equipo para la presentación y el panel (spec §5): una marca por pregunta
 // más la sala final ("hecha" / "actual" / "pendiente") y el estado en texto. Nunca dice
 // si acertó o no: en la sala final solo el paso ("Sala final: paso K de N") y, al
-// escapar, el puesto ("¡Escapó! (1.º)").
+// escapar, "¡Escapó!" sin el puesto (F10: el orden de salida se ve en el podio; el
+// facilitador lo ve en la sección "Sala final" del panel).
 export function teamProgress(game, teamId) {
   const status = game?.session?.status ?? 'lobby'
   if (status === 'lobby') return { marcas: [], estado: 'Esperando inicio' }
@@ -99,8 +100,7 @@ export function teamProgress(game, teamId) {
   ]
   let estado
   if (team?.finishedAt != null) {
-    const puesto = escapeOrder(game.teams).indexOf(teamId) + 1
-    estado = `¡Escapó! (${ordinal(puesto)})`
+    estado = '¡Escapó!'
   } else if (status === 'finished') {
     estado = 'No escapó'
   } else if (enSalaFinal) {

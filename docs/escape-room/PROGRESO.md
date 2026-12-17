@@ -557,6 +557,7 @@ Rama `feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`. Sale de la prueb
 - [x] Panel: evaluar no mueve la tarjeta ni le quita el foco (`stableOrder`, clave por pregunta, destello por cambio de clase)
 - [x] Sala final sin la pista sobre los otros equipos ("Los otros equipos encontraron los demás ítems." eliminada; no queda otra mención en el celular)
 - [x] Pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (con el detalle preguntas / sala final), sin puesto ni puntos (`teamSummary`, `formatDuration`)
+- [x] Proyector: "¡Escapó!" sin el puesto de salida (`teamProgress`); el panel lo conserva en la sección "Sala final"
 - [ ] Sala final con ilustraciones (esperando las imágenes)
 - [ ] Pasada general de diseño
 
