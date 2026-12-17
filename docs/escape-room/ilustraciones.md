@@ -1,5 +1,7 @@
 # Ilustraciones de la sala final · pedido de imágenes
 
+> **Estado (17/12/2026):** el responsable pidió que el agente dibuje las ilustraciones. Están en SVG en `src/components/escape/Ilustraciones.jsx` y siguen este documento. Se conserva como guía de estilo por si más adelante se quieren reemplazar por imágenes generadas.
+
 Estas imágenes reemplazan los emojis de la sala final. Cada opción de cada categoría tiene su propia ilustración, así elegir se siente como elegir un objeto y no como leer un texto.
 
 ## Cómo entregarlas

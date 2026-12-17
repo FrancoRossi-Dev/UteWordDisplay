@@ -1,8 +1,8 @@
 .ep-page {
   min-height: 100vh;
   padding: 2rem 1.25rem 4rem;
-  font-family: sans-serif;
-  color: #1a1a1a;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
 }
 
 .ep-contenido,
@@ -15,7 +15,7 @@
 }
 
 .ep-sala {
-  font: 700 0.8rem/1.2 sans-serif;
+  font: 700 0.8rem/1.2 var(--esc-fuente);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-accent);
@@ -28,7 +28,7 @@
 }
 
 .ep-subtitulo {
-  color: #444;
+  color: var(--esc-texto-2);
   line-height: 1.45;
 }
 
@@ -47,9 +47,9 @@
 }
 .ep-seccion-cabecera h2 { font-size: 1.15rem; color: #222; }
 
-.ep-limite { font-weight: 400; color: #777; font-size: 0.9rem; }
+.ep-limite { font-weight: 400; color: var(--esc-tenue); font-size: 0.9rem; }
 
-.ep-nota { font-size: 0.85rem; color: #666; }
+.ep-nota { font-size: 0.85rem; color: var(--esc-tenue); }
 
 .ep-lista {
   list-style: none;
@@ -64,9 +64,9 @@
   gap: 0.8rem;
   align-items: center;
   padding: 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--esc-r);
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--esc-borde);
 }
 
 .ep-numero {
@@ -87,9 +87,9 @@
   min-width: 0;
 }
 
-.ep-situacion { font-size: 0.82rem; color: #666; font-style: italic; }
+.ep-situacion { font-size: 0.82rem; color: var(--esc-tenue); font-style: italic; }
 .ep-pregunta { font-size: 0.95rem; line-height: 1.35; }
-.ep-correctas { font-size: 0.8rem; font-weight: 700; color: #15803d; }
+.ep-correctas { font-size: 0.8rem; font-weight: 700; color: var(--esc-ok); }
 
 .ep-acciones {
   display: flex;
@@ -101,9 +101,9 @@
 
 .ep-desempate {
   padding: 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--esc-r);
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--esc-borde);
 }
 
 .ep-restaurar { display: flex; justify-content: flex-end; }

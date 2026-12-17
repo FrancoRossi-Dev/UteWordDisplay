@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { PartyPopper, Trophy } from 'lucide-react'
+import { LockKeyhole, Trophy } from 'lucide-react'
+import { IlustracionVictoria } from '../../components/escape/Ilustraciones'
 import Icono from '../../components/escape/Icono'
 import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
@@ -52,7 +53,12 @@ function Juego({ codigo }) {
 
   return (
     <div className="ej-page">
-      <p className="ej-sala">{CONFIG.title}</p>
+      <header className="ej-cabecera">
+        <span className="ej-cabecera-sala">
+          <Icono de={LockKeyhole} /> {CONFIG.title}
+        </span>
+        {miEquipo && fase !== 'elegir-equipo' && <span className="ej-cabecera-equipo">{miEquipo.name}</span>}
+      </header>
       {fase === 'elegir-equipo' && (
         <ElegirEquipo
           codigo={codigo}
@@ -101,7 +107,6 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
         />
       ) : fase === 'escapamos' ? (
         <Escaparon
-          equipo={equipo}
           resumen={teamSummary(datos, teamId)}
           terminado={datos.session?.status === 'finished'}
           ganoDesempate={datos.session?.tiebreak?.winnerId === teamId}
@@ -122,15 +127,14 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
 // Pantalla de finalización (spec §4 paso 6). F10: sin puesto de salida ni puntos (los
 // argumentos los evalúa el facilitador y el resultado se ve en el podio); solo datos del
 // propio equipo: tiempo, correctas al primer intento e intentos incorrectos.
-function Escaparon({ equipo, resumen, terminado, ganoDesempate }) {
+function Escaparon({ resumen, terminado, ganoDesempate }) {
   const { tiempoMs, primerIntento, preguntas, erroresPreguntas, erroresSala } = resumen
   const errores = erroresPreguntas + erroresSala
   return (
     <section className="pej sf-escaparon" aria-live="polite">
-      <p className="sf-escaparon-icono">
-        <Icono de={PartyPopper} tamano="1em" />
-      </p>
-      <p className="ej-equipo-etiqueta">{equipo.name}</p>
+      <div className="sf-escaparon-icono">
+        <IlustracionVictoria className="sf-escaparon-ilu" />
+      </div>
       <h1 className="sf-escaparon-titulo">¡Escaparon!</h1>
       <dl className="sf-resumen">
         {tiempoMs != null && (

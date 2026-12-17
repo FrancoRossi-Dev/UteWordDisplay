@@ -546,7 +546,7 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 
 ### Decisiones y pendientes- Ver `DECISIONES.md` §F9.
 - Abrir los PR en orden (F0 → F9); `gh` no está instalado en esta máquina.
-## F10 · Rediseño y ajustes tras la prueba manual — ESTADO: en curso
+## F10 · Rediseño y ajustes tras la prueba manual — ESTADO: en revisión
 
 Rama `feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`. Sale de la prueba manual de punta a punta del responsable (pedido del 17/12/2026).
 
@@ -558,11 +558,12 @@ Rama `feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`. Sale de la prueb
 - [x] Sala final sin la pista sobre los otros equipos ("Los otros equipos encontraron los demás ítems." eliminada; no queda otra mención en el celular)
 - [x] Pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (con el detalle preguntas / sala final), sin puesto ni puntos (`teamSummary`, `formatDuration`)
 - [x] Proyector: "¡Escapó!" sin el puesto de salida (`teamProgress`); el panel lo conserva en la sección "Sala final"
-- [ ] Sala final con ilustraciones (esperando las imágenes)
-- [ ] Pasada general de diseño
+- [x] Ilustraciones propias en SVG (`Ilustraciones.jsx`): 16 dibujos por opción (puertas, llaves, linternas, mapas), candado, palabra secreta y la puerta abierta de "¡Escaparon!"
+- [x] Sala final: opciones en grilla 2 × 2 con ilustración, marca de elegida, descartadas en gris y tachadas; ítem encontrado y pasos resueltos con miniatura; candado y palabra con un solo dibujo junto a la pregunta (`illustrationPerOption`)
+- [x] Pasada general de diseño: tokens (`--esc-*`: fuente del sistema, colores de texto y de estado, radios 6 / 8 / 12, una sola sombra), superficies blancas sólidas con borde fino (sin `backdrop-filter`), estados como etiquetas de esquinas suaves, cabecera compacta en el celular (desafío + equipo), pantallas del celular alineadas a la izquierda, podio y tarjetas del proyector con borde en lugar de brillo
 
 ### Controles (npm run verify)
-C1 ✅ C2 ✅ (243 tests) C3 ✅ C4 ✅ C5 ✅ C6 ✅ C7 ✅
+C1 ✅ C2 ✅ (244 tests) C3 ✅ C4 ✅ C5 ✅ C6 ✅ C7 ✅
 
 ### Resultado de la prueba (2026-12-17)
 Todo contra el **emulador local**. Partida con 3 equipos y 3 argumentos por evaluar cada uno.
@@ -571,3 +572,12 @@ Todo contra el **emulador local**. Partida con 3 equipos y 3 argumentos por eval
 - Orden nuevo del panel verificado (Puntajes → Sala final → columnas) e íconos visibles. Sin errores en la consola. Captura 64.
 - **Pantalla de victoria:** partida con el equipo 1 escapado (2 preguntas con un error antes del acierto y 1 elección incorrecta en la sala final). El celular muestra "Tiempo 18 min 42 s", "Correctas al primer intento 5 de 7" e "Intentos incorrectos 3 (2 en las preguntas · 1 en la sala final)"; sin puesto ni puntos. El tiempo se ajustó en el emulador para una captura realista (el guion tarda ~1 s). Captura 65.
 - **Sin pista:** el celular del equipo 2 en la sala final no menciona a otros equipos. Captura 66.
+- **Pasada de diseño e ilustraciones:** sala final recorrida en el celular (puertas → error en la roja, que queda gris y tachada → azul → llaves → candado), galería con las 19 ilustraciones para revisar que ninguna opción se vea "más correcta", pantalla de victoria, presentación medida de nuevo (2 a 6 equipos, 1280×720 a 1920×1080: 0 px de desplazamiento en los 14 casos), panel y lista de partidas. Sin errores en la consola. Capturas 67–73.
+- **Ajustes tras revisar la galería:** el mapa D (la respuesta correcta) usaba cuatro colores y llamaba más la atención: pasó a un solo color como los otros; la linterna D tenía menos detalle que las demás y se completó; la llave de plata se oscureció porque casi no se veía sobre el fondo.
+
+### Verificación manual (para el humano)
+1. Recorrer la sala final con 6 equipos (para ver las seis categorías): las ilustraciones se distinguen en el celular y ninguna opción parece la correcta por el dibujo.
+2. Con un error en la sala final, la opción queda gris y tachada y el aviso se sacude.
+3. Escapar: la pantalla muestra la puerta abierta, el tiempo, las correctas al primer intento y los intentos incorrectos; ni puesto ni puntos.
+4. En el panel, evaluar varias tarjetas seguidas: nada salta y el foco queda en el botón.
+5. En el proyector, las tarjetas dicen "¡Escapó!" sin puesto.

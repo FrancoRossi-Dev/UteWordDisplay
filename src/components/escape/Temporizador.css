@@ -12,18 +12,18 @@
   border-radius: 0 0 14px 14px;
   background: var(--color-primary);
   color: #fff;
-  font-family: sans-serif;
-  box-shadow: 0 4px 16px rgba(0, 76, 186, 0.25);
+  font-family: var(--esc-fuente);
+  box-shadow: var(--esc-sombra);
   transition: background 0.3s;
 }
 
-.tmp-etiqueta { font: 600 0.9rem/1.2 sans-serif; }
-.tmp-valor { font: 700 1.6rem/1 ui-monospace, Consolas, monospace; letter-spacing: 0.04em; }
+.tmp-etiqueta { font: 600 0.9rem/1.2 var(--esc-fuente); }
+.tmp-valor { font: 700 1.6rem/1 var(--esc-mono); letter-spacing: 0.04em; }
 
 .tmp--final { background: var(--color-accent); }
 .tmp--final .tmp-valor { animation: tmp-latido 1s ease-in-out infinite; }
 
-.tmp--agotado { background: #b91c1c; }
+.tmp--agotado { background: var(--esc-error); }
 
 @keyframes tmp-latido {
   0%, 100% { transform: scale(1); }

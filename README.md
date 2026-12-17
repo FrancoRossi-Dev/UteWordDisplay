@@ -29,6 +29,8 @@ Trivia por equipos con sala de escape final. Cada equipo juega desde un celular;
 - **Panel del facilitador:** `/escape/{código}/facilitador`
 - **Banco de preguntas y ajustes:** `/escape/preguntas` y `/escape/ajustes`
 
+Las ilustraciones de la sala final son SVG dibujados en código (`src/components/escape/Ilustraciones.jsx`, guía de estilo en `docs/escape-room/ilustraciones.md`) y los íconos son de `lucide-react`.
+
 El PIN del facilitador se configura en `.env.local` con `VITE_ADMIN_PIN` (y en Netlify, como las demás variables). Las especificaciones, el diseño técnico, el contenido y el registro de decisiones están en [`docs/escape-room/`](docs/escape-room/).
 
 ## Stack

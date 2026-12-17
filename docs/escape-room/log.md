@@ -138,9 +138,10 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Pruebas: 240 tests, `verify` en verde. Captura 64.
 - Después, a pedido: pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos) y sin la pista sobre los otros equipos en la sala final. 243 tests; verificado en Chrome con el emulador. Capturas 65–66.
 - El responsable pidió quitar también el puesto del proyector: las tarjetas dicen "¡Escapó!"; el orden se ve recién en el podio.
+- Pasada general de diseño con ilustraciones propias (el responsable pidió que el agente las haga en lugar de esperar las imágenes): 19 dibujos en SVG, sala final en grilla ilustrada, tokens de diseño en todo el CSS del juego, superficies sólidas, cabecera en el celular. Se revisó el set completo en una galería armada en el navegador y se emparejaron tres dibujos que destacaban. Presentación medida de nuevo sin desplazamiento. 244 tests. Capturas 67–73.
 
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
-3. F10: ilustraciones (esperando las imágenes) y pasada general de diseño.
+3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10.
 4. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.

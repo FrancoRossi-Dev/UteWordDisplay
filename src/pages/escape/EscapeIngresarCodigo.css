@@ -4,20 +4,20 @@
   flex-direction: column;
   align-items: center;
   padding: 3rem 1.25rem;
-  font-family: sans-serif;
-  color: #1a1a1a;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
   text-align: center;
 }
 
 .eic-sala {
-  font: 700 0.8rem/1.2 sans-serif;
+  font: 700 0.8rem/1.2 var(--esc-fuente);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
 
 .eic-titulo { font-size: 1.6rem; color: var(--color-primary); margin: 0.3rem 0 0.4rem; }
-.eic-subtitulo { color: #555; margin-bottom: 1.75rem; }
+.eic-subtitulo { color: var(--esc-tenue); margin-bottom: 1.75rem; }
 
 .eic-form {
   width: 100%;
@@ -31,7 +31,7 @@
 .eic-etiqueta { font-weight: 700; }
 
 .eic-campo {
-  font: 700 2rem/1.2 ui-monospace, Consolas, monospace;
+  font: 700 2rem/1.2 var(--esc-mono);
   letter-spacing: 0.25em;
   text-align: center;
   text-transform: uppercase;

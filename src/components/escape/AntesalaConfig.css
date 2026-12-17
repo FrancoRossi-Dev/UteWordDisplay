@@ -5,18 +5,18 @@
 .ean-seccion h2 { font-size: 1.1rem; color: #222; }
 .ean-seccion a { color: var(--color-primary); font-weight: 600; }
 
-.ean-ayuda { font-size: 0.88rem; color: #666; line-height: 1.4; }
+.ean-ayuda { font-size: 0.88rem; color: var(--esc-tenue); line-height: 1.4; }
 
 .ean-cantidades { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
 .ean-cantidad {
   width: 52px;
   height: 52px;
-  border-radius: 12px;
+  border-radius: var(--esc-r);
   border: 2px solid rgba(0, 76, 186, 0.3);
   background: #fff;
   color: var(--color-primary);
-  font: 700 1.25rem/1 sans-serif;
+  font: 700 1.25rem/1 var(--esc-fuente);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
@@ -39,24 +39,24 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--esc-r);
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--esc-borde);
   animation: esc-aparecer 0.2s ease-out;
 }
 
 .ean-numero { font-weight: 700; color: var(--color-accent); font-size: 0.9rem; }
 
 .ean-presencia {
-  font: 700 0.8rem/1 sans-serif;
+  font: 700 0.8rem/1 var(--esc-fuente);
   padding: 0.4rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--esc-r-sm);
   text-align: center;
   background: #f1f1f1;
-  color: #666;
+  color: var(--esc-tenue);
 }
-.ean-presencia--conectado { background: #ecfdf3; color: #15803d; }
-.ean-presencia--desconectado { background: #fff4e5; color: #7a3d00; }
+.ean-presencia--conectado { background: var(--esc-ok-fondo); color: var(--esc-ok); }
+.ean-presencia--desconectado { background: var(--esc-aviso-fondo); color: var(--esc-aviso); }
 
 .ean-desconectar { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
 

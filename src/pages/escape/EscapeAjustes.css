@@ -1,8 +1,8 @@
 .eaj-page {
   min-height: 100vh;
   padding: 2rem 1.25rem 4rem;
-  font-family: sans-serif;
-  color: #1a1a1a;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
 }
 
 .eaj-contenido {
@@ -14,21 +14,21 @@
 }
 
 .eaj-sala {
-  font: 700 0.8rem/1.2 sans-serif;
+  font: 700 0.8rem/1.2 var(--esc-fuente);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
 .eaj-titulo { font-size: 1.8rem; color: var(--color-primary); margin: 0.2rem 0 0.4rem; }
-.eaj-subtitulo { color: #444; line-height: 1.45; }
+.eaj-subtitulo { color: var(--esc-texto-2); line-height: 1.45; }
 
-.eaj-estado-actual { margin-top: 0.6rem; font-size: 0.9rem; font-weight: 600; color: #15803d; }
-.eaj-estado-actual--cambiado { color: #7a3d00; }
+.eaj-estado-actual { margin-top: 0.6rem; font-size: 0.9rem; font-weight: 600; color: var(--esc-ok); }
+.eaj-estado-actual--cambiado { color: var(--esc-aviso); }
 
 .eaj-form { display: flex; flex-direction: column; gap: 1.1rem; }
 .eaj-seccion { display: flex; flex-direction: column; gap: 0.7rem; }
 .eaj-seccion h2 { font-size: 1.1rem; color: #222; }
-.eaj-nota { font-size: 0.88rem; color: #666; line-height: 1.4; }
+.eaj-nota { font-size: 0.88rem; color: var(--esc-tenue); line-height: 1.4; }
 
 .eaj-grilla {
   display: grid;
@@ -40,10 +40,10 @@
 .eaj-etiqueta { font-weight: 700; font-size: 0.92rem; }
 .eaj-fila { display: flex; align-items: center; gap: 0.5rem; }
 .eaj-numero { width: 6.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.eaj-unidad { color: #555; font-size: 0.9rem; }
+.eaj-unidad { color: var(--esc-tenue); font-size: 0.9rem; }
 .eaj-duracion { color: var(--color-primary); font-weight: 600; }
-.eaj-ayuda { font-size: 0.8rem; color: #777; }
+.eaj-ayuda { font-size: 0.8rem; color: var(--esc-tenue); }
 
 .eaj-acciones { display: flex; flex-direction: column; gap: 0.5rem; }
 .eaj-botones { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-.eaj-mensaje { color: #15803d; font-weight: 600; }
+.eaj-mensaje { color: var(--esc-ok); font-weight: 600; }

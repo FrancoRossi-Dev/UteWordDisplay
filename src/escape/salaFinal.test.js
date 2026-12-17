@@ -7,6 +7,7 @@ import {
   finalRoomStatus,
   finalRoomView,
   formatDuration,
+  illustrationPerOption,
   teamSummary,
 } from './salaFinal.js'
 
@@ -188,5 +189,11 @@ describe('formatDuration', () => {
     expect(formatDuration(3_900_000)).toBe('1 h 5 min')
     expect(formatDuration(null)).toBe('0 s')
     expect(formatDuration(-5)).toBe('0 s')
+  })
+})
+
+describe('illustrationPerOption', () => {
+  it('un dibujo por opción salvo el candado y la palabra secreta', () => {
+    expect(ITEMS.filter((i) => illustrationPerOption(i.id)).map((i) => i.id)).toEqual(['puerta', 'llave', 'linterna', 'mapa'])
   })
 })

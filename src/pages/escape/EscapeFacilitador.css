@@ -1,8 +1,8 @@
 .efa-page {
   min-height: 100vh;
   padding: 2rem 1.25rem 4rem;
-  font-family: sans-serif;
-  color: #1a1a1a;
+  font-family: var(--esc-fuente);
+  color: var(--esc-texto);
 }
 
 .efa-contenido {
@@ -22,15 +22,15 @@
 }
 
 .efa-sala {
-  font: 700 0.8rem/1.2 sans-serif;
+  font: 700 0.8rem/1.2 var(--esc-fuente);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
 
 .efa-titulo { font-size: 1.8rem; color: var(--color-primary); margin: 0.2rem 0 0.3rem; }
-.efa-detalle { color: #555; }
-.efa-codigo { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.1em; color: var(--color-primary); }
+.efa-detalle { color: var(--esc-tenue); }
+.efa-codigo { font-family: var(--esc-mono); letter-spacing: 0.1em; color: var(--color-primary); }
 
 .efa-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .efa-acciones .esc-btn { text-decoration: none; }

@@ -4,7 +4,8 @@ import Icono, { IconoItem } from './Icono'
 import { CONFIG } from '../../escape/content'
 import { markEscaped, submitItemChoice } from '../../escape/escapeDb'
 import { formatPoints } from '../../escape/juego'
-import { choiceFor, finalRoomView } from '../../escape/salaFinal'
+import { choiceFor, finalRoomView, illustrationPerOption } from '../../escape/salaFinal'
+import { IlustracionOpcion } from './Ilustraciones'
 import './escape-comun.css'
 import './PreguntaEnJuego.css'
 import './SalaFinal.css'
@@ -19,6 +20,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
   const vista = finalRoomView(datos, teamId)
   const { encontrado, actual, stepIndex, total } = vista
   const resta = Math.abs(ajustes.points.wrongItem)
+  const porOpcion = actual ? illustrationPerOption(actual.id) : false
   const [elegida, setElegida] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -53,11 +55,12 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
   return (
     <section className="pej sf">
       <div className="sf-encontrado">
-        <p className="sf-encontrado-etiqueta">Su equipo encontró {encontrado.item.name}:</p>
-        <p className="sf-encontrado-item">
-          <IconoItem item={encontrado.item} /> {encontrado.option.label}
-        </p>
-        {encontrado.option.detail && <p className="sf-encontrado-detalle">{encontrado.option.detail}</p>}
+        <IlustracionOpcion itemId={encontrado.item.id} opcion={encontrado.item.correct} className="sf-encontrado-ilu" />
+        <div className="sf-encontrado-textos">
+          <p className="sf-encontrado-etiqueta">Su equipo encontró {encontrado.item.name}</p>
+          <p className="sf-encontrado-item">{encontrado.option.label}</p>
+          {encontrado.option.detail && <p className="sf-encontrado-detalle">{encontrado.option.detail}</p>}
+        </div>
       </div>
 
       <div className="pej-cuerpo">
@@ -71,8 +74,9 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
           <ol className="sf-resueltos" aria-label="Pasos resueltos">
             {vista.resueltos.map(({ item, option }) => (
               <li key={item.id}>
+                <IlustracionOpcion itemId={item.id} opcion={item.correct} className="sf-resuelto-ilu" />
+                <span className="sf-resuelto-texto">{option.label}</span>
                 <Icono de={Check} className="sf-tilde" />
-                <IconoItem item={item} /> {option.label}
               </li>
             ))}
           </ol>
@@ -81,14 +85,15 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
         {actual ? (
           <>
             <div className="sf-paso">
-              <p className="sf-paso-numero">
-                Paso {stepIndex + 1} de {total}
-              </p>
-              <h2 className="sf-pregunta">
-                <IconoItem item={actual} /> {actual.prompt}
-              </h2>
+              <div className="sf-paso-textos">
+                <p className="sf-paso-numero">
+                  <IconoItem item={actual} /> Paso {stepIndex + 1} de {total}
+                </p>
+                <h2 className="sf-pregunta">{actual.prompt}</h2>
+              </div>
+              {!porOpcion && <IlustracionOpcion itemId={actual.id} className="sf-paso-ilu" />}
             </div>
-            <div className="sf-opciones" role="group" aria-label="Opciones">
+            <div className={`sf-opciones${porOpcion ? ' sf-opciones--ilustradas' : ''}`} role="group" aria-label="Opciones">
               {CONFIG.editor.optionKeys.map((k) => {
                 const opcion = actual.options[k]
                 const descartada = vista.descartadas.includes(k)
@@ -102,7 +107,8 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                     disabled={enviando || descartada}
                     onClick={() => setElegida(k)}
                   >
-                    <IconoItem item={actual} className="sf-opcion-icono" />
+                    {porOpcion && <IlustracionOpcion itemId={actual.id} opcion={k} className="sf-opcion-ilu" />}
+                    {marcada && <Icono de={Check} className="sf-opcion-marca" />}
                     <span className="sf-opcion-textos">
                       <span className="sf-opcion-nombre">{opcion.label}</span>
                       {opcion.detail && <span className="sf-opcion-detalle">{opcion.detail}</span>}

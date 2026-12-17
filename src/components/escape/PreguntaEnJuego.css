@@ -13,16 +13,16 @@
 .pej-avisos:empty { display: none; }
 
 .pej-aviso {
-  border-radius: 10px;
+  border-radius: var(--esc-r);
   padding: 0.6rem 0.85rem;
-  font: 700 0.95rem/1.35 sans-serif;
+  font: 700 0.95rem/1.35 var(--esc-fuente);
   animation: esc-aparecer 0.2s ease-out;
 }
-.pej-aviso--mal { background: #fdecec; color: #b91c1c; animation: esc-sacudir 0.45s ease-in-out; }
-.pej-aviso--tiempo { background: #fff4e5; color: #7a3d00; }
+.pej-aviso--mal { background: var(--esc-error-fondo); color: var(--esc-error); animation: esc-sacudir 0.45s ease-in-out; }
+.pej-aviso--tiempo { background: var(--esc-aviso-fondo); color: var(--esc-aviso); }
 .pej-aviso--bien {
-  background: #ecfdf3;
-  color: #15803d;
+  background: var(--esc-ok-fondo);
+  color: var(--esc-ok);
   font-size: 1.1rem;
   text-align: center;
   animation: esc-festejo 0.5s ease-out;
@@ -31,19 +31,19 @@
 .pej-boton { min-height: 56px; font-size: 1.05rem; width: 100%; }
 
 .pej-resumen {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
+  background: var(--esc-superficie);
+  border: 1px solid var(--esc-borde);
+  border-radius: var(--esc-r);
   padding: 0.75rem 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
 }
 .pej-resumen-pregunta { font-weight: 600; color: var(--color-primary); line-height: 1.35; }
-.pej-resumen-respuesta { color: #333; line-height: 1.35; }
+.pej-resumen-respuesta { color: var(--esc-texto-2); line-height: 1.35; }
 
 /* Argumento enviado */
 .pej-enviado { align-items: center; text-align: center; gap: 0.7rem; margin-top: 8vh; }
 .pej-enviado-icono { font-size: 2.6rem; line-height: 1; }
 .pej-enviado-titulo { font-size: 1.5rem; color: var(--color-primary); }
-.pej-enviado-texto { color: #444; line-height: 1.45; margin-bottom: 1rem; }
+.pej-enviado-texto { color: var(--esc-texto-2); line-height: 1.45; margin-bottom: 1rem; }

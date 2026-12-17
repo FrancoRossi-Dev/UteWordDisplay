@@ -129,3 +129,8 @@ export function formatDuration(ms) {
   if (min > 0) return `${min} min ${s % 60} s`
   return `${s} s`
 }
+
+// Categorías cuyas cuatro opciones comparten una sola ilustración: las opciones son
+// códigos o palabras y se leen en el texto (F10). El resto tiene un dibujo por opción.
+const SHARED_ILLUSTRATION = new Set(['candado', 'palabra'])
+export const illustrationPerOption = (itemId) => !SHARED_ILLUSTRATION.has(itemId)
