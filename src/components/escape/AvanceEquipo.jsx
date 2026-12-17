@@ -1,4 +1,6 @@
 import { CONFIG } from '../../escape/content'
+import { LockKeyhole } from 'lucide-react'
+import Icono from './Icono'
 import './AvanceEquipo.css'
 
 const MARCA = { hecha: 'hecha', actual: 'en curso', pendiente: 'pendiente' }
@@ -30,7 +32,7 @@ export default function AvanceEquipo({ equipo, presencia, progreso }) {
               className={`aeq-marca aeq-marca--${m}${i === marcas.length - 1 ? ' aeq-marca--final' : ''}`}
               title={i === marcas.length - 1 ? `Sala final: ${MARCA[m]}` : `Pregunta ${i + 1}: ${MARCA[m]}`}
             >
-              {i === marcas.length - 1 && <span aria-hidden="true">🔐</span>}
+              {i === marcas.length - 1 && <Icono de={LockKeyhole} tamano="0.9em" />}
             </li>
           ))}
         </ol>

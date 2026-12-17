@@ -546,3 +546,24 @@ Todo contra el **emulador local**; no se tocó el proyecto real.
 
 ### Decisiones y pendientes- Ver `DECISIONES.md` §F9.
 - Abrir los PR en orden (F0 → F9); `gh` no está instalado en esta máquina.
+## F10 · Rediseño y ajustes tras la prueba manual — ESTADO: en curso
+
+Rama `feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`. Sale de la prueba manual de punta a punta del responsable (pedido del 17/12/2026).
+
+### Tareas
+- [x] Pedido de ilustraciones: `docs/escape-room/ilustraciones.md` (19 imágenes, un bloque de estilo común, nombres de archivo)
+- [x] Íconos con `lucide-react` (`Icono.jsx`, `IconoItem`): sin emojis ni símbolos de texto en el juego; categorías de la sala final con nombre de ícono en `content.js` (`ITEMS[].icon`); medallas del podio como ícono de color (`medal()` devuelve `oro` / `plata` / `bronce`)
+- [x] Panel: resumen arriba (Puntajes y Sala final entre los controles y las columnas)
+- [x] Panel: evaluar no mueve la tarjeta ni le quita el foco (`stableOrder`, clave por pregunta, destello por cambio de clase)
+- [ ] Sala final con ilustraciones (esperando las imágenes) y sin la pista sobre los otros equipos
+- [ ] Pantalla "¡Escaparon!" con tiempo, correctas al primer intento e intentos incorrectos (sin puesto ni puntos)
+- [ ] Pasada general de diseño
+
+### Controles (npm run verify)
+C1 ✅ C2 ✅ (240 tests) C3 ✅ 100 % líneas · 97,35 % ramas C4 ✅ C5 ✅ C6 ✅ C7 ✅
+
+### Resultado de la prueba (2026-12-17)
+Todo contra el **emulador local**. Partida con 3 equipos y 3 argumentos por evaluar cada uno.
+- **Causa del salto, reproducida con el panel anterior:** al tocar "Aprobar" en la primera tarjeta, la tarjeta bajó al final de la columna (`P1, P2, P3` → `P2, P3, P1`) y el foco quedó en la página (`BODY`). La posición no cambió, pero lo que estaba bajo el cursor sí, y el siguiente Tab o Enter arrancaba desde arriba.
+- **Con el arreglo:** mismo clic → la tarjeta queda en su lugar (`P1 Evaluada, P2, P3`), el botón en el mismo punto de la pantalla, el desplazamiento igual (878 px) y el foco en "Aprobar" (marcado como elegido).
+- Orden nuevo del panel verificado (Puntajes → Sala final → columnas) e íconos visibles. Sin errores en la consola. Captura 64.

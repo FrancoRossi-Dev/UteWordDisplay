@@ -1,4 +1,6 @@
 import { itemsForGame } from '../../escape/content'
+import { ArrowRight } from 'lucide-react'
+import Icono, { IconoItem } from './Icono'
 import './Referencia.css'
 
 // Referencia plegable del panel (spec §6.2): respuestas correctas, argumentos de
@@ -25,7 +27,7 @@ export default function Referencia({ challenges, teamCount }) {
           const opcion = item.options[item.correct]
           return (
             <li key={item.id}>
-              <span aria-hidden="true">{item.emoji}</span> {item.prompt} → <strong>{opcion.label}</strong>
+              <IconoItem item={item} /> {item.prompt} <Icono de={ArrowRight} /> <strong>{opcion.label}</strong>
               {opcion.detail && ` (${opcion.detail})`} · lo recibe el equipo {i + 1}
             </li>
           )

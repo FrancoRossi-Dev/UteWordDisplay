@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
+import Icono, { IconoItem } from './Icono'
 import { CONFIG } from '../../escape/content'
 import { markEscaped, submitItemChoice } from '../../escape/escapeDb'
 import { formatPoints } from '../../escape/juego'
@@ -53,7 +55,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
       <div className="sf-encontrado">
         <p className="sf-encontrado-etiqueta">Su equipo encontró {encontrado.item.name}:</p>
         <p className="sf-encontrado-item">
-          <span aria-hidden="true">{encontrado.item.emoji}</span> {encontrado.option.label}
+          <IconoItem item={encontrado.item} /> {encontrado.option.label}
         </p>
         {encontrado.option.detail && <p className="sf-encontrado-detalle">{encontrado.option.detail}</p>}
       </div>
@@ -69,8 +71,8 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
           <ol className="sf-resueltos" aria-label="Pasos resueltos">
             {vista.resueltos.map(({ item, option }) => (
               <li key={item.id}>
-                <span className="sf-tilde" aria-hidden="true">✓</span>
-                <span aria-hidden="true">{item.emoji}</span> {option.label}
+                <Icono de={Check} className="sf-tilde" />
+                <IconoItem item={item} /> {option.label}
               </li>
             ))}
           </ol>
@@ -83,7 +85,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                 Paso {stepIndex + 1} de {total}
               </p>
               <h2 className="sf-pregunta">
-                <span aria-hidden="true">{actual.emoji}</span> {actual.prompt}
+                <IconoItem item={actual} /> {actual.prompt}
               </h2>
             </div>
             <div className="sf-opciones" role="group" aria-label="Opciones">
@@ -100,7 +102,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                     disabled={enviando || descartada}
                     onClick={() => setElegida(k)}
                   >
-                    <span className="sf-opcion-icono" aria-hidden="true">{actual.emoji}</span>
+                    <IconoItem item={actual} className="sf-opcion-icono" />
                     <span className="sf-opcion-textos">
                       <span className="sf-opcion-nombre">{opcion.label}</span>
                       {opcion.detail && <span className="sf-opcion-detalle">{opcion.detail}</span>}

@@ -202,7 +202,7 @@ export const DEFAULT_TIEBREAKER = {
 export const ITEMS = [
   {
     id: 'puerta',
-    emoji: '🚪',
+    icon: 'DoorOpen',
     name: 'la puerta',
     prompt: '¿Por qué puerta salen?',
     options: {
@@ -215,7 +215,7 @@ export const ITEMS = [
   },
   {
     id: 'llave',
-    emoji: '🗝️',
+    icon: 'KeyRound',
     name: 'la llave',
     prompt: '¿Qué llave abre la puerta?',
     options: {
@@ -228,7 +228,7 @@ export const ITEMS = [
   },
   {
     id: 'candado',
-    emoji: '🔒',
+    icon: 'LockKeyhole',
     name: 'el código del candado',
     prompt: '¿Cuál es el código del candado?',
     options: {
@@ -241,7 +241,7 @@ export const ITEMS = [
   },
   {
     id: 'linterna',
-    emoji: '🔦',
+    icon: 'Flashlight',
     name: 'la linterna',
     prompt: '¿Qué linterna ilumina el pasillo?',
     options: {
@@ -254,7 +254,7 @@ export const ITEMS = [
   },
   {
     id: 'palabra',
-    emoji: '📜',
+    icon: 'ScrollText',
     name: 'la palabra secreta',
     prompt: '¿Cuál es la palabra secreta del guardián?',
     options: {
@@ -267,7 +267,7 @@ export const ITEMS = [
   },
   {
     id: 'mapa',
-    emoji: '🗺️',
+    icon: 'Map',
     name: 'el mapa',
     prompt: '¿Qué mapa los lleva a la salida?',
     options: {

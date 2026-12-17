@@ -130,6 +130,13 @@ describe('isCorrectOption', () => {
 })
 
 describe('equipos e ítems de la sala final', () => {
+  it('cada categoría tiene un ícono con nombre de lucide (sin emojis)', () => {
+    for (const item of ITEMS) {
+      expect(item.icon).toMatch(/^[A-Z][A-Za-z]+$/)
+      expect(item.emoji).toBeUndefined()
+    }
+  })
+
   it('hay al menos una categoría por equipo posible', () => {
     expect(ITEMS.length).toBeGreaterThanOrEqual(CONFIG.teams.max)
   })

@@ -15,8 +15,12 @@
 .prv--por-evaluar {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(240, 130, 25, 0.18);
+  /* Otro nombre de animación: al llegar un argumento, el cambio de clase la vuelve a
+     disparar sin remontar la tarjeta (la clave es la pregunta, F10). */
+  animation: prv-destello-argumento 1.2s ease-out;
 }
-.prv--evaluada { background: #fafafa; }
+/* Evaluar es acción del facilitador: sin destello. */
+.prv--evaluada { background: #fafafa; animation: none; }
 
 .prv-encabezado { display: flex; align-items: center; gap: 0.5rem; }
 .prv-numero { font-weight: 700; color: var(--color-primary); }
@@ -72,6 +76,10 @@
 @keyframes prv-destello {
   0% { box-shadow: 0 0 0 4px rgba(0, 76, 186, 0.35); }
   100% { box-shadow: 0 0 0 0 rgba(0, 76, 186, 0); }
+}
+@keyframes prv-destello-argumento {
+  0% { box-shadow: 0 0 0 6px rgba(240, 130, 25, 0.45); }
+  100% { box-shadow: 0 0 0 3px rgba(240, 130, 25, 0.18); }
 }
 
 /* En columnas angostas, los dos argumentos uno debajo del otro (depende del ancho de la

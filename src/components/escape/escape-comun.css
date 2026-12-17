@@ -8,6 +8,9 @@
   padding: 1.5rem;
 }
 
+/* Íconos (lucide-react, vía Icono.jsx): alineados con el texto de al lado. */
+.esc-icono { display: inline-block; flex-shrink: 0; vertical-align: -0.15em; }
+
 .esc-btn {
   display: inline-flex;
   align-items: center;

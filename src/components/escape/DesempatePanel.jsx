@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Check, Trophy, X } from 'lucide-react'
+import Icono from './Icono'
 import { launchTiebreak, setTiebreakWinner } from '../../escape/escapeDb'
 import { formatClock } from '../../escape/panel'
 import './escape-comun.css'
@@ -64,7 +66,8 @@ export default function DesempatePanel({ codigo, estado, nombres }) {
                 {r.respondio ? (
                   <span className={r.correct ? 'dsp-bien' : 'dsp-mal'}>
                     {' '}
-                    respondió {r.option} · {r.correct ? 'correcta ✓' : 'incorrecta ✗'}
+                    respondió {r.option} · {r.correct ? 'correcta' : 'incorrecta'}{' '}
+                    <Icono de={r.correct ? Check : X} />
                     {r.ts != null && <span className="dsp-hora"> · {formatClock(r.ts)}</span>}
                   </span>
                 ) : (
@@ -76,7 +79,7 @@ export default function DesempatePanel({ codigo, estado, nombres }) {
 
           {estado.estado === 'resuelto' && (
             <p className="dsp-ganador" role="status">
-              🏆 Ganó el desempate: <strong>{nombre(estado.ganador)}</strong>
+              <Icono de={Trophy} /> Ganó el desempate: <strong>{nombre(estado.ganador)}</strong>
             </p>
           )}
 

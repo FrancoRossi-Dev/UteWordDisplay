@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { PartyPopper, Trophy } from 'lucide-react'
+import Icono from '../../components/escape/Icono'
 import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
@@ -121,11 +123,17 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
 function Escaparon({ equipo, puesto, terminado, ganoDesempate }) {
   return (
     <section className="pej sf-escaparon" aria-live="polite">
-      <p className="sf-escaparon-icono" aria-hidden="true">🎉</p>
+      <p className="sf-escaparon-icono">
+        <Icono de={PartyPopper} tamano="1em" />
+      </p>
       <p className="ej-equipo-etiqueta">{equipo.name}</p>
       <h1 className="sf-escaparon-titulo">¡Escaparon!</h1>
       {puesto && <p className="sf-escaparon-puesto">Salieron en el puesto N.º {puesto}.</p>}
-      {ganoDesempate && <p className="sf-escaparon-puesto">🏆 ¡Ganaron el desempate!</p>}
+      {ganoDesempate && (
+        <p className="sf-escaparon-puesto">
+          <Icono de={Trophy} /> ¡Ganaron el desempate!
+        </p>
+      )}
       <p className="ej-texto">
         {terminado ? 'El desafío terminó. Miren la pantalla para ver el podio.' : 'Esperen a que el facilitador cierre el desafío.'}
       </p>

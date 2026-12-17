@@ -19,6 +19,7 @@
 .pjg-ajustes { font-size: 0.82rem; color: #666; }
 
 .pjg-columnas {
+  overflow-anchor: auto;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(340px, calc((100% - 2rem) / 3));

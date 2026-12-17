@@ -1,4 +1,5 @@
 import { formatPoints } from '../../escape/juego'
+import { IconoItem } from './Icono'
 import { finalRoomRows, finalRoomStatus } from '../../escape/salaFinal'
 import './escape-comun.css'
 import './SalaFinalPanel.css'
@@ -34,14 +35,14 @@ export default function SalaFinalPanel({ datos, ajustes }) {
               <tr key={f.teamId} className={`sfp-fila sfp-fila--${f.estado}`}>
                 <th scope="row">{f.name}</th>
                 <td>
-                  <span aria-hidden="true">{f.encontrado.item.emoji}</span> {f.encontrado.option.label}
+                  <IconoItem item={f.encontrado.item} /> {f.encontrado.option.label}
                 </td>
                 <td>
                   <span className="sfp-estado">{finalRoomStatus(f)}</span>
                   {f.estado === 'jugando' && f.actual && (
                     <span className="sfp-actual">
                       {' '}
-                      · <span aria-hidden="true">{f.actual.emoji}</span> {f.actual.name}
+                      · <IconoItem item={f.actual} /> {f.actual.name}
                     </span>
                   )}
                 </td>

@@ -71,4 +71,5 @@ export function podium(game, now, settings) {
 }
 
 // Medalla para los tres primeros puestos de los que escaparon.
-export const medal = (puesto) => ['🥇', '🥈', '🥉'][puesto - 1] ?? null
+// Medalla del podio para los tres primeros puestos (clase de color del ícono), o null.
+export const medal = (puesto) => ['oro', 'plata', 'bronce'][puesto - 1] ?? null

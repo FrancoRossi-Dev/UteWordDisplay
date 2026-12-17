@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Check, X } from 'lucide-react'
+import Icono from './Icono'
 import { formatPoints } from '../../escape/juego'
 import { formatClock, formatElapsed } from '../../escape/panel'
 import './escape-comun.css'
@@ -52,7 +54,7 @@ export default function PreguntaRevision({ card, settings, onReview }) {
         <ol className="prv-intentos" aria-label="Intentos">
           {attempts.map((a) => (
             <li key={a.option} className={a.correct ? 'prv-intento--bien' : 'prv-intento--mal'}>
-              <span aria-hidden="true">{a.correct ? '✓' : '✗'}</span> {a.option}
+              <Icono de={a.correct ? Check : X} /> {a.option}
               {a.ts != null && <span className="prv-hora"> · {formatClock(a.ts)}</span>}
             </li>
           ))}

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { CircleCheck } from 'lucide-react'
+import Icono from './Icono'
 import { isCorrectOption } from '../../escape/content'
 import { advance, markShown, submitArgument, submitAttempt } from '../../escape/escapeDb'
 import { answerWasLate, correctOption, formatPoints, lastAttemptWrong, timerState, wrongOptions } from '../../escape/juego'
@@ -185,7 +187,9 @@ function ArgumentoEnviado({ codigo, teamId, index, total, ajustes }) {
 
   return (
     <section className="pej pej-enviado">
-      <p className="pej-enviado-icono" aria-hidden="true">✅</p>
+      <p className="pej-enviado-icono">
+        <Icono de={CircleCheck} tamano="1em" />
+      </p>
       <h1 className="pej-enviado-titulo">Argumento enviado</h1>
       <p className="pej-enviado-texto">
         El facilitador lo va a evaluar (hasta {formatPoints(PUNTOS.argument)} puntos).

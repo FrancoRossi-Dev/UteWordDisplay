@@ -69,6 +69,26 @@ export function sortReviewCards(cards) {
   })
 }
 
+// Orden estable mientras el facilitador evalúa (F10). `anterior`: [{ id, estado }] tal como
+// se mostró la última vez; `ordenadas`: las tarjetas con el orden de sortReviewCards.
+// - Si cambió algo que hizo el equipo (pregunta nueva, empezó a argumentar, mandó un
+//   argumento), se usa el orden nuevo: hay trabajo nuevo y tiene que subir.
+// - Si lo único que cambió es la evaluación (entrar o salir de "evaluada"), se mantiene el
+//   orden anterior: la tarjeta que se acaba de evaluar no se mueve debajo del cursor.
+// Devuelve las tarjetas en el orden a mostrar.
+export function stableOrder(anterior, ordenadas) {
+  const antes = new Map((anterior ?? []).map((c, i) => [c.id, { i, estado: c.estado }]))
+  if (antes.size !== ordenadas.length) return ordenadas
+  const cambioDelEquipo = ordenadas.some((c) => {
+    const previa = antes.get(c.id)
+    if (!previa) return true
+    if (previa.estado === c.estado) return false
+    return previa.estado !== 'evaluada' && c.estado !== 'evaluada'
+  })
+  if (cambioDelEquipo) return ordenadas
+  return [...ordenadas].sort((a, b) => antes.get(a.id).i - antes.get(b.id).i)
+}
+
 // Tarjetas de un equipo, ya ordenadas. Solo las preguntas que el equipo ya vio.
 export function teamCards(game, teamId, now, settings) {
   const progress = game?.progress?.[teamId] ?? {}

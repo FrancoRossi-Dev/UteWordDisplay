@@ -102,6 +102,6 @@ describe('podium (podio de la presentación)', () => {
   })
 
   it('medallas para los tres primeros', () => {
-    expect([1, 2, 3, 4].map(medal)).toEqual(['🥇', '🥈', '🥉', null])
+    expect([1, 2, 3, 4].map(medal)).toEqual(['oro', 'plata', 'bronce', null])
   })
 })

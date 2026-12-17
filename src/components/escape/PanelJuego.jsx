@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { settingsOf, settingsSummary } from '../../escape/ajustes'
 import { addAdjustment, setReview } from '../../escape/escapeDb'
 import { challengesOf, formatPoints, teamProgress } from '../../escape/juego'
-import { adjustmentList, pendingReviews, teamCards } from '../../escape/panel'
+import { adjustmentList, pendingReviews, stableOrder, teamCards } from '../../escape/panel'
 import { podium, scoringNow, tiebreakState } from '../../escape/cierre'
 import ControlPartida from './ControlPartida'
 import DesempatePanel from './DesempatePanel'
@@ -38,6 +38,15 @@ export default function PanelJuego({ codigo, datos }) {
     <div className="pjg">
       <ControlPartida codigo={codigo} status={datos.session?.status} showPodium={datos.session?.showPodium === true} />
 
+      {/* Resumen general arriba (puntajes y sala final), y después las columnas para evaluar. */}
+      <TablaPuntajes
+        filas={filas}
+        ajustes={adjustmentList(datos)}
+        onAjustar={(teamId, puntos, motivo) => addAdjustment(codigo, teamId, puntos, motivo)}
+      />
+
+      <SalaFinalPanel datos={datos} ajustes={ajustes} />
+
       <div className="pjg-barra">
         <p className={`pjg-pendientes${pendientes > 0 ? ' pjg-pendientes--hay' : ''}`} role="status">
           {pendientes === 0
@@ -59,53 +68,59 @@ export default function PanelJuego({ codigo, datos }) {
       <p className="pjg-ajustes">Tiempos y puntos de esta partida: {settingsSummary(ajustes)}.</p>
 
       <div className={`pjg-columnas${visibles.length === 1 ? ' pjg-columnas--una' : ''}`}>
-        {visibles.map((eq) => {
-          const tarjetas = teamCards(datos, eq.id, ahora, ajustes)
-          const conectado = teamPresence(datos.teams?.[eq.id]) === 'conectado'
-          return (
-            <section key={eq.id} className="pjg-columna" aria-labelledby={`pjg-${eq.id}`}>
-              <header className="pjg-columna-encabezado">
-                <h2 id={`pjg-${eq.id}`}>{eq.name}</h2>
-                <span className="pjg-total" title="Puntaje total">
-                  {formatPoints(totales[eq.id] ?? 0)}
-                </span>
-                <p className="pjg-columna-estado">
-                  <span className={`pjg-punto${conectado ? ' pjg-punto--si' : ''}`} aria-hidden="true" />
-                  {conectado ? 'Conectado' : 'Sin representante'} · {teamProgress(datos, eq.id).estado}
-                </p>
-              </header>
-              {tarjetas.length === 0 ? (
-                <p className="pjg-vacio">Todavía no vio ninguna pregunta.</p>
-              ) : (
-                <div className="pjg-tarjetas">
-                  {tarjetas.map((card) => (
-                    // La clave incluye el estado: al cambiar, la tarjeta se vuelve a montar
-                    // y se destaca con la animación CSS (02 §6).
-                    <PreguntaRevision
-                      key={`${card.id}-${card.estado}`}
-                      card={card}
-                      settings={ajustes}
-                      onReview={(parcial) => setReview(codigo, eq.id, card.id, parcial)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          )
-        })}
+        {visibles.map((eq) => (
+          <ColumnaEquipo
+            key={eq.id}
+            equipo={eq}
+            tarjetas={teamCards(datos, eq.id, ahora, ajustes)}
+            conectado={teamPresence(datos.teams?.[eq.id]) === 'conectado'}
+            estado={teamProgress(datos, eq.id).estado}
+            total={totales[eq.id] ?? 0}
+            ajustes={ajustes}
+            onReview={(cardId, parcial) => setReview(codigo, eq.id, cardId, parcial)}
+          />
+        ))}
       </div>
-
-      <SalaFinalPanel datos={datos} ajustes={ajustes} />
-
-      <TablaPuntajes
-        filas={filas}
-        ajustes={adjustmentList(datos)}
-        onAjustar={(teamId, puntos, motivo) => addAdjustment(codigo, teamId, puntos, motivo)}
-      />
 
       <DesempatePanel codigo={codigo} estado={tiebreakState(datos, ahora, ajustes)} nombres={nombres} />
 
       <Referencia challenges={challengesOf(datos)} teamCount={equipos.length} />
     </div>
+  )
+}
+
+// Columna de un equipo. Recuerda el orden en que mostró sus tarjetas para que evaluar no
+// las mueva debajo del cursor (stableOrder); una pregunta o un argumento nuevo del equipo
+// sí reordena. La clave de cada tarjeta es la pregunta: evaluarla no la vuelve a montar,
+// así el botón conserva el foco.
+function ColumnaEquipo({ equipo, tarjetas, conectado, estado, total, ajustes, onReview }) {
+  const mostradas = useRef([])
+  const ordenadas = stableOrder(mostradas.current, tarjetas)
+  useEffect(() => {
+    mostradas.current = ordenadas.map(({ id, estado: e }) => ({ id, estado: e }))
+  })
+
+  return (
+    <section className="pjg-columna" aria-labelledby={`pjg-${equipo.id}`}>
+      <header className="pjg-columna-encabezado">
+        <h2 id={`pjg-${equipo.id}`}>{equipo.name}</h2>
+        <span className="pjg-total" title="Puntaje total">
+          {formatPoints(total)}
+        </span>
+        <p className="pjg-columna-estado">
+          <span className={`pjg-punto${conectado ? ' pjg-punto--si' : ''}`} aria-hidden="true" />
+          {conectado ? 'Conectado' : 'Sin representante'} · {estado}
+        </p>
+      </header>
+      {ordenadas.length === 0 ? (
+        <p className="pjg-vacio">Todavía no vio ninguna pregunta.</p>
+      ) : (
+        <div className="pjg-tarjetas">
+          {ordenadas.map((card) => (
+            <PreguntaRevision key={card.id} card={card} settings={ajustes} onReview={(parcial) => onReview(card.id, parcial)} />
+          ))}
+        </div>
+      )}
+    </section>
   )
 }

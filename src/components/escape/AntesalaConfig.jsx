@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CONFIG, itemsForGame } from '../../escape/content'
+import { IconoItem } from './Icono'
 import { canSetTeamCount, getTeams, teamPresence, teamsWithoutRepresentative } from '../../escape/teams'
 import {
   EscapeUserError,
@@ -157,7 +158,13 @@ export default function AntesalaConfig({ codigo, datos }) {
           ))}
         </div>
         <p className="ean-ayuda">
-          Sala final: {itemsForGame(cantidad).map((item) => `${item.emoji} ${item.name}`).join(' · ')}
+          Sala final:{' '}
+          {itemsForGame(cantidad).map((item, i) => (
+            <span key={item.id} className="ean-item">
+              {i > 0 && ' · '}
+              <IconoItem item={item} /> {item.name}
+            </span>
+          ))}
         </p>
         {errorCantidad && (
           <p className="esc-error" role="alert">

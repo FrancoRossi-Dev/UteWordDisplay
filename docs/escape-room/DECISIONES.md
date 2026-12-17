@@ -155,3 +155,11 @@ Rama `feat/escape-ajustes`, sobre F5. Cambia una premisa de los documentos: `con
 8. **El número de equipo solo con nombre propio.** "EQUIPO 4" arriba de "Equipo 4" repetía lo mismo y ocupaba una línea; si el nombre es el de por defecto, se muestra solo el nombre.
 9. **Tarjetas opacas.** El logo de fondo de la app se veía a través de la tarjeta del último equipo; ahora el fondo de la tarjeta es blanco sólido.
 10. **`QrPanel` no se toca.** Sus transiciones de mostrar/ocultar quedan afuera de la regla de movimiento reducido porque el componente es de `/emocion` y está fuera de alcance.
+## F10 · Rediseño y ajustes tras la prueba manual
+
+1. **Excepción a 04 §3.3: `lucide-react` como dependencia de producción**, aprobada por el responsable para reemplazar los emojis por un set de íconos coherente. Se usa siempre a través de `Icono.jsx` (mismo trazo, decorativos por defecto con `aria-hidden`).
+2. **`content.js` guarda el nombre del ícono** (`ITEMS[].icon`, por ejemplo `DoorOpen`) y no el componente, para seguir sin depender de React; `IconoItem` lo resuelve. La copia de `docs/escape-room/content.js` queda como la fuente original.
+3. **La página de inicio (`Hub.jsx`) conserva sus emojis:** sus otras tarjetas son de `/emocion` y `/opinion`, que no se tocan.
+4. **Panel: Puntajes y Sala final arriba**, entre los controles y las columnas, a pedido del responsable. Desempate y Referencia quedan abajo.
+5. **Orden estable de las tarjetas (`stableOrder`):** evaluar (entrar o salir de "evaluada") no reordena; una pregunta nueva o un argumento nuevo del equipo sí. Al recargar, se vuelve al orden de 02 §6 (las evaluadas al final). La clave de cada tarjeta pasó a ser la pregunta, así evaluarla no la vuelve a montar y el botón conserva el foco. El destello de "argumento nuevo" se dispara con otro nombre de animación en `.prv--por-evaluar`, y las evaluadas no destellan.
+6. **Ilustraciones dentro de `src/components/escape/ilustraciones/`** y no en `public/`: así quedan dentro del alcance de C6 y Vite las versiona con hash. Si falta una imagen, se muestra el ícono de la categoría.

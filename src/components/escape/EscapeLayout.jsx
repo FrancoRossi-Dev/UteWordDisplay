@@ -1,14 +1,16 @@
 import { NavLink } from 'react-router-dom'
+import { ArrowLeft, FolderKanban, ListChecks, LockKeyhole, SlidersHorizontal } from 'lucide-react'
 import { CONFIG } from '../../escape/content'
+import Icono from './Icono'
 import './EscapeLayout.css'
 
 // Navegación del desafío para las pantallas del facilitador (partidas, preguntas, panel).
 // La presentación (proyector) y el celular NO la usan: no deben mostrar navegación.
 // `disponible: false` = la ruta todavía no existe; se muestra sin link.
 const SECCIONES = [
-  { to: '/escape', texto: 'Partidas', icono: '🗂️', disponible: true },
-  { to: '/escape/preguntas', texto: 'Preguntas', icono: '📝', disponible: true },
-  { to: '/escape/ajustes', texto: 'Ajustes', icono: '⚙️', disponible: true },
+  { to: '/escape', texto: 'Partidas', icono: FolderKanban, disponible: true },
+  { to: '/escape/preguntas', texto: 'Preguntas', icono: ListChecks, disponible: true },
+  { to: '/escape/ajustes', texto: 'Ajustes', icono: SlidersHorizontal, disponible: true },
 ]
 
 export default function EscapeLayout({ children }) {
@@ -16,7 +18,7 @@ export default function EscapeLayout({ children }) {
     <div className="el-layout">
       <aside className="el-barra">
         <p className="el-marca">
-          <span aria-hidden="true">🔐</span> {CONFIG.title}
+          <Icono de={LockKeyhole} /> {CONFIG.title}
         </p>
         <nav aria-label="Secciones del desafío">
           <ul className="el-lista">
@@ -28,12 +30,12 @@ export default function EscapeLayout({ children }) {
                     end
                     className={({ isActive }) => `el-item${isActive ? ' el-item--activo' : ''}`}
                   >
-                    <span className="el-icono" aria-hidden="true">{icono}</span>
+                    <Icono de={icono} className="el-icono" />
                     {texto}
                   </NavLink>
                 ) : (
                   <span className="el-item el-item--pronto" aria-disabled="true">
-                    <span className="el-icono" aria-hidden="true">{icono}</span>
+                    <Icono de={icono} className="el-icono" />
                     {texto}
                     <span className="el-pronto">pronto</span>
                   </span>
@@ -43,7 +45,7 @@ export default function EscapeLayout({ children }) {
           </ul>
         </nav>
         <NavLink to="/" className="el-item el-volver">
-          <span className="el-icono" aria-hidden="true">←</span>
+          <Icono de={ArrowLeft} className="el-icono" />
           Volver al inicio
         </NavLink>
       </aside>

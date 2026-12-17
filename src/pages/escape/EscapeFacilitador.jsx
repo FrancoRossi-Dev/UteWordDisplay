@@ -1,4 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import Icono from '../../components/escape/Icono'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { expiresAt } from '../../escape/expiry'
@@ -54,7 +56,7 @@ function Panel({ codigo }) {
         </div>
         <div className="efa-acciones">
           <Link className="esc-btn" to="/escape">
-            ← Partidas
+            <Icono de={ArrowLeft} /> Partidas
           </Link>
           <Link className="esc-btn" to={`/escape/${codigo}`} target="_blank" rel="noopener">
             Abrir presentación

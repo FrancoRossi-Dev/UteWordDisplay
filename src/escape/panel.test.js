@@ -6,6 +6,7 @@ import {
   lastActivity,
   reviewCard,
   sortReviewCards,
+  stableOrder,
   teamCards,
   pendingReviews,
   scoreRows,
@@ -86,6 +87,44 @@ describe('lastActivity', () => {
   it('la marca más reciente, incluidos los intentos', () => {
     expect(lastActivity({ shownAt: 1, attempts: { a: { ts: 9 } }, correctAt: 5 })).toBe(9)
     expect(lastActivity(undefined)).toBe(0)
+  })
+})
+
+describe('stableOrder (el panel no salta al evaluar)', () => {
+  const c = (id, estado) => ({ id, estado })
+  const ids = (cards) => cards.map((x) => x.id)
+
+  it('sin orden anterior usa el orden nuevo', () => {
+    expect(ids(stableOrder(undefined, [c('q1', 'por-evaluar')]))).toEqual(['q1'])
+    expect(ids(stableOrder([], [c('q1', 'por-evaluar'), c('q2', 'evaluada')]))).toEqual(['q1', 'q2'])
+  })
+
+  it('evaluar una tarjeta no la mueve', () => {
+    const antes = [c('q1', 'por-evaluar'), c('q2', 'por-evaluar'), c('q3', 'evaluada')]
+    const ordenadas = [c('q2', 'por-evaluar'), c('q1', 'evaluada'), c('q3', 'evaluada')]
+    expect(ids(stableOrder(antes, ordenadas))).toEqual(['q1', 'q2', 'q3'])
+  })
+
+  it('cambiar una evaluación ya hecha tampoco la mueve', () => {
+    const antes = [c('q3', 'evaluada'), c('q1', 'evaluada')]
+    expect(ids(stableOrder(antes, [c('q1', 'evaluada'), c('q3', 'evaluada')]))).toEqual(['q3', 'q1'])
+  })
+
+  it('un argumento nuevo del equipo vuelve a ordenar', () => {
+    const antes = [c('q1', 'evaluada'), c('q2', 'argumentando')]
+    const ordenadas = [c('q2', 'por-evaluar'), c('q1', 'evaluada')]
+    expect(ids(stableOrder(antes, ordenadas))).toEqual(['q2', 'q1'])
+  })
+
+  it('una pregunta nueva vuelve a ordenar', () => {
+    const antes = [c('q1', 'evaluada')]
+    const ordenadas = [c('q2', 'respondiendo'), c('q1', 'evaluada')]
+    expect(ids(stableOrder(antes, ordenadas))).toEqual(['q2', 'q1'])
+  })
+
+  it('si cambian las tarjetas (otro filtro o reinicio) usa el orden nuevo', () => {
+    const antes = [c('q9', 'evaluada')]
+    expect(ids(stableOrder(antes, [c('q1', 'evaluada')]))).toEqual(['q1'])
   })
 })
 

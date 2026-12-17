@@ -130,7 +130,15 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - **Tropiezo técnico:** Vite no detectó una de dos ediciones seguidas del mismo archivo (el `import` de `CONFIG` en `AvanceEquipo.jsx`) y la presentación quedó en blanco con `CONFIG is not defined`, aunque el archivo en disco estaba bien. Se resolvió reiniciando el servidor con `--force`. No era un error del código.
 - **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados, `verify` en verde de nuevo antes del commit.
 
+### F10 · Rediseño tras la prueba manual (`feat/escape-f10-rediseno`, sobre `feat/escape-f9-pulido`)
+- Después de probar todo de punta a punta, el responsable pidió: diseño menos "hecho por IA", íconos en lugar de emojis, ilustraciones para la sala final (sin estética de mazmorra), quitar la pista sobre los otros equipos, una pantalla de victoria sin puesto ni puntos, y en el panel no saltar al evaluar y subir el resumen.
+- Se escribió un plan (modo plan) con cuatro decisiones del responsable: `lucide-react`, Puntajes + Sala final arriba, victoria con tiempo / correctas al primer intento / intentos incorrectos, y una ilustración por opción.
+- Primero el pedido de imágenes (`ilustraciones.md`, 19 imágenes que genera el responsable). Mientras tanto, a pedido: íconos y arreglos del panel.
+- El salto del panel se reprodujo con el código anterior (la tarjeta evaluada bajaba al final y el foco quedaba en la página) y se verificó el arreglo en Chrome. Chrome tardó en conectar: hubo que reiniciarlo y volver a conectar la extensión.
+- Pruebas: 240 tests, `verify` en verde. Captura 64.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
-3. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9.
+3. F10: ilustraciones (esperando las imágenes), pista de la sala final, pantalla de victoria y pasada general de diseño.
+4. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.
