@@ -2,7 +2,8 @@
 // HU-6. La usan el celular (SalaFinal), el panel (sección "Sala final") y la presentación
 // (a través de teamProgress). Los ítems vienen de content.js; el avance, de los intentos
 // en finalRoom/{teamId}/attempts y de teams/{teamId}/finishedAt (hora del servidor).
-import { itemForTeam, itemsForGame } from './content.js'
+import { itemsForGame } from './content.js'
+import { assignedItem } from './barajar.js'
 import { escapeOrder, finalRoomStep } from './scoring.js'
 import { challengesOf, ordinal } from './juego.js'
 import { getTeams, teamCountOf } from './teams.js'
@@ -34,7 +35,7 @@ export function finalRoomView(game, teamId) {
   if (last?.correct && step.stepIndex > 0) ultimo = 'correcto'
   else if (last && !last.correct && last.itemId === actual?.id) ultimo = 'incorrecto'
   return {
-    encontrado: itemForTeam(teamId),
+    encontrado: assignedItem(game, teamId),
     total,
     stepIndex: step.stepIndex,
     escaped: step.escaped,

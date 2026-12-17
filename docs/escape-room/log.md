@@ -141,6 +141,8 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - Pasada general de diseño con ilustraciones propias (el responsable pidió que el agente las haga en lugar de esperar las imágenes): 19 dibujos en SVG, sala final en grilla ilustrada, tokens de diseño en todo el CSS del juego, superficies sólidas, cabecera en el celular. Se revisó el set completo en una galería armada en el navegador y se emparejaron tres dibujos que destacaban. Presentación medida de nuevo sin desplazamiento. 244 tests. Capturas 67–73.
 - Commits en `feat/escape-f10-rediseno`: `0fc490a` (íconos y panel), `867c523` (victoria y pista), `72e640e` (proyector sin puesto), `b7cd620` (diseño e ilustraciones). Queda en revisión.
 
+- Después, a pedido: barajar las respuestas (distinto para cada equipo) y qué pieza de la sala final recibe cada equipo, también el orden de las opciones de la sala final. A mitad del trabajo, el responsable pidió cambiar "Todas las anteriores" por "Todas las otras respuestas". 262 tests; verificado en Chrome. Captura 74.
+
 #### Notas de la sesión
 - **De la prueba manual a un plan:** el pedido del responsable llegó como una lista de observaciones después de probar todo de punta a punta. Antes de tocar código se armó un plan en modo plan y se le hicieron cuatro preguntas (biblioteca de íconos, qué subir en el panel, qué datos mostrar al escapar, cuántas ilustraciones). La biblioteca de íconos necesitaba aprobación explícita porque las reglas del proyecto (04 §3.3) no permiten dependencias de producción nuevas.
 - **Trabajo por partes, cada una verificada y subida:** primero el pedido de imágenes; mientras el responsable las generaba, íconos y panel; después victoria y pista; después el proyector; al final el diseño. Cuatro commits, cada uno con `verify` en verde y revisión en Chrome.
@@ -159,5 +161,6 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
-3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10.
-4. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.
+3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
+4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado).
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.

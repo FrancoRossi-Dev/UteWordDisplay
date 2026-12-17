@@ -197,3 +197,14 @@ describe('illustrationPerOption', () => {
     expect(ITEMS.filter((i) => illustrationPerOption(i.id)).map((i) => i.id)).toEqual(['puerta', 'llave', 'linterna', 'mapa'])
   })
 })
+
+describe('finalRoomView con piezas barajadas', () => {
+  it('el ítem encontrado es el sorteado para el equipo, no el de su número', () => {
+    const juego = { config: { teamCount: 3 }, shuffle: { items: { team1: 'candado', team2: 'puerta', team3: 'llave' } } }
+    const v = finalRoomView(juego, 'team1')
+    expect(v.encontrado.item.id).toBe('candado')
+    expect(v.encontrado.option).toBe(v.encontrado.item.options[v.encontrado.item.correct])
+    // El orden de los pasos no cambia: siempre empieza por la puerta.
+    expect(v.actual.id).toBe('puerta')
+  })
+})

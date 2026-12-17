@@ -123,6 +123,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Diagnosticar antes de arreglar:** el salto se reprodujo con el código anterior y se midió: la tarjeta evaluada bajaba al final de su columna y el foco volvía a la página. El arreglo mantiene el orden mientras el facilitador evalúa y solo reordena cuando el equipo trae trabajo nuevo (captura 64).
 - **Menos ayuda, mejor desafío:** la pista «los otros equipos encontraron los demás ítems» resolvía de antemano la parte de comunicación del juego. Sin ella, darse cuenta es parte del ejercicio (captura 66).
 - **Victoria sin puntos:** el celular ya no muestra el puesto ni puntos que todavía dependen de la evaluación del facilitador; muestra el tiempo, las correctas al primer intento y los errores (captura 65).
+- **Barajar sin romper nada:** cada equipo ve las opciones en otro orden, pero en la base todo sigue con las letras originales; solo cambia cómo se muestran. Así los puntajes, los intentos y las reglas no se tocaron. «Todas las anteriores» dejó de tener sentido y se cambió por «Todas las otras respuestas» (captura 74).
 - **Ilustraciones hechas por el agente:** en lugar de esperar imágenes generadas, el agente dibujó el set en SVG. Lo revisó entero en una galería (captura 70) con la regla «ninguna opción puede delatar la respuesta» y corrigió el mapa correcto, que era el más colorido.
 - **Diseño menos genérico:** se cambiaron los rasgos típicos de una interfaz hecha por IA (emojis, vidrio esmerilado, sombras azules difusas, todo centrado) por tokens: fuente del sistema, superficies sólidas con borde, tres radios y una sola sombra (capturas 72 y 73).
 - **Ilustraciones con pedido escrito:** el agente redactó un bloque de estilo y un prompt por imagen, con una regla clave para un juego: ninguna opción puede verse "más correcta" que las otras.
@@ -234,6 +235,7 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 71 | `71-celular-escaparon-ilustrado.jpg` | «¡Escaparon!» con la puerta abierta (antes de quitar el nombre repetido) | F10 |
 | 72 | `72-presentacion-6-equipos-rediseno.jpg` | Proyector con la fuente del sistema, tarjetas con borde y «¡Escapó!» sin puesto | F10 |
 | 73 | `73-panel-rediseno.jpg` | Panel con superficies sólidas, tablas y etiquetas de estado | F10 |
+| 74 | `74-celular-sala-final-barajada.jpg` | Sala final barajada: el equipo 2 recibió la puerta y las puertas salen en otro orden | F10 |
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 

@@ -4,6 +4,8 @@ import { addAdjustment, setReview } from '../../escape/escapeDb'
 import { challengesOf, formatPoints, teamProgress } from '../../escape/juego'
 import { adjustmentList, pendingReviews, stableOrder, teamCards } from '../../escape/panel'
 import { podium, scoringNow, tiebreakState } from '../../escape/cierre'
+import { TIEBREAK_KEY, displayLetter, itemReceivers, questionOrder } from '../../escape/barajar'
+import { teamIds } from '../../escape/content'
 import ControlPartida from './ControlPartida'
 import DesempatePanel from './DesempatePanel'
 import { getTeams, teamPresence } from '../../escape/teams'
@@ -78,13 +80,23 @@ export default function PanelJuego({ codigo, datos }) {
             total={totales[eq.id] ?? 0}
             ajustes={ajustes}
             onReview={(cardId, parcial) => setReview(codigo, eq.id, cardId, parcial)}
+            ordenDe={(cardId) => questionOrder(datos, eq.id, cardId)}
           />
         ))}
       </div>
 
-      <DesempatePanel codigo={codigo} estado={tiebreakState(datos, ahora, ajustes)} nombres={nombres} />
+      <DesempatePanel
+        codigo={codigo}
+        estado={tiebreakState(datos, ahora, ajustes)}
+        nombres={nombres}
+        letra={(teamId, key) => displayLetter(questionOrder(datos, teamId, TIEBREAK_KEY), key)}
+      />
 
-      <Referencia challenges={challengesOf(datos)} teamCount={equipos.length} />
+      <Referencia
+        challenges={challengesOf(datos)}
+        teamCount={equipos.length}
+        receptores={itemReceivers(datos, teamIds(equipos.length))}
+      />
     </div>
   )
 }
@@ -93,7 +105,7 @@ export default function PanelJuego({ codigo, datos }) {
 // las mueva debajo del cursor (stableOrder); una pregunta o un argumento nuevo del equipo
 // sí reordena. La clave de cada tarjeta es la pregunta: evaluarla no la vuelve a montar,
 // así el botón conserva el foco.
-function ColumnaEquipo({ equipo, tarjetas, conectado, estado, total, ajustes, onReview }) {
+function ColumnaEquipo({ equipo, tarjetas, conectado, estado, total, ajustes, onReview, ordenDe }) {
   const mostradas = useRef([])
   const ordenadas = stableOrder(mostradas.current, tarjetas)
   useEffect(() => {
@@ -117,7 +129,13 @@ function ColumnaEquipo({ equipo, tarjetas, conectado, estado, total, ajustes, on
       ) : (
         <div className="pjg-tarjetas">
           {ordenadas.map((card) => (
-            <PreguntaRevision key={card.id} card={card} settings={ajustes} onReview={(parcial) => onReview(card.id, parcial)} />
+            <PreguntaRevision
+              key={card.id}
+              card={card}
+              settings={ajustes}
+              orden={ordenDe(card.id)}
+              onReview={(parcial) => onReview(card.id, parcial)}
+            />
           ))}
         </div>
       )}

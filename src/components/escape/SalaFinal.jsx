@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import Icono, { IconoItem } from './Icono'
-import { CONFIG } from '../../escape/content'
 import { markEscaped, submitItemChoice } from '../../escape/escapeDb'
 import { formatPoints } from '../../escape/juego'
 import { choiceFor, finalRoomView, illustrationPerOption } from '../../escape/salaFinal'
+import { displayOptions, itemOptionOrder } from '../../escape/barajar'
 import { IlustracionOpcion } from './Ilustraciones'
 import './escape-comun.css'
 import './PreguntaEnJuego.css'
@@ -94,7 +94,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
               {!porOpcion && <IlustracionOpcion itemId={actual.id} className="sf-paso-ilu" />}
             </div>
             <div className={`sf-opciones${porOpcion ? ' sf-opciones--ilustradas' : ''}`} role="group" aria-label="Opciones">
-              {CONFIG.editor.optionKeys.map((k) => {
+              {displayOptions(itemOptionOrder(datos, actual.id)).map(({ key: k }) => {
                 const opcion = actual.options[k]
                 const descartada = vista.descartadas.includes(k)
                 const marcada = elegida === k

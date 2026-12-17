@@ -581,3 +581,23 @@ Todo contra el **emulador local**. Partida con 3 equipos y 3 argumentos por eval
 3. Escapar: la pantalla muestra la puerta abierta, el tiempo, las correctas al primer intento y los intentos incorrectos; ni puesto ni puntos.
 4. En el panel, evaluar varias tarjetas seguidas: nada salta y el foco queda en el botón.
 5. En el proyector, las tarjetas dicen "¡Escapó!" sin puesto.
+
+### Barajado (pedido del 17/12/2026)
+- [x] Opciones de las preguntas (y del desempate) en un orden distinto para cada equipo, sorteado al iniciar y guardado en `shuffle`: recargar no lo cambia
+- [x] Qué pieza de la sala final recibe cada equipo, sorteado al iniciar
+- [x] Orden de las cuatro opciones de cada categoría de la sala final, sorteado por partida
+- [x] Opciones que dependen de su lugar ("Todas las anteriores", "Ninguna de las anteriores", "Ambas") quedan fijas
+- [x] Pregunta 1: "Todas las anteriores" pasa a "Todas las otras respuestas" (tiene sentido en cualquier lugar)
+- [x] Panel, desempate y referencia: las letras se muestran como las ve cada equipo; la referencia muestra el texto de la respuesta y qué equipo recibe cada pieza
+
+**Controles:** C1 ✅ C2 ✅ (262 tests; `barajar.js` 100 %) C3 ✅ C4 ✅ C5 ✅ C6 ✅ C7 ✅
+
+**Prueba en el navegador (emulador):** partida de 3 equipos. En la pregunta 1, la respuesta correcta aparece como C, A y D según el equipo. El equipo 1 eligió su B (incorrecta) y su C (correcta); se guardaron las letras originales A y D, y al recargar el orden se mantuvo. El panel muestra "✗ B · ✓ C" y "Correcta: C" para ese equipo. Piezas sorteadas: equipo 1 → candado, 2 → puerta, 3 → llave (la referencia lo refleja). En la sala final, las puertas salieron en el orden sorteado (verde, azul, roja, gris). Sin errores en la consola. Captura 74.
+
+**Importante para producción:** el banco que ya está en Firebase conserva "Todas las anteriores" en la pregunta 1 (cambiar el valor por defecto no toca el banco guardado). Hay que editarla en `/escape/preguntas` o usar "Restaurar preguntas originales" (esto último pisa cualquier otra edición). Mientras tanto, esa opción queda fija en su lugar y sigue teniendo sentido.
+
+**Verificación manual:**
+1. Iniciar una partida y abrir dos celulares: la misma pregunta muestra las opciones en otro orden.
+2. Responder en uno y mirar su tarjeta en el panel: las letras coinciden con las del celular.
+3. Llegar a la sala final: cada equipo recibe una pieza que no es necesariamente la de su número; la referencia del panel dice cuál.
+4. Reiniciar e iniciar de nuevo: el sorteo cambia.

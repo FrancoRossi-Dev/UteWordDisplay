@@ -65,7 +65,7 @@ export const DEFAULT_CHALLENGES = [
       A: 'Las palabras utilizadas',
       B: 'El tono de voz',
       C: 'El contexto y las señales no verbales',
-      D: 'Todas las anteriores',
+      D: 'Todas las otras respuestas',
     },
     correct: ['D'],
     officialArgument:

@@ -15,9 +15,10 @@ import {
   serverTimestamp,
 } from 'firebase/database'
 import { db } from '../firebase'
-import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER } from './content.js'
+import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER, itemsForGame, teamIds } from './content.js'
 import { buildDefaultBank, buildGameCopy, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
-import { canSetTeamCount, cleanTeamName } from './teams.js'
+import { canSetTeamCount, cleanTeamName, teamCountOf } from './teams.js'
+import { buildShuffle } from './barajar.js'
 import { resolveSettings } from './ajustes.js'
 import { generateCode } from './gameCode.js'
 import { expiredCodes } from './expiry.js'
@@ -262,6 +263,15 @@ export async function startGame(code) {
   if (copy.error) throw new EscapeUserError(copy.error)
   // Los tiempos y puntos también se copian: cambiarlos después no afecta a esta partida.
   const settings = resolveSettings(bank?.settings)
+  // Los equipos de la partida no cambian después de iniciar: se sortea ahora el orden de las
+  // opciones de cada equipo y qué pieza de la sala final recibe cada uno (barajar.js).
+  const sortear = (config) => {
+    const n = teamCountOf(config)
+    return buildShuffle(
+      { challenges: copy.challenges, tiebreaker: copy.tiebreaker, teamIds: teamIds(n), items: itemsForGame(n) },
+      Math.random,
+    )
+  }
   let notLobby = false
   const result = await runTransaction(ref(db, `${GAMES}/${code}`), (game) => {
     // Sin caché local la primera llamada llega con null: devolverlo tal cual hace que el
@@ -274,6 +284,7 @@ export async function startGame(code) {
       challenges: copy.challenges,
       tiebreaker: copy.tiebreaker,
       settings,
+      shuffle: sortear(game.config),
       session: { ...(game.session ?? {}), status: 'playing', startedAt: serverTimestamp() },
     }
   })
@@ -406,6 +417,7 @@ export async function resetGame(code) {
     adjustments: null,
     finalRoom: null,
     tiebreakAnswers: null,
+    shuffle: null,
   })
   await update(ref(db, `${INDEX}/${code}`), { status: 'lobby' })
 }

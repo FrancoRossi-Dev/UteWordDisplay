@@ -11,7 +11,7 @@ const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de n
 // Sección "Desempate" del panel (spec §6.2 e, HU-8 CA2–CA3). `estado` sale de
 // tiebreakState. "Lanzar desempate" se habilita con empate en el primer puesto entre los
 // que escaparon, una vez finalizado el desafío. Muestra quién respondió y quién ganó.
-export default function DesempatePanel({ codigo, estado, nombres }) {
+export default function DesempatePanel({ codigo, estado, nombres, letra }) {
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState('')
   const nombre = (id) => nombres[id] ?? id
@@ -66,7 +66,7 @@ export default function DesempatePanel({ codigo, estado, nombres }) {
                 {r.respondio ? (
                   <span className={r.correct ? 'dsp-bien' : 'dsp-mal'}>
                     {' '}
-                    respondió {r.option} · {r.correct ? 'correcta' : 'incorrecta'}{' '}
+                    respondió {letra ? letra(r.teamId, r.option) : r.option} · {r.correct ? 'correcta' : 'incorrecta'}{' '}
                     <Icono de={r.correct ? Check : X} />
                     {r.ts != null && <span className="dsp-hora"> · {formatClock(r.ts)}</span>}
                   </span>

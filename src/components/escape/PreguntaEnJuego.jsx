@@ -4,6 +4,7 @@ import Icono from './Icono'
 import { isCorrectOption } from '../../escape/content'
 import { advance, markShown, submitArgument, submitAttempt } from '../../escape/escapeDb'
 import { answerWasLate, correctOption, formatPoints, lastAttemptWrong, timerState, wrongOptions } from '../../escape/juego'
+import { displayLetter } from '../../escape/barajar'
 import PreguntaCard from './PreguntaCard'
 import ArgumentoForm from './ArgumentoForm'
 import Temporizador from './Temporizador'
@@ -17,7 +18,8 @@ const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de n
 // mismo punto y con el temporizador donde estaba. Montar con key={challenge.id}.
 // `fase`: "respondiendo" | "argumentando" | "argumento-enviado" (phoneState).
 // `ajustes`: tiempos y puntos de ESTA partida ({ time, points }, settingsOf).
-export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ajustes, ahora }) {
+// `orden`: cómo ve este equipo las opciones (questionOrder); se guarda la letra original.
+export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ajustes, ahora, orden }) {
   const { index, total, challenge, progress } = pregunta
   const shownAt = progress?.shownAt
 
@@ -39,18 +41,27 @@ export default function PreguntaEnJuego({ codigo, teamId, fase, pregunta, ajuste
         encabezado={encabezado}
         ajustes={ajustes}
         ahora={ahora}
+        orden={orden}
       />
     )
   }
   if (fase === 'argumentando') {
     return (
-      <Argumentando codigo={codigo} teamId={teamId} challenge={challenge} progress={progress} ajustes={ajustes} ahora={ahora} />
+      <Argumentando
+        codigo={codigo}
+        teamId={teamId}
+        challenge={challenge}
+        progress={progress}
+        ajustes={ajustes}
+        ahora={ahora}
+        orden={orden}
+      />
     )
   }
   return <ArgumentoEnviado codigo={codigo} teamId={teamId} index={index} total={total} ajustes={ajustes} />
 }
 
-function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes, ahora }) {
+function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes, ahora, orden }) {
   const { points: PUNTOS, time: TIEMPO } = ajustes
   const [elegida, setElegida] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -89,6 +100,7 @@ function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes
           descartadas={descartadas}
           deshabilitada={enviando}
           onElegir={setElegida}
+          orden={orden}
         />
         <div className="pej-avisos" aria-live="polite">
           {fallo && (
@@ -116,7 +128,7 @@ function Respondiendo({ codigo, teamId, challenge, progress, encabezado, ajustes
   )
 }
 
-function Argumentando({ codigo, teamId, challenge, progress, ajustes, ahora }) {
+function Argumentando({ codigo, teamId, challenge, progress, ajustes, ahora, orden }) {
   const { points: PUNTOS, time: TIEMPO } = ajustes
   const [error, setError] = useState('')
   const agotado = timerState(progress?.correctAt, TIEMPO.argumentSeconds, ahora, TIEMPO.warningSeconds).fase === 'agotado'
@@ -143,7 +155,7 @@ function Argumentando({ codigo, teamId, challenge, progress, ajustes, ahora }) {
           <p className="pej-resumen-pregunta">{challenge.question}</p>
           {opcion && (
             <p className="pej-resumen-respuesta">
-              <strong>{opcion}.</strong> {challenge.options?.[opcion]}
+              <strong>{displayLetter(orden, opcion)}.</strong> {challenge.options?.[opcion]}
             </p>
           )}
         </div>

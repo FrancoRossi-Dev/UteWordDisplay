@@ -10,7 +10,7 @@ const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de n
 // Desempate en el celular (spec §4 paso 7, HU-8 CA3): solo lo ven los equipos empatados.
 // Un solo intento; gana el primero que acierta. `enviado`: ya respondió (no muestra si
 // acertó: el ganador lo anuncia el facilitador).
-export default function DesempateCelular({ codigo, teamId, pregunta, enviado }) {
+export default function DesempateCelular({ codigo, teamId, pregunta, enviado, orden }) {
   const [elegida, setElegida] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -62,6 +62,7 @@ export default function DesempateCelular({ codigo, teamId, pregunta, enviado }) 
           seleccionada={elegida}
           deshabilitada={enviando}
           onElegir={setElegida}
+          orden={orden}
         />
         {error && (
           <p className="esc-error" role="alert">

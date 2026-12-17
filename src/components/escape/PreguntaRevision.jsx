@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import Icono from './Icono'
+import { displayLetter } from '../../escape/barajar'
 import { formatPoints } from '../../escape/juego'
 import { formatClock, formatElapsed } from '../../escape/panel'
 import './escape-comun.css'
@@ -19,7 +20,9 @@ const ERROR_GUARDADO = 'No pudimos guardar. Revisá la conexión e intentá de n
 // tiempos, argumento junto al de referencia, penalización por tiempo con "Anular
 // penalización" y "Aprobar" / "No aprobar". `card` sale de reviewCard (panel.js);
 // `settings` son los tiempos y puntos de la partida. `onReview(parcial)` guarda.
-export default function PreguntaRevision({ card, settings, onReview }) {
+// `orden`: cómo ve este equipo las opciones; las letras se muestran como las ve el equipo.
+export default function PreguntaRevision({ card, settings, onReview, orden }) {
+  const letra = (k) => displayLetter(orden, k)
   const [error, setError] = useState('')
   const { points } = settings
   const { challenge, estado, attempts, intentoCorrecto } = card
@@ -47,14 +50,17 @@ export default function PreguntaRevision({ card, settings, onReview }) {
       <p className="prv-pregunta">{challenge.question}</p>
       <p className="prv-correctas">
         {challenge.correct.length === 1 ? 'Correcta' : 'Correctas'}:{' '}
-        {challenge.correct.map((k) => `${k} (${challenge.options?.[k]})`).join(' · ')}
+        {[...challenge.correct]
+          .sort((a, b) => letra(a).localeCompare(letra(b)))
+          .map((k) => `${letra(k)} (${challenge.options?.[k]})`)
+          .join(' · ')}
       </p>
 
       {attempts.length > 0 && (
         <ol className="prv-intentos" aria-label="Intentos">
           {attempts.map((a) => (
             <li key={a.option} className={a.correct ? 'prv-intento--bien' : 'prv-intento--mal'}>
-              <Icono de={a.correct ? Check : X} /> {a.option}
+              <Icono de={a.correct ? Check : X} /> {letra(a.option)}
               {a.ts != null && <span className="prv-hora"> · {formatClock(a.ts)}</span>}
             </li>
           ))}

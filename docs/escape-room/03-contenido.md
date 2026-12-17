@@ -8,7 +8,7 @@ Estas son las preguntas con las que se **siembra** el banco la primera vez y las
 
 | # | Pregunta (resumen) | Correcta |
 |---|---|---|
-| 1 | ¿Qué influye más en la interpretación de un mensaje? | D. Todas las anteriores |
+| 1 | ¿Qué influye más en la interpretación de un mensaje? | D. Todas las otras respuestas |
 | 2 | ¿Qué conducta favorece más la comunicación efectiva? | B. Escuchar para comprender |
 | 3 | Tres integrantes describen instrucciones diferentes | B. Ausencia de retroalimentación y verificación de comprensión |
 | 4 | Un integrante permanece en silencio en la reunión | D. No se puede saber qué pensaba realmente |

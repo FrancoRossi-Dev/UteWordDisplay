@@ -21,6 +21,7 @@ import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
 import SalaFinal from '../../components/escape/SalaFinal'
 import DesempateCelular from '../../components/escape/DesempateCelular'
 import { formatDuration, teamSummary } from '../../escape/salaFinal'
+import { TIEBREAK_KEY, questionOrder } from '../../escape/barajar'
 import '../../components/escape/escape-comun.css'
 import '../../components/escape/SalaFinal.css'
 import './EscapeJuego.css'
@@ -95,6 +96,7 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
           pregunta={pregunta}
           ajustes={ajustes}
           ahora={ahora}
+          orden={questionOrder(datos, teamId, pregunta.challenge.id)}
         />
       ) : fase === 'sala-final' ? (
         <SalaFinal codigo={codigo} teamId={teamId} datos={datos} ajustes={ajustes} />
@@ -104,6 +106,7 @@ function EnJuego({ codigo, datos, teamId, fase, equipo }) {
           teamId={teamId}
           pregunta={datos.tiebreaker ?? null}
           enviado={fase === 'desempate-enviado'}
+          orden={questionOrder(datos, teamId, TIEBREAK_KEY)}
         />
       ) : fase === 'escapamos' ? (
         <Escaparon
