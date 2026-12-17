@@ -158,6 +158,28 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
   - Un `push` tardó más de dos minutos y terminó bien en segundo plano.
 - **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados, nada fuera del juego modificado.
 
+#### Notas de la sesión · barajado (17/12/2026)
+- **Pedido:** barajar las respuestas de las preguntas y qué equipo recibe qué pieza de la sala final (el responsable escribió el pedido en español; desde ahí, las respuestas también).
+- **Dos preguntas antes de empezar:**
+  - ¿Barajar una vez por partida o distinto para cada equipo? El responsable eligió **por equipo**, para que "¡es la B!" no le sirva a otro equipo. Esto obligaba a que el panel muestre las letras de cada equipo.
+  - ¿Barajar también las cuatro opciones de la sala final? **Sí, por partida**: los equipos las nombran por su nombre ("la puerta azul"), no por letra.
+- **Decisión de diseño clave:** en la base se siguen guardando las letras ORIGINALES de cada opción; solo cambia cómo se muestran. Así no se tocaron intentos, correctas, puntajes, evaluaciones ni reglas de Firebase. El orden de cada equipo se sortea una vez al iniciar (en la misma transacción que copia el banco) y se guarda en `shuffle`: recargar no lo cambia y reiniciar lo vuelve a sortear. Las partidas sin `shuffle` se ven como antes.
+- **Código:** `barajar.js` puro (el azar entra por parámetro, para testearlo con una semilla fija), 17 tests y 100 % de cobertura. Al iniciar se usa `Math.random`.
+- **Un detalle que apareció al revisar el banco:** la pregunta 1 tenía la opción "Todas las anteriores", que deja de tener sentido si se mueve. Se resolvió dejando fijas las opciones que dependen de su lugar ("anteriores", "ambas", "todas las opciones").
+- **Pedido a mitad del trabajo:** el responsable pidió cambiar esa opción por "Todas las otras respuestas", que sí se puede barajar. Se cambió en el banco por defecto (`content.js`) y en los documentos de contenido (`docs/escape-room/content.js` y `03-contenido.md`). La regla de opciones fijas quedó para preguntas que el docente cargue en el futuro.
+- **Verificación en Chrome (emulador), partida de 3 equipos:**
+  - en la pregunta 1, la respuesta correcta apareció como C, A y D según el equipo;
+  - el equipo 1 eligió su B (incorrecta) y su C (correcta), y se guardaron A y D (las letras del banco);
+  - después de recargar, el orden fue el mismo;
+  - el panel mostró "✗ B · ✓ C" y "Correcta: C" para ese equipo;
+  - la referencia mostró qué equipo recibe cada pieza (candado → equipo 1, puerta → 2, llave → 3);
+  - las puertas salieron en el orden sorteado.
+  - Captura 74.
+- **Pendiente en producción:** el banco guardado en Firebase sigue con "Todas las anteriores": cambiar el valor por defecto no modifica un banco existente. Lo tiene que editar el responsable en `/escape/preguntas`. El agente no escribe en la base de producción. Mientras tanto, esa opción queda fija y sigue teniendo sentido.
+- **Tropiezo:** el primer `push` se cortó a los 100 s sin subir nada (la rama quedó 2 commits adelante). Se detectó comparando con `origin` y se reintentó en segundo plano, con éxito.
+- **Commits:** `d452929` (barajado). `da17137` (notas anteriores) subió en el mismo push.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
