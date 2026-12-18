@@ -12,6 +12,7 @@ import PinGate from '../../components/escape/PinGate'
 import AntesalaConfig from '../../components/escape/AntesalaConfig'
 import PanelJuego from '../../components/escape/PanelJuego'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
+import AvisoConexion from '../../components/escape/AvisoConexion'
 import '../../components/escape/escape-comun.css'
 import './EscapeFacilitador.css'
 
@@ -44,6 +45,7 @@ function Panel({ codigo }) {
 
   return (
     <main className={`efa-contenido${enEspera ? '' : ' efa-contenido--juego'}`}>
+      <AvisoConexion texto="No recargues la página: las evaluaciones y los cambios se guardan al volver la señal." />
       <header className="efa-encabezado">
         <div>
           <p className="efa-sala">

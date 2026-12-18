@@ -1,4 +1,4 @@
-import { DoorOpen, Flashlight, KeyRound, LockKeyhole, Map as Mapa, ScrollText } from 'lucide-react'
+import { DoorOpen, KeyRound, Lightbulb, LockKeyhole, Map as Mapa, ScrollText } from 'lucide-react'
 
 // Íconos del juego (lucide-react). Un solo tamaño de trazo para todo el set y, por
 // defecto, decorativos (aria-hidden): el texto de al lado ya dice lo que significan.
@@ -20,7 +20,7 @@ export default function Icono({ de, tamano = '1.1em', etiqueta, className = '' }
 
 // Íconos de las categorías de la sala final: `content.js` guarda el nombre (ITEMS[].icon)
 // para no depender de React; acá se resuelve al componente.
-const ICONOS_ITEM = { DoorOpen, Flashlight, KeyRound, LockKeyhole, Map: Mapa, ScrollText }
+const ICONOS_ITEM = { DoorOpen, KeyRound, Lightbulb, LockKeyhole, Map: Mapa, ScrollText }
 
 export function IconoItem({ item, tamano, className }) {
   const Componente = ICONOS_ITEM[item?.icon] ?? LockKeyhole

@@ -16,3 +16,5 @@
 .dsp-ganador { font-size: 1.05rem; color: var(--esc-ok); }
 .dsp-cierre { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .dsp-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.dsp-aviso { font-size: 0.92rem; }
+.dsp-cancelar { margin-top: 0.3rem; }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER, ITEMS, itemsForGame, teamIds } from './content.js'
+import { DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER, ITEMS, ITEM_OPTION_KEYS, itemsForGame, teamIds } from './content.js'
 import {
   OPTION_KEYS,
   TIEBREAK_KEY,
@@ -90,7 +90,10 @@ describe('buildShuffle', () => {
   })
 
   it('las opciones de cada categoría de la sala final tienen un orden válido', () => {
-    for (const i of items) expect(isValidOrder(s.itemOptions[i.id])).toBe(true)
+    for (const i of items) {
+      expect(s.itemOptions[i.id]).toHaveLength(6)
+      expect(isValidOrder(s.itemOptions[i.id], ITEM_OPTION_KEYS)).toBe(true)
+    }
   })
 
   it('sin desempate, no hay orden de desempate', () => {
@@ -101,7 +104,7 @@ describe('buildShuffle', () => {
 
 describe('lectura del orden', () => {
   const juego = {
-    shuffle: { questions: { team1: { q1: 'CABD', q2: 'AAAA' } }, items: { team1: 'mapa', team2: 'nada' }, itemOptions: { puerta: 'DCBA' } },
+    shuffle: { questions: { team1: { q1: 'CABD', q2: 'AAAA' } }, items: { team1: 'mapa', team2: 'nada' }, itemOptions: { puerta: 'FEDCBA', llave: 'DCBA' } },
   }
 
   it('questionOrder: el guardado si es válido; si no, el original', () => {
@@ -112,8 +115,11 @@ describe('lectura del orden', () => {
   })
 
   it('itemOptionOrder', () => {
-    expect(itemOptionOrder(juego, 'puerta')).toBe('DCBA')
-    expect(itemOptionOrder(juego, 'llave')).toBe('ABCD')
+    expect(itemOptionOrder(juego, 'puerta')).toBe('FEDCBA')
+    // Un orden de 4 letras (partida anterior a las 6 opciones) no vale: orden original.
+    expect(itemOptionOrder(juego, 'llave')).toBe('ABCDEF')
+    expect(itemOptionOrder(juego, 'mapa')).toBe('ABCDEF')
+    expect(itemOptionOrder(juego, 'no-existe')).toBe('')
   })
 
   it('displayOptions y displayLetter traducen entre la letra que se ve y la original', () => {
@@ -128,6 +134,8 @@ describe('lectura del orden', () => {
     expect(displayLetter('XYZW', 'B')).toBe('B')
     expect(displayLetter('CABD', 'Z')).toBe('Z')
     expect(displayOptions(null).map((o) => o.key).join('')).toBe('ABCD')
+    expect(displayOptions('FEDCBA', ITEM_OPTION_KEYS).map((o) => o.key).join('')).toBe('FEDCBA')
+    expect(displayOptions('ABCD', ITEM_OPTION_KEYS).map((o) => o.key).join('')).toBe('ABCDEF')
   })
 
   it('assignedItem: la pieza sorteada, o la de siempre si no hay o no es válida', () => {

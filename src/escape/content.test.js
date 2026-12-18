@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import {
   CONFIG,
   DEFAULT_CHALLENGES,
   DEFAULT_TIEBREAKER,
   ITEMS,
+  ITEM_OPTION_KEYS,
   teamIds,
   itemsForGame,
   itemForTeam,
@@ -141,11 +144,29 @@ describe('equipos e ítems de la sala final', () => {
     expect(ITEMS.length).toBeGreaterThanOrEqual(CONFIG.teams.max)
   })
 
-  it('cada ítem tiene 4 opciones y su correcta existe', () => {
+  it('cada ítem tiene 6 opciones (A–F), una sola correcta, y opciones distintas', () => {
     for (const item of ITEMS) {
-      expect(Object.keys(item.options)).toEqual(KEYS)
-      expect(item.options[item.correct]).toBeDefined()
+      expect(Object.keys(item.options)).toEqual(ITEM_OPTION_KEYS)
+      expect(ITEM_OPTION_KEYS).toContain(item.correct)
+      const labels = Object.values(item.options).map((o) => o.label)
+      expect(new Set(labels).size).toBe(labels.length)
     }
+  })
+
+  it('las imágenes de las opciones existen en src/assets/escape, sin repetirse', () => {
+    const dir = fileURLToPath(new URL('../assets/escape/', import.meta.url))
+    const usadas = []
+    for (const item of ITEMS) {
+      const imagenes = Object.values(item.options).map((o) => o.image).filter(Boolean)
+      // O todas las opciones tienen imagen, o ninguna (comparten un dibujo).
+      expect([0, ITEM_OPTION_KEYS.length]).toContain(imagenes.length)
+      for (const nombre of imagenes) {
+        expect(existsSync(`${dir}${nombre}.png`)).toBe(true) // original
+        expect(existsSync(`${dir}${nombre}.webp`)).toBe(true) // la que se usa (npm run convert:escape)
+        usadas.push(nombre)
+      }
+    }
+    expect(new Set(usadas).size).toBe(usadas.length)
   })
 
   it('los ids de ítems son únicos', () => {
@@ -157,7 +178,9 @@ describe('equipos e ítems de la sala final', () => {
   })
 
   it('itemsForGame devuelve las N primeras categorías en orden', () => {
-    expect(itemsForGame(3).map((i) => i.id)).toEqual(['puerta', 'llave', 'candado'])
+    expect(itemsForGame(3).map((i) => i.id)).toEqual(['puerta', 'llave', 'mapa'])
+    // Orden pedido por el responsable: puerta, llave, mapa, luz, código, palabra secreta.
+    expect(itemsForGame(6).map((i) => i.id)).toEqual(['puerta', 'llave', 'mapa', 'linterna', 'candado', 'palabra'])
     expect(itemsForGame(CONFIG.teams.max)).toHaveLength(CONFIG.teams.max)
   })
 

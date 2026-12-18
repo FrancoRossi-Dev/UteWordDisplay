@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CONFIG, itemsForGame } from '../../escape/content'
 import { IconoItem } from './Icono'
-import { canSetTeamCount, getTeams, teamPresence, teamsWithoutRepresentative } from '../../escape/teams'
+import { canSetTeamCount, compactTeams, getTeams, teamPresence, teamsWithoutRepresentative } from '../../escape/teams'
 import {
   EscapeUserError,
   listenBank,
   listenSettings,
   releaseTeam,
+  removeTeamsWithoutRepresentative,
   setTeamCount,
   setTeamName,
   startGame,
@@ -117,6 +118,11 @@ export default function AntesalaConfig({ codigo, datos }) {
   }
 
   const sinRepresentante = teamsWithoutRepresentative(config, nodos).length
+  // Se pueden quitar los equipos sin celular si quedan al menos el mínimo (compactTeams).
+  const compactado = compactTeams(config, nodos)
+  const compactable = compactado.error ? null : compactado
+  // Los que se quitarían: sin celular. Uno con el celular desconectado se queda (puede volver).
+  const quitados = compactable ? cantidad - compactable.teamCount : 0
 
   const pedirInicio = () => {
     setErrorInicio('')
@@ -124,10 +130,12 @@ export default function AntesalaConfig({ codigo, datos }) {
     else iniciar()
   }
 
-  const iniciar = async () => {
+  // `quitar`: antes de iniciar, deja solo los equipos con representante (compactTeams).
+  const iniciar = async (quitar = false) => {
     setIniciando(true)
     setErrorInicio('')
     try {
+      if (quitar) await removeTeamsWithoutRepresentative(codigo)
       await startGame(codigo)
       // Al iniciar, la partida pasa a "playing" y esta antesala se desmonta.
     } catch (err) {
@@ -261,16 +269,24 @@ export default function AntesalaConfig({ codigo, datos }) {
 
       {confirmarInicio && (
         <Confirmar
-          titulo={
-            sinRepresentante === 1
-              ? 'Hay 1 equipo sin representante. ¿Iniciar igual?'
-              : `Hay ${sinRepresentante} equipos sin representante. ¿Iniciar igual?`
+          titulo={`${sinRepresentante === 1 ? 'Hay 1 equipo sin representante' : `Hay ${sinRepresentante} equipos sin representante`}.${compactable ? '' : ' ¿Iniciar igual?'}`}
+          mensaje={
+            compactable
+              ? `Cada equipo recibe una pieza de la sala final: la de un equipo que no juega no la tiene nadie, y los demás van a tener que adivinar ese paso. Si ${quitados === 1 ? 'el equipo que nunca se conectó no va' : `los ${quitados} equipos que nunca se conectaron no van`} a jugar, quitalos: quedan ${compactable.teamCount} equipos y cada uno conserva su nombre. Si van a llegar, iniciá igual: pueden conectarse después.`
+              : 'Cada equipo recibe una pieza de la sala final: la de un equipo que no juega no la tiene nadie. Los representantes pueden conectarse después; su tiempo empieza a correr cuando ven la primera pregunta.'
           }
-          mensaje="Los representantes pueden conectarse después, pero su tiempo empieza a correr recién cuando ven la primera pregunta."
           textoConfirmar="Iniciar igual"
           ocupado={iniciando}
-          onConfirmar={iniciar}
+          onConfirmar={() => iniciar(false)}
           onCancelar={() => setConfirmarInicio(false)}
+          alternativa={
+            compactable
+              ? {
+                  texto: quitados === 1 ? 'Quitar 1 equipo e iniciar' : `Quitar ${quitados} equipos e iniciar`,
+                  onClick: () => iniciar(true),
+                }
+              : null
+          }
         />
       )}
     </div>

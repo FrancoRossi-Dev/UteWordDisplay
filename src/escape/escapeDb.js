@@ -17,7 +17,7 @@ import {
 import { db } from '../firebase'
 import { CONFIG, DEFAULT_CHALLENGES, DEFAULT_TIEBREAKER, itemsForGame, teamIds } from './content.js'
 import { buildDefaultBank, buildGameCopy, sortChallenges, swapOrder, toBankChallenge } from './bank.js'
-import { canSetTeamCount, cleanTeamName, teamCountOf } from './teams.js'
+import { canSetTeamCount, cleanTeamName, compactTeams, teamCountOf } from './teams.js'
 import { buildShuffle } from './barajar.js'
 import { resolveSettings } from './ajustes.js'
 import { generateCode } from './gameCode.js'
@@ -199,6 +199,29 @@ export async function setTeamCount(code, n) {
 export async function setTeamName(code, teamId, name) {
   await assertLobby(code)
   await set(ref(db, `${GAMES}/${code}/config/teamNames/${teamId}`), cleanTeamName(name))
+}
+
+// "Quitar equipos sin representante" (compactTeams): baja la cantidad a los equipos con
+// celular y los renumera sin huecos. Transacción sobre la partida (como startGame): si un
+// celular toma un equipo justo en ese momento, se recalcula con el dato nuevo.
+export async function removeTeamsWithoutRepresentative(code) {
+  let problema = null
+  const result = await runTransaction(ref(db, `${GAMES}/${code}`), (game) => {
+    if (game === null) return game // sin caché: que el servidor reintente con el dato real
+    problema = null
+    if (game.session?.status != null && game.session.status !== 'lobby') {
+      problema = NOT_LOBBY
+      return undefined
+    }
+    const r = compactTeams(game.config, game.teams)
+    if (r.error) {
+      problema = r.error
+      return undefined
+    }
+    return { ...game, config: { ...(game.config ?? {}), teamCount: r.teamCount, teamNames: r.teamNames }, teams: r.teams }
+  })
+  if (problema) throw new EscapeUserError(problema)
+  if (!result.committed) throw new Error(`No se pudieron quitar los equipos de la partida ${code}`)
 }
 
 // "Desconectar": libera el equipo. Su celular vuelve a "elegir equipo".
@@ -401,6 +424,12 @@ export async function submitTiebreak(code, teamId, option, correct) {
 // si nadie acertó). Los celulares vuelven a su pantalla de finalización.
 export const setTiebreakWinner = (code, teamId) =>
   update(sessionRef(code, 'tiebreak'), { active: false, winnerId: teamId })
+
+// "Cancelar desempate": lo borra junto con sus respuestas. Los celulares vuelven a su
+// pantalla de finalización y el desempate se puede volver a lanzar (por ejemplo, después
+// de evaluar los argumentos que faltaban).
+export const cancelTiebreak = (code) =>
+  update(ref(db, `${GAMES}/${code}`), { 'session/tiebreak': null, tiebreakAnswers: null })
 
 // "Reiniciar partida" (HU-14): vuelve a la antesala. Borra la copia del banco y de los
 // ajustes, los equipos conectados, los intentos, argumentos, evaluaciones, ajustes, sala

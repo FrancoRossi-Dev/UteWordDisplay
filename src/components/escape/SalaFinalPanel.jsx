@@ -1,5 +1,6 @@
 import { formatPoints } from '../../escape/juego'
-import { IconoItem } from './Icono'
+import { finalRoomPenalty } from '../../escape/scoring'
+import { IlustracionOpcion } from './Ilustraciones'
 import { finalRoomRows, finalRoomStatus } from '../../escape/salaFinal'
 import './escape-comun.css'
 import './SalaFinalPanel.css'
@@ -35,19 +36,24 @@ export default function SalaFinalPanel({ datos, ajustes }) {
               <tr key={f.teamId} className={`sfp-fila sfp-fila--${f.estado}`}>
                 <th scope="row">{f.name}</th>
                 <td>
-                  <IconoItem item={f.encontrado.item} /> {f.encontrado.option.label}
+                  <span className="sfp-item">
+                    <IlustracionOpcion itemId={f.encontrado.item.id} opcion={f.encontrado.item.correct} className="sfp-miniatura" />
+                    {f.encontrado.option.label}
+                  </span>
                 </td>
                 <td>
                   <span className="sfp-estado">{finalRoomStatus(f)}</span>
                   {f.estado === 'jugando' && f.actual && (
                     <span className="sfp-actual">
                       {' '}
-                      · <IconoItem item={f.actual} /> {f.actual.name}
+                      · {f.actual.name}
                     </span>
                   )}
                 </td>
                 <td className="sfp-errores">
-                  {f.errores === 0 ? '—' : `${f.errores} (${formatPoints(f.errores * ajustes.points.wrongItem)})`}
+                  {f.errores === 0
+                    ? '—'
+                    : `${f.errores} (${formatPoints(finalRoomPenalty(datos.finalRoom?.[f.teamId]?.attempts, ajustes.points.wrongItem))})`}
                 </td>
               </tr>
             ))}

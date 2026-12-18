@@ -180,9 +180,185 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - **Commits:** `d452929` (barajado). `da17137` (notas anteriores) subió en el mismo push.
 - **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Revisión "qué puede fallar en la práctica" y arreglos (`fix/escape-desempate-conexion`, sobre `feat/escape-f10-rediseno`, 18/12/2026)
+- **Pedido:** revisar el juego buscando qué puede fallar en una clase real. Se leyó el código (capa de Firebase, celular, sala final, desempate, panel, reglas) sin cambiar nada y se entregó una lista priorizada:
+  1. el desempate se podía trabar;
+  2. el celular no avisaba cuando perdía la conexión;
+  3. "Continuar en este celular" deja que un equipo le quite el lugar a otro por error;
+  4. se podía lanzar el desempate con argumentos sin evaluar;
+  5. la sala final se resuelve fácil adivinando (−3 por error);
+  6. la cantidad de equipos configurada tiene que coincidir con los presentes;
+  7–9. antes de la clase: integrar las ramas a `main` (Netlify publica `main`), `VITE_ADMIN_PIN` en Netlify y la pregunta 1 del banco de producción;
+  - menores: dos emojis olvidados en F10, una salida registrada después del cierre y reglas abiertas (ya aceptado).
+- **El responsable pidió arreglar:** el desempate (1 y 4), el aviso de conexión (2), los emojis, y subir la penalización de la sala final a 6. Los puntos 3, 5 (salvo la penalización), 6 y los menores quedan como riesgos conocidos.
+- **Desempate** (`DesempatePanel.jsx`):
+  - **El problema:** "Declarar ganador a…" solo aparecía si nadie acertó Y respondieron todos. Si un equipo empatado ya no tenía el celular y el otro respondía mal, no había ningún botón y tampoco forma de cancelar.
+  - **Ahora:** mientras está activo y nadie acertó, el facilitador siempre puede elegir al ganador. El texto explica el caso ("Si un equipo no puede responder…").
+  - **Botón "Cancelar desempate":** con confirmación. Borra el desempate, las respuestas y el ganador (`cancelTiebreak` en `escapeDb.js`). Los celulares vuelven a su pantalla final y se puede relanzar.
+  - **Aviso de argumentos sin evaluar** antes de lanzar ("el empate todavía puede cambiar"). Avisa, no bloquea.
+  - **Ajustes menores:** con el desempate resuelto, el equipo que no respondió dice "no respondió" en lugar de "esperando respuesta…". `Confirmar` acepta `textoCancelar`, para que el diálogo diga "Volver" en vez de "Cancelar" al lado de "Cancelar desempate".
+- **Aviso de conexión:** `useConexion.js` escucha `.info/connected` y `AvisoConexion.jsx` muestra una franja fija "Sin conexión. Reconectando…".
+  - Aparece en el celular y en el panel.
+  - Sale solo si el corte dura más de 2 s, para que bloquear y desbloquear el teléfono no la haga parpadear.
+  - No sale durante la primera carga.
+  - Pide no recargar: Firebase guarda lo enviado y lo manda al reconectarse mientras la página siga abierta.
+- **Emojis:** ⏳ (desempate enviado) y ⌛ (partida no disponible) pasaron al ícono `Hourglass` de lucide. En el Desafío ya no queda ninguno.
+- **Penalización de la sala final: −3 → −6:**
+  - se cambió en `content.js`, en su copia en `docs/` y en el test del resumen de ajustes;
+  - también en la spec (`01-spec-funcional.md`: tabla, texto del celular, aviso, HU-6 CA3, dilema del primer equipo) y en `03-contenido.md`;
+  - las entradas históricas de DECISIONES y PROGRESO no se tocaron.
+  - **Ojo en producción:** si hay ajustes guardados en `/escape/ajustes`, mandan sobre el valor por defecto.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (262 tests).
+  - **Script contra el emulador** (`f11-desempate-check.mjs`): lanzar → el equipo 1 responde mal → cancelar → relanzar → ganador a mano → cancelar después de resuelto. Los estados del panel y de los celulares fueron los esperados en cada paso.
+  - **Chrome (partida J363, sembrada con `f11-desempate.mjs`):** se vieron el aviso de 14 argumentos pendientes, los botones de ganador con un equipo sin responder, el diálogo de cancelar, "Ganó el desempate: Equipo 2", el reloj de arena en el celular y en "no disponible". Al cortar el emulador apareció la franja en el celular y en el panel; al volver, desapareció. Sin errores en la consola.
+  - **Límite de la prueba:** al reiniciar, el emulador arranca vacío, así que no se pudo ver "se corta y sigue en la misma partida".
+- **Tropiezos:**
+  - la extensión de Chrome estuvo desconectada dos veces (el responsable la reconectó);
+  - C6 falló una vez solo por los `*-debug.log` del emulador en marcha y pasó al borrarlos.
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### "Continuar en este celular" con barrera (`fix/escape-tomar-equipo`, sobre `fix/escape-desempate-conexion`, 18/12/2026)
+- **Problema (punto 3 de la revisión):** tocar un equipo que ya tenía representante y después "Continuar en este celular" reemplazaba al representante sin más. Un toque equivocado sacaba a otro equipo del juego, y los dos celulares podían quitarse el lugar uno al otro.
+- **Decisión:** la barrera depende de si el celular del representante actual sigue conectado (`teamPresence`).
+  - **Conectado:** lo más probable es un error. El celular lo avisa ("Si no son de este equipo, vuelvan y elijan el suyo"). Para seguir hay que escribir el nombre del equipo; "Continuar en este celular" queda deshabilitado hasta que coincida.
+  - **Desconectado** (batería, cambio de teléfono, que es el caso legítimo): alcanza con un toque, como antes.
+  - Es una barrera contra errores, no contra mala intención: quien quiera puede escribir el nombre. El celular que perdió el lugar lo recupera de la misma forma.
+- **Cambios:**
+  - `sameTeamName` en `teams.js`: compara sin mayúsculas, tildes ni espacios de más. Lleva 2 tests y `teams.js` sigue al 100 %.
+  - `TomarEquipo` en `EscapeJuego.jsx`.
+  - En la lista, cada equipo tomado muestra "Ya tiene representante" o "Representante desconectado".
+  - El celular reemplazado ahora dice "Si fue un error, vuelvan a elegir su equipo: lo que respondieron no se pierde".
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (264 tests).
+  - Prueba en Chrome sobre el emulador, con la partida W9KS sembrada por `f11-tomar.mjs`:
+    1. Equipo 1 conectado: el botón arrancó deshabilitado, siguió así con "equipo 2" y se habilitó con "EQUIPO  1". El celular siguió en el argumento de la pregunta 1, con el temporizador corriendo.
+    2. Equipo 2 desconectado: alcanzó un toque.
+    3. El celular original del equipo 1 mostró el aviso nuevo.
+  - El único error de consola vino de la página que arma la vista de celular para la prueba, no de la app.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### Quitar equipos sin representante al iniciar (`fix/escape-equipos-presentes`, sobre `fix/escape-tomar-equipo`, 18/12/2026)
+- **Problema (punto 6 de la revisión):** cada equipo recibe una pieza de la sala final. Si se configuraban más equipos que los presentes, la pieza de un equipo ausente no la tenía nadie y los demás tenían que adivinar ese paso. El diálogo de inicio ya avisaba "Hay N equipos sin representante. ¿Iniciar igual?", pero no explicaba esto ni ofrecía arreglarlo.
+- **Decisión:** el diálogo explica lo de la pieza y suma una tercera opción, "Quitar N equipos e iniciar". Esa opción baja la cantidad a los equipos con celular, los renumera sin huecos (`team1…teamK`) y después inicia.
+  - Se sigue pudiendo "Iniciar igual", para un equipo que llega tarde.
+  - Cada equipo conserva el nombre que veía: si el "Equipo 3" pasa a ser el 2.º, se guarda "Equipo 3" como nombre propio. Los nombres propios se mantienen.
+  - Solo se quitan los equipos que nunca tuvieron celular. Uno con el celular desconectado se queda, porque puede volver.
+  - Si quedarían menos del mínimo (2), la opción no aparece.
+- **El celular se reubica solo:** `ownTeamId` busca el equipo que tiene su `deviceId` cuando el guardado ya no es suyo, y guarda el número nuevo. Solo busca si había un equipo guardado: un celular que eligió "No es mi equipo" no vuelve solo al que acaba de soltar. Si no aparece en ningún equipo (lo reemplazaron o lo liberaron), se ve el aviso de siempre.
+- **Cambios:**
+  - `compactTeams` y `ownTeamId` en `teams.js`, con 8 tests; `teams.js` sigue al 100 %.
+  - `removeTeamsWithoutRepresentative` en `escapeDb.js`: transacción sobre la partida, solo en la antesala.
+  - `Confirmar` acepta una tercera opción (`alternativa`).
+  - Diálogo nuevo en `AntesalaConfig.jsx`; reubicación en `EscapeJuego.jsx`.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (272 tests).
+  - Prueba en Chrome sobre el emulador, con la partida TPYB sembrada por `f11-presentes.mjs`. Había 4 equipos: el 2 sin nadie, el 4 llamado "Los Tigres" y el celular del 3 abierto en otra pestaña.
+    1. Al apretar "Iniciar desafío" apareció "Quitar 1 equipo e iniciar".
+    2. El panel quedó con Equipo 1, Equipo 3 y Los Tigres.
+    3. El celular siguió como "Equipo 3" y pasó a la pregunta 1.
+    4. En la base quedaron 3 equipos, 3 piezas repartidas entre ellos, sin nodos sueltos, y el celular guardó `team2`.
+  - Después de la prueba se le sacó "¿Iniciar igual?" al título cuando hay tres opciones (pasó los controles; no se volvió a mirar en el navegador).
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### Sala final con penalización creciente (`fix/escape-sala-final-creciente`, sobre `fix/escape-equipos-presentes`, 18/12/2026)
+- **Problema (punto 5 de la revisión):** cada error en la sala final restaba lo mismo y se podía volver a probar enseguida, así que probar las 4 opciones era rápido y barato.
+- **Opciones que se plantearon:** una espera después de cada error, una penalización creciente, o las dos juntas.
+  - El responsable eligió la **penalización creciente**.
+  - En lugar de una espera larga, pidió **unos pocos segundos mostrando la penalización**.
+- **Regla nueva:** el k-ésimo error en un mismo paso resta k × la penalización base. Con −6, eso da −6, −12, −18, y cada paso empieza de nuevo. Probar las 4 opciones de un paso puede costar −36.
+  - La base se sigue configurando en Ajustes, con la etiqueta "Sala final, primer error de cada paso: resta".
+  - El resumen de ajustes dice "sala final −6 (creciente)".
+- **Celular (`SalaFinal.jsx`):**
+  - La explicación dice "En cada paso, cada error resta más que el anterior: 6, 12, 18… puntos".
+  - El aviso muestra lo que restó ese error y cuánto restaría el siguiente.
+  - Durante 3 s (`PAUSA_ERROR_MS`), el aviso se ve más grande y las opciones y el botón quedan bloqueados. Es solo visual: al recargar no hay pausa.
+- **Puntaje:**
+  - `finalRoomPenalty` y `wrongItemPenalty` en `scoring.js`, con 3 tests nuevos y el test del puntaje total actualizado.
+  - El panel ("Sala final") usa el mismo cálculo.
+  - Los puntajes se derivan, no se guardan, así que una partida en curso se recalcula con la regla nueva.
+- **Docs:** spec (tabla, explicación, aviso, HU-6 CA3, dilema del primer equipo) y `03-contenido.md`.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (275 tests).
+  - En Chrome sobre el emulador (partida 998R, sembrada con `f11-creciente.mjs`):
+    1. Error 1 en el paso 1: −6, aviso grande y 4 opciones bloqueadas; a los 3 s solo quedó bloqueada la descartada.
+    2. Error 2 en el mismo paso: −12, total −18.
+    3. Acierto y error en el paso 2: −6 otra vez, total −24.
+    4. El panel mostró "3 (−24)" y "sala final −6 (creciente)".
+    5. Sin errores en la consola.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### Sala final con las imágenes del responsable (`feat/escape-sala-final-imagenes`, sobre `fix/escape-sala-final-creciente`, 18/12/2026)
+
+**Notas del caso de estudio y capturas**
+- Al caso de estudio se sumaron la sesión de revisión: una fila en §3, un apartado con lo encontrado y los aprendizajes 11 a 13.
+- **Capturas 75 a 92:** al principio la sesión no había guardado imágenes. El responsable preguntó dónde ver capturas para evaluar las decisiones, y se generaron contra el emulador:
+  - 75–79: revisión;
+  - 80–91: sala final con imágenes;
+  - 92: comparación de fondos.
+
+**Las imágenes**
+- **Pedido:** el responsable dejó 24 PNG en `src/assets/escape`: puertas, llaves, mapas y luces, 6 de cada una. Pidió usarlas con 6 opciones por categoría y una sola correcta, en este orden: puerta, llave, mapa, luz, código y palabra secreta.
+- **Reparto de piezas:** también pidió que cada equipo reciba una pieza al azar. Eso ya se hacía desde el barajado de F10, y se confirmó con dos partidas de 6 equipos: todas las piezas repartidas, y un reparto distinto en cada partida.
+- **Contenido (`content.js`):**
+  - Cada opción tiene `image`, con el nombre del archivo.
+  - Se agregaron 2 opciones por categoría con distractores del taller: puertas violeta IMPONER y amarilla INTERRUMPIR; llaves estrella RUMOR y luna JUICIO; mapas de la ruta adivinada y de la ruta impuesta; luces con lo que ilumina cada una; dos códigos más; CONTROL y VICTORIA. Esos textos los tiene que revisar el responsable.
+  - "La linterna" pasó a llamarse "la luz", pero el id sigue siendo `linterna` por las partidas guardadas.
+  - Para no delatar la respuesta, la llave correcta no es la del corazón.
+- **Barajado:** ahora el orden se valida contra las letras de cada categoría (A–F). Una partida iniciada con 4 opciones se muestra en el orden original.
+- **Consecuencia que se avisó:** el candado, la única categoría que no se puede deducir, pasó del paso 3 al 5. Con 4 equipos o menos, todas las categorías se pueden deducir.
+
+**Pasada de diseño (pedida después de preguntar si solo se habían colocado las imágenes)**
+- **Celular:**
+  - Las opciones se ven en una grilla de 2 × 3, cada una sobre una escena de alto fijo, así llaves anchas y puertas altas quedan parejas.
+  - El aviso y el botón quedan fijos abajo, y el botón dice qué opción se eligió.
+  - La franja del ítem encontrado es más compacta.
+  - Elegida: azul con tilde. Descartada: gris, punteada y con cruz.
+- **Estilo:** el candado y la palabra secreta se redibujaron en SVG con el estilo de las imágenes.
+- **Panel y referencia:** muestran miniaturas de las piezas. El ícono de la luz pasó a ser una lamparita.
+- **Proyector:** no muestra qué pieza tiene cada equipo. Sería una pista, como la que se quitó en F10.
+- **WebP:** `npm run convert:escape` las genera (el script de conversión se generalizó sin cambiar lo que hace para `/emocion`). Pasaron de 2,9 MB a 568 KB, y el build lleva solo las WebP.
+- **Control de alcance:** se permitió `src/assets/escape/` en `check-scope`.
+
+**Contraste del fondo (pregunta del responsable)**
+- El primer fondo era crema y se confundía con las partes claras de las imágenes (marcos, papel, cera). El contraste medido iba de 1,05 a 1,25.
+- Se compararon cuatro fondos en el navegador (captura 92) y se eligió un gris azulado frío con contorno de sombra. La separación sale del tono y de la silueta, porque ningún fondo claro llega a 3:1 contra el crema.
+- La opción elegida pasó a un azul más saturado, para no confundirse con el fondo nuevo.
+- Las variables `--sf-escena` y `--sf-contorno` están en `escape-comun.css`.
+- Se rehicieron las capturas afectadas.
+
+**Imagen de victoria**
+- El responsable agregó `Open blue door victory.png`. Se renombró `victoria.png` y el juego la usa en "¡Escaparon!"; el SVG queda de respaldo.
+- El script de conversión suma `--max 512`: pasó de 1254 px y 850 KB a 512 px y 24 KB.
+
+**Verificación**
+- `npm run verify` pasa C1–C7 (276 tests): el contenido controla 6 opciones distintas y una sola correcta, y que cada imagen exista en PNG y en WebP.
+- Navegador: las seis categorías, los estados, el panel, la referencia y un celular de 360 × 640. Sin errores en la consola.
+
+**Tropiezo**
+- Para comparar fondos se levantó el servidor sin `VITE_FIREBASE_DATABASE_URL`, así que apuntaba a la base de producción.
+- Solo se abrió la pantalla de ingresar código, que no lee ni escribe hasta enviar un código, y se reemplazó enseguida. No se tocaron datos.
+- Se reinició apuntando al emulador antes de abrir cualquier partida.
+- **Regla para las próximas veces:** el servidor de pruebas se levanta siempre con la variable del emulador, aunque sea para mirar imágenes.
+
+**Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
+### Caso de estudio y nombres de la sala final (`docs/escape-caso-imagenes`, sobre `feat/escape-sala-final-imagenes`, 18/12/2026)
+- **Caso de estudio:** se sumaron la fila «Sala final con imágenes del responsable» en §3, un apartado con lo que pasó en la sesión y los aprendizajes 14 a 17. Los aprendizajes tratan de las preguntas cortas del responsable que encontraron trabajo inconcluso, de medir antes de opinar sobre diseño, de integrar arte ajeno y de registrar los errores del propio agente. Se corrigió la línea que decía «sin capturas guardadas», porque ya estaban (75 a 79).
+- **Nombres pedidos por el responsable:**
+  - «Farol de camping» pasó a «Farol» (sigue «Farol antiguo», que se distingue igual).
+  - «Llave de la estrella» pasó a «Llave estrella».
+  - El agente preguntó si llevar las otras llaves al mismo formato y el responsable dijo que sí: quedaron «Llave trébol», «Llave pica», «Llave corazón», «Llave rombo» y «Llave luna».
+  - Los cambios están en `content.js`, en su copia en `docs/` y en `03-contenido.md`.
+  - Las capturas 80 a 92 muestran todavía los nombres viejos; no se rehicieron.
+- **Verificación:** `npm run verify` pasa C1–C7 (276 tests).
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
-4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado).
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.
+4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes`, `fix/escape-sala-final-creciente`, `feat/escape-sala-final-imagenes` y `docs/escape-caso-imagenes`.
+8. Revisar los textos nuevos de la sala final (dos opciones más por categoría) y, si se quiere, generar `candado.png` y `palabra.png` en el estilo de las demás.
+6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
+7. Ya se arreglaron todos los puntos de la revisión "qué puede fallar en la práctica", salvo los menores aceptados (salida registrada después del cierre; reglas abiertas).

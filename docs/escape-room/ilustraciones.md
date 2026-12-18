@@ -1,6 +1,14 @@
 # Ilustraciones de la sala final · pedido de imágenes
 
-> **Estado (17/12/2026):** el responsable pidió que el agente dibuje las ilustraciones. Están en SVG en `src/components/escape/Ilustraciones.jsx` y siguen este documento. Se conserva como guía de estilo por si más adelante se quieren reemplazar por imágenes generadas.
+> **Estado (18/12/2026):** el responsable aportó imágenes propias de puertas, llaves, mapas y luces, 6 de cada una, en `src/assets/escape` (`door_1…6`, `key_1…6`, `map_1…6`, `light_1…6`). Las PNG son el original. El juego usa las copias WebP: `npm run convert:escape` las regenera, y pesan 568 KB en total contra 2,9 MB.
+>
+> La pantalla "¡Escaparon!" usa `victoria.png`, una puerta azul abierta con papel picado que también aportó el responsable. El juego usa la copia WebP de 512 px y 24 KB, contra 850 KB del original de 1254 px. `npm run convert:escape` achica a 512 px las imágenes más grandes.
+>
+> El código del candado y la palabra secreta siguen como dibujos SVG en `src/components/escape/Ilustraciones.jsx`. Se redibujaron en el estilo de esas imágenes: formas redondeadas, volumen suave, marco beige y sin contorno. Para reemplazarlos por imágenes, alcanza con dejar `candado.png` o `palabra.png` en esa carpeta y correr `npm run convert:escape`: el juego las usa en lugar del dibujo.
+>
+> Lo de abajo es el pedido original del 17/12, que quedó como guía de estilo. Ahora los nombres y la carpeta son los de arriba.
+>
+> **Estado anterior (17/12/2026):** el responsable pidió que el agente dibuje las ilustraciones, en SVG.
 
 Estas imágenes reemplazan los emojis de la sala final. Cada opción de cada categoría tiene su propia ilustración, así elegir se siente como elegir un objeto y no como leer un texto.
 

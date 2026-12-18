@@ -10,7 +10,35 @@ import {
   leaders,
   tiebreakWinner,
   escapeOrder,
+  wrongItemPenalty,
+  finalRoomPenalty,
 } from './scoring.js'
+
+describe('sala final: penalización creciente por paso', () => {
+  it('el k-ésimo error de un paso resta k × la penalización', () => {
+    expect(wrongItemPenalty(1, -6)).toBe(-6)
+    expect(wrongItemPenalty(2, -6)).toBe(-12)
+    expect(wrongItemPenalty(3, -6)).toBe(-18)
+    expect(Object.is(wrongItemPenalty(0, -6), 0)).toBe(true) // sin -0
+  })
+
+  it('suma 1 + 2 + … por categoría; cada categoría empieza de nuevo', () => {
+    const attempts = {
+      a: { itemId: 'puerta', option: 'A', correct: false, ts: 1 },
+      b: { itemId: 'puerta', option: 'B', correct: false, ts: 2 },
+      c: { itemId: 'puerta', option: 'C', correct: false, ts: 3 },
+      d: { itemId: 'puerta', option: 'D', correct: true, ts: 4 },
+      e: { itemId: 'llave', option: 'A', correct: false, ts: 5 },
+    }
+    expect(finalRoomPenalty(attempts, -6)).toBe(-6 - 12 - 18 - 6)
+  })
+
+  it('sin errores (o sin intentos) es 0, nunca -0', () => {
+    expect(Object.is(finalRoomPenalty(undefined, -6), 0)).toBe(true)
+    expect(Object.is(finalRoomPenalty({ a: { itemId: 'puerta', option: 'A', correct: true } }, -6), 0)).toBe(true)
+    expect(Object.is(finalRoomPenalty({ a: { itemId: 'puerta', option: 'B', correct: false } }, 0), 0)).toBe(true)
+  })
+})
 
 const { points: P, time: T } = CONFIG
 const ANSWER_MS = T.answerSeconds * 1000
@@ -144,6 +172,7 @@ describe('computeScore', () => {
         f1: { itemId: 'puerta', option: 'A', correct: false, ts: 1 },
         f2: { itemId: 'puerta', option: 'B', correct: true, ts: 2 },
         f3: { itemId: 'llave', option: 'A', correct: false, ts: 3 },
+        f4: { itemId: 'llave', option: 'C', correct: false, ts: 4 },
       },
     }
     const s = computeScore({ questions, reviews, adjustments, finalRoom, now: 1000 })
@@ -158,13 +187,14 @@ describe('computeScore', () => {
       argumentos: P.argument,
       errores: 2 * P.wrong,
       tiempo: P.timeout,
-      salaFinal: 2 * P.wrongItem,
+      // puerta: 1 error (×1); llave: 2 errores (×1 + ×2)
+      salaFinal: 4 * P.wrongItem,
       ajustes: 1,
     })
     const sum = Object.values(s.subtotals).reduce((a, b) => a + b, 0)
     expect(s.total).toBe(sum)
     expect(s.total).toBe(
-      Object.values(s.byQuestion).reduce((a, b) => a + b, 0) + 2 * P.wrongItem + 1,
+      Object.values(s.byQuestion).reduce((a, b) => a + b, 0) + 4 * P.wrongItem + 1,
     )
   })
 
@@ -221,10 +251,10 @@ describe('finalRoomStep', () => {
   })
 
   it('con 6 equipos: seis pasos y escapa al resolver el último', () => {
-    const ids = ['puerta', 'llave', 'candado', 'linterna', 'palabra', 'mapa']
+    const ids = ['puerta', 'llave', 'mapa', 'linterna', 'candado', 'palabra']
     const five = ids.slice(0, 5).map((id, i) => [id, 'X', true, i])
-    expect(finalRoomStep(6, att(five))).toMatchObject({ stepIndex: 5, escaped: false, currentItemId: 'mapa' })
-    expect(finalRoomStep(6, att([...five, ['mapa', 'D', true, 9]]))).toMatchObject({
+    expect(finalRoomStep(6, att(five))).toMatchObject({ stepIndex: 5, escaped: false, currentItemId: 'palabra' })
+    expect(finalRoomStep(6, att([...five, ['palabra', 'A', true, 9]]))).toMatchObject({
       stepIndex: 6,
       solvedItemIds: ids,
       escaped: true,

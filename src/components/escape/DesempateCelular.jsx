@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { Hourglass } from 'lucide-react'
+import Icono from './Icono'
 import { isCorrectOption } from '../../escape/content'
 import { submitTiebreak } from '../../escape/escapeDb'
 import PreguntaCard from './PreguntaCard'
@@ -19,7 +21,9 @@ export default function DesempateCelular({ codigo, teamId, pregunta, enviado, or
   if (enviado) {
     return (
       <section className="pej pej-enviado" aria-live="polite">
-        <p className="pej-enviado-icono" aria-hidden="true">⏳</p>
+        <p className="pej-enviado-icono">
+          <Icono de={Hourglass} tamano="1em" />
+        </p>
         <h1 className="pej-enviado-titulo">Respuesta enviada</h1>
         <p className="pej-enviado-texto">El facilitador va a anunciar al ganador del desempate.</p>
       </section>

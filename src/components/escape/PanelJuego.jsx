@@ -89,6 +89,7 @@ export default function PanelJuego({ codigo, datos }) {
         codigo={codigo}
         estado={tiebreakState(datos, ahora, ajustes)}
         nombres={nombres}
+        pendientes={pendientes}
         letra={(teamId, key) => displayLetter(questionOrder(datos, teamId, TIEBREAK_KEY), key)}
       />
 

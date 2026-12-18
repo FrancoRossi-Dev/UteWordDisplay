@@ -27,27 +27,29 @@ Los textos completos y los argumentos de referencia (del pptx) están en `conten
 | Argumento aprobado | +6 | Facilitador |
 | Cada respuesta incorrecta | −3 | Automático |
 | Tiempo vencido (1' para responder o 4' para argumentar) | −3, **una vez por pregunta** | Automático; el facilitador lo puede anular |
-| Cada elección incorrecta en la sala final | −3 | Automático |
+| Cada elección incorrecta en la sala final | −6 × el número de error en ese paso (−6, −12, −18) | Automático |
 | Ajuste libre | ± | Facilitador, con motivo |
 
 ## Sala final: ítems (propuesta, a validar)
 
-Hay una categoría por equipo: una partida de N equipos usa las **N primeras**, en este orden. El **equipo k recibe la respuesta de la categoría k** al terminar el cuestionario.
+Hay una categoría por equipo: una partida de N equipos usa las **N primeras**, en este orden. **Al iniciar se sortea qué categoría recibe cada equipo** (siempre se reparten todas las que están en juego), y cada equipo recibe la respuesta correcta de la suya al terminar el cuestionario.
+
+Desde el 18/12/2026 cada categoría tiene **6 opciones y una sola correcta**. Puerta, llave, mapa y luz muestran una imagen por opción (`src/assets/escape`, aportadas por el responsable); código y palabra secreta, un solo dibujo y las opciones en texto. El orden de las categorías lo definió el responsable.
 
 | # | Categoría | Pregunta en pantalla | Opciones | Correcta | ¿Se puede deducir? |
 |---|---|---|---|---|---|
-| 1 | 🚪 Puerta | ¿Por qué puerta salen? | roja RESPONDER · **azul COMPRENDER** · verde EVITAR · gris APURAR | B. Puerta azul | Sí (pregunta 2) |
-| 2 | 🗝️ Llave | ¿Qué llave abre la puerta? | plata SUPOSICIÓN · hierro SILENCIO · **dorada RETROALIMENTACIÓN** · bronce PRISA | C. Llave dorada | Sí (pregunta 3) |
-| 3 | 🔒 Candado | ¿Cuál es el código del candado? | 3·8·1·5 · 8·3·5·1 · 1·5·3·8 · **5·1·8·3** | D. 5·1·8·3 | **No** |
-| 4 | 🔦 Linterna | ¿Qué linterna ilumina el pasillo? | solo las palabras · lo que ya creías · **el contexto completo** · la primera impresión | C | Sí (preguntas 1 y 6) |
-| 5 | 📜 Palabra secreta | ¿Cuál es la palabra secreta del guardián? | **DIÁLOGO** · CERTEZA · OBEDIENCIA · VELOCIDAD | A. DIÁLOGO | Más o menos (pregunta 5) |
-| 6 | 🗺️ Mapa | ¿Qué mapa los lleva a la salida? | atajo personal · camino de siempre · ruta sin consultar · **ruta compartida** | D | Sí (desempate) |
+| 1 | Puerta | ¿Por qué puerta salen? | verde EVITAR · violeta IMPONER · amarilla INTERRUMPIR · gris APURAR · **azul COMPRENDER** · roja RESPONDER | E. Puerta azul | Sí (pregunta 2) |
+| 2 | Llave | ¿Qué llave abre la puerta? | trébol SUPOSICIÓN · pica SILENCIO · corazón PRISA · **rombo RETROALIMENTACIÓN** · estrella RUMOR · luna JUICIO | D. Llave rombo | Sí (pregunta 3) |
+| 3 | Mapa | ¿Qué mapa los lleva a la salida? | ruta sin consultar · ruta adivinada · camino de siempre · **ruta compartida** · ruta impuesta · atajo personal | D | Sí (desempate) |
+| 4 | Luz | ¿Qué luz ilumina el pasillo? | vela (solo las palabras) · lámpara de aceite (lo que ya creías) · **farol (el contexto completo)** · linterna (la primera impresión) · farol antiguo (solo lo que querés ver) · antorcha (solo a quien habla más fuerte) | C | Sí (preguntas 1 y 6) |
+| 5 | Código del candado | ¿Cuál es el código del candado? | 3·8·1·5 · 8·3·5·1 · 1·5·3·8 · **5·1·8·3** · 8·1·3·5 · 3·5·8·1 | D. 5·1·8·3 | **No** |
+| 6 | Palabra secreta | ¿Cuál es la palabra secreta del guardián? | **DIÁLOGO** · CERTEZA · OBEDIENCIA · VELOCIDAD · CONTROL · VICTORIA | A. DIÁLOGO | Más o menos (pregunta 5) |
 
-Con 3 equipos (el valor por defecto), la sala final es puerta → llave → candado.
+Con 3 equipos (el valor por defecto), la sala final es puerta → llave → mapa. Las letras de la tabla son las de la base: en pantalla las opciones salen en un orden sorteado en cada partida.
 
 ### Por qué está armado así
 
-- **Mezcla de ítems deducibles y no deducibles.** Si todos se pudieran deducir de lo aprendido, nadie necesitaría hablar con los otros equipos. Si ninguno se pudiera deducir, adivinar sería pura suerte. El **candado** (en la posición 3, así que entra en la partida de 3 equipos) solo se resuelve preguntando o pagando −3 por cada error. Los ítems deducibles premian a quien aprendió, pero arriesgarse cuesta 3 puntos por error. Eso deja a cada equipo ante una decisión real: **colaborar o arriesgarse**.
+- **Mezcla de ítems deducibles y no deducibles.** Si todos se pudieran deducir de lo aprendido, nadie necesitaría hablar con los otros equipos. Si ninguno se pudiera deducir, adivinar sería pura suerte. El **candado** solo se resuelve preguntando o pagando −6, −12, −18 por errores sucesivos. Desde el 18/12/2026 está en la posición 5: entra recién en las partidas de 5 o 6 equipos, así que con menos equipos todas las categorías se pueden deducir (lo que empuja a hablar con los otros equipos es la penalización creciente y que cada uno tiene una sola respuesta segura). Los ítems deducibles premian a quien aprendió, pero arriesgarse cuesta cada vez más. Eso deja a cada equipo ante una decisión real: **colaborar o arriesgarse**.
 - **Opciones con ideas del taller.** Los distractores son justamente los conceptos que el taller cuestiona (suposición, silencio, prisa, "lo que ya creías"), así que equivocarse también deja algo para discutir en el cierre.
 - **La respuesta correcta está en distintas posiciones** (A, B, C y D aparecen todas), para que no se pueda adivinar por patrón.
 - **El máximo de equipos sale de la cantidad de categorías.** Hay 6 categorías, así que el máximo es 6 equipos. Para permitir más equipos, alcanza con agregar categorías a `ITEMS` y subir `CONFIG.teams.max`.

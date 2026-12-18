@@ -194,7 +194,7 @@ describe('formatDuration', () => {
 
 describe('illustrationPerOption', () => {
   it('un dibujo por opción salvo el candado y la palabra secreta', () => {
-    expect(ITEMS.filter((i) => illustrationPerOption(i.id)).map((i) => i.id)).toEqual(['puerta', 'llave', 'linterna', 'mapa'])
+    expect(ITEMS.filter((i) => illustrationPerOption(i.id)).map((i) => i.id)).toEqual(['puerta', 'llave', 'mapa', 'linterna'])
   })
 })
 

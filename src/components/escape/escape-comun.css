@@ -4,6 +4,11 @@
    Superficies blancas sólidas con borde fino, una sola sombra, radios de 6 / 8 / 12 px,
    estados con color y fondo propios, y la fuente del sistema. */
 :root {
+  /* Fondo y contorno de las imágenes de la sala final (celular, panel y referencia): gris
+     azulado frío para separar los marcos, papeles y ceras en crema de las imágenes. */
+  --sf-escena: radial-gradient(ellipse at 50% 55%, #E3E9F2 0%, #C9D4E3 100%);
+  --sf-contorno: drop-shadow(0 1px 1px rgba(30, 40, 60, 0.45)) drop-shadow(0 3px 6px rgba(30, 40, 60, 0.18));
+
   --esc-fuente: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --esc-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
@@ -106,6 +111,26 @@
   padding: 0.6rem 0.9rem;
   font: 0.9rem/1.4 var(--esc-fuente);
 }
+
+/* Aviso "Sin conexión" (AvisoConexion): fijo arriba, sobre todo lo demás. */
+.esc-sin-conexion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--esc-aviso-fondo);
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--esc-aviso);
+  font: 0.9rem/1.4 var(--esc-fuente);
+  box-shadow: var(--esc-sombra);
+}
+.esc-sin-conexion p { margin: 0; }
+.esc-sin-conexion-icono { flex-shrink: 0; margin-top: 0.15rem; }
 
 .esc-estado {
   text-align: center;

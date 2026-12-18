@@ -9,6 +9,7 @@ export const ALLOWED = [
   /^src\/escape\//,
   /^src\/pages\/escape\//,
   /^src\/components\/escape\//,
+  /^src\/assets\/escape\//, // imágenes de la sala final (aportadas por el responsable)
   /^src\/App\.jsx$/,
   /^src\/pages\/Hub\.jsx$/,
   /^docs\/escape-room\//,

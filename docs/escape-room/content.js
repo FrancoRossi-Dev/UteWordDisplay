@@ -46,7 +46,7 @@ export const CONFIG = {
     argument: 6,      // argumento aprobado por el facilitador
     wrong: -3,        // cada respuesta incorrecta (automático)
     timeout: -3,      // UNA vez por pregunta si se venció el minuto o los 4 minutos (automático)
-    wrongItem: -3,    // cada elección incorrecta en la sala final (automático)
+    wrongItem: -6,    // cada elección incorrecta en la sala final (automático)
   },
 }
 
@@ -172,41 +172,82 @@ export const DEFAULT_TIEBREAKER = {
 }
 
 // ---- Sala final ----
-// Una categoría por equipo: en una partida de N equipos se usan las N primeras.
-// El equipo k (team{k}) recibe al terminar el cuestionario la respuesta de la categoría k.
-// Las categorías se resuelven EN ESTE ORDEN, una tras otra.
+// Una categoría por equipo: en una partida de N equipos se usan las N primeras, en este
+// orden (2 equipos → puerta y llave; 6 → todas). Al iniciar se sortea qué categoría recibe
+// cada equipo (barajar.js): siempre se reparten todas las que están en juego.
+// Las categorías se resuelven EN ESTE ORDEN, una tras otra. Cada una tiene 6 opciones y
+// una sola correcta.
 // Diseño: hay categorías "deducibles" desde lo aprendido (puerta, llave…) y otras
 // imposibles de adivinar (código del candado), así que conviene hablar con los otros equipos.
+// `image`: nombre del archivo en src/assets/escape (sin ".png"). Sin `image`, la categoría
+// usa un solo dibujo para todas sus opciones (código y palabra: se leen en el texto).
+export const ITEM_OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F']
+
 export const ITEMS = [
   {
     id: 'puerta',
-    emoji: '🚪',
+    icon: 'DoorOpen',
     name: 'la puerta',
     prompt: '¿Por qué puerta salen?',
     options: {
-      A: { label: 'Puerta roja', detail: 'Tiene grabada la palabra RESPONDER' },
-      B: { label: 'Puerta azul', detail: 'Tiene grabada la palabra COMPRENDER' },
-      C: { label: 'Puerta verde', detail: 'Tiene grabada la palabra EVITAR' },
-      D: { label: 'Puerta gris', detail: 'Tiene grabada la palabra APURAR' },
+      A: { label: 'Puerta verde', detail: 'Tiene grabada la palabra EVITAR', image: 'door_1' },
+      B: { label: 'Puerta violeta', detail: 'Tiene grabada la palabra IMPONER', image: 'door_2' },
+      C: { label: 'Puerta amarilla', detail: 'Tiene grabada la palabra INTERRUMPIR', image: 'door_3' },
+      D: { label: 'Puerta gris', detail: 'Tiene grabada la palabra APURAR', image: 'door_4' },
+      E: { label: 'Puerta azul', detail: 'Tiene grabada la palabra COMPRENDER', image: 'door_5' },
+      F: { label: 'Puerta roja', detail: 'Tiene grabada la palabra RESPONDER', image: 'door_6' },
     },
-    correct: 'B',
+    correct: 'E',
   },
   {
     id: 'llave',
-    emoji: '🗝️',
+    icon: 'KeyRound',
     name: 'la llave',
     prompt: '¿Qué llave abre la puerta?',
     options: {
-      A: { label: 'Llave de plata', detail: 'Grabado: SUPOSICIÓN' },
-      B: { label: 'Llave de hierro', detail: 'Grabado: SILENCIO' },
-      C: { label: 'Llave dorada', detail: 'Grabado: RETROALIMENTACIÓN' },
-      D: { label: 'Llave de bronce', detail: 'Grabado: PRISA' },
+      A: { label: 'Llave trébol', detail: 'Grabado: SUPOSICIÓN', image: 'key_1' },
+      B: { label: 'Llave pica', detail: 'Grabado: SILENCIO', image: 'key_2' },
+      C: { label: 'Llave corazón', detail: 'Grabado: PRISA', image: 'key_3' },
+      D: { label: 'Llave rombo', detail: 'Grabado: RETROALIMENTACIÓN', image: 'key_4' },
+      E: { label: 'Llave estrella', detail: 'Grabado: RUMOR', image: 'key_5' },
+      F: { label: 'Llave luna', detail: 'Grabado: JUICIO', image: 'key_6' },
+    },
+    correct: 'D',
+  },
+  {
+    id: 'mapa',
+    icon: 'Map',
+    name: 'el mapa',
+    prompt: '¿Qué mapa los lleva a la salida?',
+    options: {
+      A: { label: 'Mapa de la ruta sin consultar', detail: null, image: 'map_1' },
+      B: { label: 'Mapa de la ruta adivinada', detail: null, image: 'map_2' },
+      C: { label: 'Mapa del camino de siempre', detail: null, image: 'map_3' },
+      D: { label: 'Mapa de la ruta compartida', detail: null, image: 'map_4' },
+      E: { label: 'Mapa de la ruta impuesta', detail: null, image: 'map_5' },
+      F: { label: 'Mapa del atajo personal', detail: null, image: 'map_6' },
+    },
+    correct: 'D',
+  },
+  {
+    // El id sigue siendo "linterna" (partidas guardadas); en pantalla es "la luz".
+    id: 'linterna',
+    icon: 'Lightbulb',
+    name: 'la luz',
+    prompt: '¿Qué luz ilumina el pasillo?',
+    options: {
+      A: { label: 'Vela', detail: 'Ilumina solo las palabras', image: 'light_1' },
+      B: { label: 'Lámpara de aceite', detail: 'Ilumina lo que ya creías', image: 'light_2' },
+      C: { label: 'Farol', detail: 'Ilumina el contexto completo', image: 'light_3' },
+      D: { label: 'Linterna', detail: 'Ilumina la primera impresión', image: 'light_4' },
+      E: { label: 'Farol antiguo', detail: 'Ilumina solo lo que querés ver', image: 'light_5' },
+      F: { label: 'Antorcha', detail: 'Ilumina solo a quien habla más fuerte', image: 'light_6' },
     },
     correct: 'C',
   },
   {
     id: 'candado',
-    emoji: '🔒',
+    icon: 'LockKeyhole',
     name: 'el código del candado',
     prompt: '¿Cuál es el código del candado?',
     options: {
@@ -214,25 +255,14 @@ export const ITEMS = [
       B: { label: '8 · 3 · 5 · 1', detail: null },
       C: { label: '1 · 5 · 3 · 8', detail: null },
       D: { label: '5 · 1 · 8 · 3', detail: null },
+      E: { label: '8 · 1 · 3 · 5', detail: null },
+      F: { label: '3 · 5 · 8 · 1', detail: null },
     },
     correct: 'D',
   },
   {
-    id: 'linterna',
-    emoji: '🔦',
-    name: 'la linterna',
-    prompt: '¿Qué linterna ilumina el pasillo?',
-    options: {
-      A: { label: 'Linterna que ilumina solo las palabras', detail: null },
-      B: { label: 'Linterna que ilumina lo que ya creías', detail: null },
-      C: { label: 'Linterna que ilumina el contexto completo', detail: null },
-      D: { label: 'Linterna que ilumina la primera impresión', detail: null },
-    },
-    correct: 'C',
-  },
-  {
     id: 'palabra',
-    emoji: '📜',
+    icon: 'ScrollText',
     name: 'la palabra secreta',
     prompt: '¿Cuál es la palabra secreta del guardián?',
     options: {
@@ -240,21 +270,10 @@ export const ITEMS = [
       B: { label: 'CERTEZA', detail: null },
       C: { label: 'OBEDIENCIA', detail: null },
       D: { label: 'VELOCIDAD', detail: null },
+      E: { label: 'CONTROL', detail: null },
+      F: { label: 'VICTORIA', detail: null },
     },
     correct: 'A',
-  },
-  {
-    id: 'mapa',
-    emoji: '🗺️',
-    name: 'el mapa',
-    prompt: '¿Qué mapa los lleva a la salida?',
-    options: {
-      A: { label: 'Mapa del atajo personal', detail: null },
-      B: { label: 'Mapa del camino de siempre', detail: null },
-      C: { label: 'Mapa de la ruta sin consultar', detail: null },
-      D: { label: 'Mapa de la ruta compartida', detail: null },
-    },
-    correct: 'D',
   },
 ]
 

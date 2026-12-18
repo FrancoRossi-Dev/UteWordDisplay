@@ -9,7 +9,75 @@ import {
   teamPresence,
   teamsWithoutRepresentative,
   gridColumns,
+  sameTeamName,
+  compactTeams,
+  ownTeamId,
 } from './teams.js'
+
+describe('compactTeams (quitar equipos sin representante)', () => {
+  const rep = (d) => ({ deviceId: d, online: true, currentIndex: 0 })
+
+  it('renumera sin huecos y conserva el nombre que veía cada equipo', () => {
+    const config = { teamCount: 4, teamNames: { team4: 'Los Tigres' } }
+    const teams = { team1: rep('a'), team3: rep('c'), team4: rep('d'), team2: { online: false } }
+    const r = compactTeams(config, teams)
+    expect(r.teamCount).toBe(3)
+    expect(r.moves).toEqual({ team1: 'team1', team3: 'team2', team4: 'team3' })
+    expect(r.teams).toEqual({ team1: rep('a'), team2: rep('c'), team3: rep('d') })
+    expect(r.teamNames).toEqual({ team2: 'Equipo 3', team3: 'Los Tigres' })
+  })
+
+  it('si los ausentes son los últimos, los números y nombres no cambian', () => {
+    const r = compactTeams({ teamCount: 3 }, { team1: rep('a'), team2: rep('b') })
+    expect(r.teamCount).toBe(2)
+    expect(r.teamNames).toEqual({})
+    expect(r.moves).toEqual({ team1: 'team1', team2: 'team2' })
+  })
+
+  it('no hace nada si todos tienen representante', () => {
+    expect(compactTeams({ teamCount: 2 }, { team1: rep('a'), team2: rep('b') }).error).toMatch(/Todos/)
+  })
+
+  it('no baja del mínimo de equipos', () => {
+    expect(compactTeams({ teamCount: 3 }, { team2: rep('b') }).error).toMatch(/al menos 2/)
+    expect(compactTeams({ teamCount: 3 }, undefined).error).toMatch(/al menos 2/)
+  })
+})
+
+describe('ownTeamId (el celular encuentra su equipo renumerado)', () => {
+  const teams = { team1: { deviceId: 'a' }, team2: { deviceId: 'c' } }
+  it('mantiene el equipo guardado si sigue siendo suyo', () => {
+    expect(ownTeamId(teams, 'team1', 'a')).toBe('team1')
+  })
+  it('si el equipo guardado ya no es suyo, busca dónde quedó este celular', () => {
+    expect(ownTeamId(teams, 'team3', 'c')).toBe('team2')
+  })
+  it('si no aparece en ningún equipo, deja el guardado (otro lo reemplazó o lo liberaron)', () => {
+    expect(ownTeamId(teams, 'team1', 'z')).toBe('team1')
+    expect(ownTeamId(undefined, 'team1', 'z')).toBe('team1')
+  })
+  it('sin equipo guardado o sin celular no busca nada', () => {
+    expect(ownTeamId(teams, null, 'a')).toBe(null)
+    expect(ownTeamId(teams, undefined, 'a')).toBe(null)
+    expect(ownTeamId(teams, 'team1', null)).toBe('team1')
+  })
+})
+
+describe('sameTeamName (tomar un equipo con el representante conectado)', () => {
+  it('compara sin mayúsculas, tildes ni espacios de más', () => {
+    expect(sameTeamName('equipo 1', 'Equipo 1')).toBe(true)
+    expect(sameTeamName('  EQUIPO   1 ', 'Equipo 1')).toBe(true)
+    expect(sameTeamName('los leones', 'Los Leónes')).toBe(true)
+  })
+  it('rechaza otro nombre, vacío o nulo', () => {
+    expect(sameTeamName('Equipo 2', 'Equipo 1')).toBe(false)
+    expect(sameTeamName('Equipo', 'Equipo 1')).toBe(false)
+    expect(sameTeamName('', '')).toBe(false)
+    expect(sameTeamName('   ', 'Equipo 1')).toBe(false)
+    expect(sameTeamName(null, 'Equipo 1')).toBe(false)
+    expect(sameTeamName('Equipo 1', undefined)).toBe(false)
+  })
+})
 
 const { min, max, maxNameLength } = CONFIG.teams
 

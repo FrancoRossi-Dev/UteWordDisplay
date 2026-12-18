@@ -14,7 +14,8 @@
     "check:scope": "node scripts/check-scope.mjs",
     "check:arch": "node scripts/check-arch.mjs",
     "verify": "npm run build && npm test && npm run test:coverage && npm run lint && npm run check:es && npm run check:scope && npm run check:arch",
-    "test:rules": "node scripts/test-rules.mjs"
+    "test:rules": "node scripts/test-rules.mjs",
+    "convert:escape": "node scripts/convert-webp.mjs src/assets/escape --quality 82 --max 512"
   },
   "dependencies": {
     "firebase": "^10.12.0",

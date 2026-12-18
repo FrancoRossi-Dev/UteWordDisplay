@@ -35,6 +35,20 @@ const sum = (obj) => Object.values(obj).reduce((a, b) => a + b, 0)
 export const questionPoints = (q, review, now, config = CONFIG) =>
   sum(questionParts(q, review, now, config))
 
+// Sala final: la penalización crece dentro de cada paso, para que adivinar no convenga.
+// El k-ésimo error en una misma categoría resta k × wrongItem: con −6, el primero −6, el
+// segundo −12, el tercero −18. Cada categoría empieza de nuevo.
+export const wrongItemPenalty = (k, wrongItem) => times(k, wrongItem)
+
+// Total de la sala final de un equipo: por categoría, 1 + 2 + … + n errores.
+export function finalRoomPenalty(attempts, wrongItem) {
+  const porCategoria = {}
+  for (const a of list(attempts)) {
+    if (!a.correct) porCategoria[a.itemId] = (porCategoria[a.itemId] ?? 0) + 1
+  }
+  return Object.values(porCategoria).reduce((total, n) => total + times((n * (n + 1)) / 2, wrongItem), 0)
+}
+
 // Puntaje total de UN equipo.
 // questions: progress/{teamId}   ({ challengeId: progreso })
 // reviews:   reviews/{teamId}    ({ challengeId: { argumentOk, timeoutWaived } })
@@ -50,7 +64,7 @@ export function computeScore({ questions, reviews, adjustments, finalRoom, now, 
     byQuestion[id] = sum(parts)
   }
 
-  subtotals.salaFinal = times(wrongCount(finalRoom?.attempts), config.points.wrongItem)
+  subtotals.salaFinal = finalRoomPenalty(finalRoom?.attempts, config.points.wrongItem)
   subtotals.ajustes = list(adjustments)
     .map((a) => a?.points)
     .filter((p) => typeof p === 'number' && Number.isFinite(p))
