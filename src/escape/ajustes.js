@@ -16,7 +16,7 @@ export const SETTINGS_FIELDS = [
   { grupo: 'points', clave: 'argument', signo: 1, etiqueta: 'Argumento aprobado: suma', unidad: 'puntos' },
   { grupo: 'points', clave: 'wrong', signo: -1, etiqueta: 'Respuesta incorrecta: resta', unidad: 'puntos' },
   { grupo: 'points', clave: 'timeout', signo: -1, etiqueta: 'Tiempo vencido: resta', unidad: 'puntos' },
-  { grupo: 'points', clave: 'wrongItem', signo: -1, etiqueta: 'Error en la sala final: resta', unidad: 'puntos' },
+  { grupo: 'points', clave: 'wrongItem', signo: -1, etiqueta: 'Sala final, primer error de cada paso: resta', unidad: 'puntos' },
 ]
 
 const limitOf = (clave, limits) => limits[clave]
@@ -92,7 +92,7 @@ export function settingsSummary({ time, points }) {
     `argumento ${conSigno(points.argument)}`,
     `error ${conSigno(points.wrong)}`,
     `tiempo vencido ${conSigno(points.timeout)}`,
-    `sala final ${conSigno(points.wrongItem)}`,
+    `sala final ${conSigno(points.wrongItem)} (creciente)`,
   ].join(' · ')
 }
 

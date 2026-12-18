@@ -99,7 +99,7 @@ describe('textos', () => {
 
   it('settingsSummary resume tiempos y puntos', () => {
     expect(settingsSummary(defaultSettings())).toBe(
-      'Responder 1:00 · argumentar 4:00 · correcta +4 · argumento +6 · error −3 · tiempo vencido −3 · sala final −6',
+      'Responder 1:00 · argumentar 4:00 · correcta +4 · argumento +6 · error −3 · tiempo vencido −3 · sala final −6 (creciente)',
     )
   })
 

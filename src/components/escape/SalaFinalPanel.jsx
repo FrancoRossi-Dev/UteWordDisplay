@@ -1,4 +1,5 @@
 import { formatPoints } from '../../escape/juego'
+import { finalRoomPenalty } from '../../escape/scoring'
 import { IconoItem } from './Icono'
 import { finalRoomRows, finalRoomStatus } from '../../escape/salaFinal'
 import './escape-comun.css'
@@ -47,7 +48,9 @@ export default function SalaFinalPanel({ datos, ajustes }) {
                   )}
                 </td>
                 <td className="sfp-errores">
-                  {f.errores === 0 ? '—' : `${f.errores} (${formatPoints(f.errores * ajustes.points.wrongItem)})`}
+                  {f.errores === 0
+                    ? '—'
+                    : `${f.errores} (${formatPoints(finalRoomPenalty(datos.finalRoom?.[f.teamId]?.attempts, ajustes.points.wrongItem))})`}
                 </td>
               </tr>
             ))}

@@ -138,3 +138,11 @@
 .sf-dato dd { font: 700 1.25rem/1.2 var(--esc-fuente); color: var(--color-primary); font-variant-numeric: tabular-nums; }
 
 .sf-dato .sf-dato-detalle { grid-column: 1 / -1; margin-top: 0.2rem; font: 0.82rem/1.3 var(--esc-fuente); color: var(--esc-tenue); }
+
+/* Tras un error: la penalización, más grande, mientras las opciones quedan bloqueadas
+   unos segundos (PAUSA_ERROR_MS en SalaFinal.jsx). */
+.sf-aviso-penalizacion {
+  font-size: 1.1rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--esc-error);
+}

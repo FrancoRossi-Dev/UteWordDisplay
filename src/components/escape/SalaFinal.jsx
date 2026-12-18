@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import Icono, { IconoItem } from './Icono'
 import { markEscaped, submitItemChoice } from '../../escape/escapeDb'
 import { formatPoints } from '../../escape/juego'
+import { wrongItemPenalty } from '../../escape/scoring'
 import { choiceFor, finalRoomView, illustrationPerOption } from '../../escape/salaFinal'
 import { displayOptions, itemOptionOrder } from '../../escape/barajar'
 import { IlustracionOpcion } from './Ilustraciones'
@@ -11,6 +12,7 @@ import './PreguntaEnJuego.css'
 import './SalaFinal.css'
 
 const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de nuevo.'
+const PAUSA_ERROR_MS = 3000 // tras un error, la penalización queda a la vista y las opciones bloqueadas
 
 // Sala final en el celular (spec §4 paso 5, HU-6). El ítem encontrado queda fijo arriba
 // (el equipo decide qué hacer con él: la pantalla no sugiere hablar con otros); abajo, el paso actual con sus opciones
@@ -19,11 +21,19 @@ const ERROR_CONEXION = 'No pudimos guardar. Revisá la conexión e intentá de n
 export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
   const vista = finalRoomView(datos, teamId)
   const { encontrado, actual, stepIndex, total } = vista
-  const resta = Math.abs(ajustes.points.wrongItem)
+  const base = ajustes.points.wrongItem
+  const resta = Math.abs(base)
+  // Penalización creciente: el k-ésimo error del paso actual resta k × base.
+  const erroresPaso = vista.descartadas.length
   const porOpcion = actual ? illustrationPerOption(actual.id) : false
   const [elegida, setElegida] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
+  // Después de un error, unos segundos con la penalización a la vista y las opciones
+  // bloqueadas: que se note lo que costó antes de probar otra.
+  const [pausa, setPausa] = useState(false)
+  const timerPausa = useRef(null)
+  useEffect(() => () => clearTimeout(timerPausa.current), [])
   const enCurso = useRef(false) // un doble toque llega antes de que se vuelva a dibujar
 
   // Resolvió todas las categorías pero la hora de salida no se guardó (se cortó la
@@ -43,6 +53,11 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
     try {
       await submitItemChoice(codigo, teamId, eleccion)
       setElegida(null)
+      if (!eleccion.correct && resta > 0) {
+        setPausa(true)
+        clearTimeout(timerPausa.current)
+        timerPausa.current = setTimeout(() => setPausa(false), PAUSA_ERROR_MS)
+      }
     } catch (err) {
       console.error('No se pudo guardar la elección', err)
       setError(ERROR_CONEXION)
@@ -66,8 +81,10 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
       <div className="pej-cuerpo">
         <h1 className="sf-titulo">Sala final</h1>
         <p className="sf-explicacion">
-          Para escapar tienen que elegir la opción correcta de cada categoría, en orden. Cada elección
-          incorrecta resta {resta} {resta === 1 ? 'punto' : 'puntos'}.
+          Para escapar tienen que elegir la opción correcta de cada categoría, en orden.{' '}
+          {resta === 0
+            ? 'Las elecciones incorrectas no restan puntos.'
+            : `En cada paso, cada error resta más que el anterior: ${resta}, ${2 * resta}, ${3 * resta}… puntos.`}
         </p>
 
         {vista.resueltos.length > 0 && (
@@ -104,7 +121,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                     type="button"
                     className={`sf-opcion${marcada ? ' sf-opcion--elegida' : ''}${descartada ? ' sf-opcion--descartada' : ''}`}
                     aria-pressed={marcada}
-                    disabled={enviando || descartada}
+                    disabled={enviando || pausa || descartada}
                     onClick={() => setElegida(k)}
                   >
                     {porOpcion && <IlustracionOpcion itemId={actual.id} opcion={k} className="sf-opcion-ilu" />}
@@ -120,8 +137,12 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
             <div className="pej-avisos" aria-live="polite">
               {/* key: cada elección nueva vuelve a montar el aviso y repite su animación. */}
               {vista.ultimo === 'incorrecto' && (
-                <p key={`mal-${stepIndex}-${vista.descartadas.length}`} className="pej-aviso pej-aviso--mal">
-                  No es esta · {formatPoints(ajustes.points.wrongItem)} puntos. Elijan otra.
+                <p
+                  key={`mal-${stepIndex}-${erroresPaso}`}
+                  className={`pej-aviso pej-aviso--mal${pausa ? ' sf-aviso-penalizacion' : ''}`}
+                >
+                  No es esta · {formatPoints(wrongItemPenalty(erroresPaso, base))} puntos.
+                  {resta > 0 && ` Un nuevo error en este paso resta ${(erroresPaso + 1) * resta}.`}
                 </p>
               )}
               {vista.ultimo === 'correcto' && (
@@ -139,7 +160,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
               type="button"
               className="esc-btn esc-btn--primario pej-boton"
               onClick={confirmar}
-              disabled={!elegida || enviando}
+              disabled={!elegida || enviando || pausa}
             >
               {enviando ? 'Enviando…' : 'Elegir esta opción'}
             </button>

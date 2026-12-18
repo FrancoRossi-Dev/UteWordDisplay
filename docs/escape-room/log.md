@@ -261,11 +261,38 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
   - Después de la prueba se le sacó "¿Iniciar igual?" al título cuando hay tres opciones (pasó los controles; no se volvió a mirar en el navegador).
 - **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Sala final con penalización creciente (`fix/escape-sala-final-creciente`, sobre `fix/escape-equipos-presentes`, 18/12/2026)
+- **Problema (punto 5 de la revisión):** cada error en la sala final restaba lo mismo y se podía volver a probar enseguida, así que probar las 4 opciones era rápido y barato.
+- **Opciones que se plantearon:** una espera después de cada error, una penalización creciente, o las dos juntas.
+  - El responsable eligió la **penalización creciente**.
+  - En lugar de una espera larga, pidió **unos pocos segundos mostrando la penalización**.
+- **Regla nueva:** el k-ésimo error en un mismo paso resta k × la penalización base. Con −6, eso da −6, −12, −18, y cada paso empieza de nuevo. Probar las 4 opciones de un paso puede costar −36.
+  - La base se sigue configurando en Ajustes, con la etiqueta "Sala final, primer error de cada paso: resta".
+  - El resumen de ajustes dice "sala final −6 (creciente)".
+- **Celular (`SalaFinal.jsx`):**
+  - La explicación dice "En cada paso, cada error resta más que el anterior: 6, 12, 18… puntos".
+  - El aviso muestra lo que restó ese error y cuánto restaría el siguiente.
+  - Durante 3 s (`PAUSA_ERROR_MS`), el aviso se ve más grande y las opciones y el botón quedan bloqueados. Es solo visual: al recargar no hay pausa.
+- **Puntaje:**
+  - `finalRoomPenalty` y `wrongItemPenalty` en `scoring.js`, con 3 tests nuevos y el test del puntaje total actualizado.
+  - El panel ("Sala final") usa el mismo cálculo.
+  - Los puntajes se derivan, no se guardan, así que una partida en curso se recalcula con la regla nueva.
+- **Docs:** spec (tabla, explicación, aviso, HU-6 CA3, dilema del primer equipo) y `03-contenido.md`.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (275 tests).
+  - En Chrome sobre el emulador (partida 998R, sembrada con `f11-creciente.mjs`):
+    1. Error 1 en el paso 1: −6, aviso grande y 4 opciones bloqueadas; a los 3 s solo quedó bloqueada la descartada.
+    2. Error 2 en el mismo paso: −12, total −18.
+    3. Acierto y error en el paso 2: −6 otra vez, total −24.
+    4. El panel mostró "3 (−24)" y "sala final −6 (creciente)".
+    5. Sin errores en la consola.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
 4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo` y `fix/escape-equipos-presentes`.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes` y `fix/escape-sala-final-creciente`.
 6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
-7. Riesgo conocido sin arreglar: la sala final se puede resolver adivinando (la penalización ya es −6; el facilitador puede explicar en voz alta que conviene hablar con los otros equipos).
+7. Ya se arreglaron todos los puntos de la revisión "qué puede fallar en la práctica", salvo los menores aceptados (salida registrada después del cierre; reglas abiertas).

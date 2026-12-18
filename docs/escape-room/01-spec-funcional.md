@@ -80,7 +80,7 @@ Es el menú donde el docente **agrega, edita, quita y ordena** las preguntas del
 | Tiempo | **1 minuto para responder** (incluye los reintentos) y **4 minutos para argumentar**. Si se vence cualquiera de los dos, **−3 una sola vez por pregunta**. Se puede seguir respondiendo o argumentando fuera de tiempo |
 | Puntos por pregunta | **+4** por la respuesta correcta (automático) · **+6** si el facilitador aprueba el argumento · **−3** por cada respuesta incorrecta · **−3** si se venció el tiempo |
 | Ajustes | El facilitador puede sumar o restar puntos a un equipo en cualquier momento, con un motivo |
-| Sala final | Al terminar todas las preguntas, cada equipo **recibe un ítem correcto** (uno la puerta, otro la llave, otro el código del candado…). Después tiene que **elegir en orden** la opción correcta de **cada categoría**. Cada elección incorrecta **resta 6** |
+| Sala final | Al terminar todas las preguntas, cada equipo **recibe un ítem correcto** (uno la puerta, otro la llave, otro el código del candado…). Después tiene que **elegir en orden** la opción correcta de **cada categoría**. Cada elección incorrecta **resta cada vez más dentro del mismo paso: 6, 12, 18** |
 | Escapar | Un equipo escapa cuando acierta **todas** las categorías |
 | Ganador | **El mayor puntaje entre los equipos que escaparon.** Si hay empate, gana el primero que acierta la pregunta de desempate |
 
@@ -103,9 +103,9 @@ Es el menú donde el docente **agrega, edita, quita y ordena** las preguntas del
    - El celular **no** muestra el argumento de referencia ni si el argumento fue aprobado.
 5. **Sala final**
    - **Ítem encontrado:** "Su equipo encontró: 🗝️ Llave dorada (grabado: RETROALIMENTACIÓN)". Queda **siempre visible** arriba, para poder compartirlo con otros equipos.
-   - Explicación: "Para escapar tienen que elegir la opción correcta de cada categoría, en orden. Cada elección incorrecta resta 6 puntos." (F11: −6; la pista sobre los otros equipos se quitó en F10)
+   - Explicación: "Para escapar tienen que elegir la opción correcta de cada categoría, en orden. En cada paso, cada error resta más que el anterior: 6, 12, 18… puntos." (F11: penalización creciente; la pista sobre los otros equipos se quitó en F10)
    - Muestra **"Paso K de N"** con el ícono y la pregunta de la categoría (por ejemplo, 🚪 "¿Por qué puerta salen?") y sus opciones como tarjetas (nombre + detalle).
-   - **Incorrecta:** aparece "No es esta · −6 puntos", la tarjeta queda deshabilitada y el equipo elige otra.
+   - **Incorrecta:** aparece "No es esta · −6 puntos. Un nuevo error en este paso resta 12." (con el valor de ese error), la tarjeta queda deshabilitada y, durante 3 segundos, las opciones quedan bloqueadas con la penalización destacada. Después el equipo elige otra.
    - **Correcta:** "¡Correcto!" y se pasa al paso siguiente. Arriba se ven los pasos ya resueltos.
    - La categoría del ítem propio también hay que elegirla (es un acierto seguro).
 6. **Pantalla de finalización:** "¡Escaparon! Salieron en el puesto N.º X." No muestra puntajes.
@@ -196,7 +196,7 @@ Mientras el facilitador configura, la presentación ya muestra el QR, así que l
 **HU-6 Sala final.** Como representante, quiero usar lo que encontraron todos los equipos para escapar.
 - CA1: Al terminar la última pregunta, el equipo ve su ítem encontrado, siempre visible.
 - CA2: Las categorías aparecen en orden, una por paso. Hay tantas como equipos.
-- CA3: Una elección incorrecta resta 6 y deshabilita esa opción. Una correcta pasa al paso siguiente.
+- CA3: Una elección incorrecta resta k × 6 (k = errores en ese paso, contando este) y deshabilita esa opción. Una correcta pasa al paso siguiente.
 - CA4: Al acertar la última categoría, el equipo escapa y ve la pantalla de finalización con su puesto de salida.
 - CA5: El equipo k recibe siempre el ítem de la categoría k (equipo 1 → la primera, y así).
 
@@ -269,7 +269,7 @@ Mientras el facilitador configura, la presentación ya muestra el QR, así que l
 5. **Las categorías se resuelven en un orden fijo** (puerta → llave → candado → …), igual para todos.
 6. **Algunos ítems se pueden deducir a partir de lo aprendido** (la puerta "COMPRENDER", la llave "RETROALIMENTACIÓN"). Otros, como el código del candado, no se pueden adivinar. Así, un equipo puede arriesgarse a adivinar, pero sale más barato hablar con los otros equipos. Ver `03-contenido.md`.
 7. **El celular no muestra el argumento de referencia ni si el argumento fue aprobado.** El facilitador trabaja los argumentos en el cierre.
-8. **El primer equipo en llegar a la sala final** solo conoce su propio ítem: para lo demás, adivina (pagando −6 por error) o espera a los otros. Ese dilema es parte del juego.
+8. **El primer equipo en llegar a la sala final** solo conoce su propio ítem: para lo demás, adivina (pagando −6, −12, −18 por errores sucesivos en el mismo paso) o espera a los otros. Ese dilema es parte del juego.
 9. **El banco tiene un solo nivel:** no hay bancos distintos por docente ni por taller. Todos los que tienen el PIN editan el mismo banco. Si dos personas editan la misma pregunta a la vez, queda guardada la última que toca "Guardar".
 10. **Las preguntas no se pueden editar dentro de una partida.** Para usar otras preguntas en un taller, se edita el banco antes de iniciar.
 11. **Los ítems de la sala final no se editan desde el menú:** están en `content.js`. Además, algunos son "deducibles" porque se apoyan en las preguntas originales (por ejemplo, la puerta COMPRENDER sale de la pregunta 2). Si el banco cambia mucho, esa pista se pierde, pero el juego funciona igual.
