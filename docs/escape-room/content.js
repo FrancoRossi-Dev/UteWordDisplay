@@ -46,7 +46,7 @@ export const CONFIG = {
     argument: 6,      // argumento aprobado por el facilitador
     wrong: -3,        // cada respuesta incorrecta (automático)
     timeout: -3,      // UNA vez por pregunta si se venció el minuto o los 4 minutos (automático)
-    wrongItem: -3,    // cada elección incorrecta en la sala final (automático)
+    wrongItem: -6,    // cada elección incorrecta en la sala final (automático)
   },
 }
 

@@ -402,6 +402,12 @@ export async function submitTiebreak(code, teamId, option, correct) {
 export const setTiebreakWinner = (code, teamId) =>
   update(sessionRef(code, 'tiebreak'), { active: false, winnerId: teamId })
 
+// "Cancelar desempate": lo borra junto con sus respuestas. Los celulares vuelven a su
+// pantalla de finalización y el desempate se puede volver a lanzar (por ejemplo, después
+// de evaluar los argumentos que faltaban).
+export const cancelTiebreak = (code) =>
+  update(ref(db, `${GAMES}/${code}`), { 'session/tiebreak': null, tiebreakAnswers: null })
+
 // "Reiniciar partida" (HU-14): vuelve a la antesala. Borra la copia del banco y de los
 // ajustes, los equipos conectados, los intentos, argumentos, evaluaciones, ajustes, sala
 // final y desempate. Conserva meta (código, nombre, vencimiento original) y config.

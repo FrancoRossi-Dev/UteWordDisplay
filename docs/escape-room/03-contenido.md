@@ -27,7 +27,7 @@ Los textos completos y los argumentos de referencia (del pptx) están en `conten
 | Argumento aprobado | +6 | Facilitador |
 | Cada respuesta incorrecta | −3 | Automático |
 | Tiempo vencido (1' para responder o 4' para argumentar) | −3, **una vez por pregunta** | Automático; el facilitador lo puede anular |
-| Cada elección incorrecta en la sala final | −3 | Automático |
+| Cada elección incorrecta en la sala final | −6 | Automático |
 | Ajuste libre | ± | Facilitador, con motivo |
 
 ## Sala final: ítems (propuesta, a validar)
@@ -47,7 +47,7 @@ Con 3 equipos (el valor por defecto), la sala final es puerta → llave → cand
 
 ### Por qué está armado así
 
-- **Mezcla de ítems deducibles y no deducibles.** Si todos se pudieran deducir de lo aprendido, nadie necesitaría hablar con los otros equipos. Si ninguno se pudiera deducir, adivinar sería pura suerte. El **candado** (en la posición 3, así que entra en la partida de 3 equipos) solo se resuelve preguntando o pagando −3 por cada error. Los ítems deducibles premian a quien aprendió, pero arriesgarse cuesta 3 puntos por error. Eso deja a cada equipo ante una decisión real: **colaborar o arriesgarse**.
+- **Mezcla de ítems deducibles y no deducibles.** Si todos se pudieran deducir de lo aprendido, nadie necesitaría hablar con los otros equipos. Si ninguno se pudiera deducir, adivinar sería pura suerte. El **candado** (en la posición 3, así que entra en la partida de 3 equipos) solo se resuelve preguntando o pagando −6 por cada error. Los ítems deducibles premian a quien aprendió, pero arriesgarse cuesta 6 puntos por error. Eso deja a cada equipo ante una decisión real: **colaborar o arriesgarse**.
 - **Opciones con ideas del taller.** Los distractores son justamente los conceptos que el taller cuestiona (suposición, silencio, prisa, "lo que ya creías"), así que equivocarse también deja algo para discutir en el cierre.
 - **La respuesta correcta está en distintas posiciones** (A, B, C y D aparecen todas), para que no se pueda adivinar por patrón.
 - **El máximo de equipos sale de la cantidad de categorías.** Hay 6 categorías, así que el máximo es 6 equipos. Para permitir más equipos, alcanza con agregar categorías a `ITEMS` y subir `CONFIG.teams.max`.

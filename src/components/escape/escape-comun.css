@@ -107,6 +107,26 @@
   font: 0.9rem/1.4 var(--esc-fuente);
 }
 
+/* Aviso "Sin conexión" (AvisoConexion): fijo arriba, sobre todo lo demás. */
+.esc-sin-conexion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--esc-aviso-fondo);
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--esc-aviso);
+  font: 0.9rem/1.4 var(--esc-fuente);
+  box-shadow: var(--esc-sombra);
+}
+.esc-sin-conexion p { margin: 0; }
+.esc-sin-conexion-icono { flex-shrink: 0; margin-top: 0.15rem; }
+
 .esc-estado {
   text-align: center;
   font: 1rem/1.5 var(--esc-fuente);

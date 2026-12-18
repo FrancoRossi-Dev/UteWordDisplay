@@ -3,7 +3,16 @@ import './escape-comun.css'
 
 // Diálogo de confirmación propio: el confirm() del navegador puede mostrar sus botones
 // en inglés ("OK" / "Cancel"), y la interfaz va estrictamente en español.
-export default function Confirmar({ titulo, mensaje, textoConfirmar, peligroso = false, ocupado = false, onConfirmar, onCancelar }) {
+export default function Confirmar({
+  titulo,
+  mensaje,
+  textoConfirmar,
+  textoCancelar = 'Cancelar',
+  peligroso = false,
+  ocupado = false,
+  onConfirmar,
+  onCancelar,
+}) {
   const idTitulo = useId()
   const idMensaje = useId()
   const cancelarRef = useRef(null)
@@ -39,7 +48,7 @@ export default function Confirmar({ titulo, mensaje, textoConfirmar, peligroso =
         {mensaje && <p id={idMensaje}>{mensaje}</p>}
         <div className="esc-dialogo-botones">
           <button ref={cancelarRef} type="button" className="esc-btn" onClick={onCancelar} disabled={ocupado}>
-            Cancelar
+            {textoCancelar}
           </button>
           <button
             type="button"

@@ -17,6 +17,7 @@ import { useTeamDevice } from '../../escape/useTeamDevice'
 import { usePresencia } from '../../escape/usePresencia'
 import { useTituloPestania } from '../../escape/useTituloPestania'
 import PartidaNoDisponible from '../../components/escape/PartidaNoDisponible'
+import AvisoConexion from '../../components/escape/AvisoConexion'
 import PreguntaEnJuego from '../../components/escape/PreguntaEnJuego'
 import SalaFinal from '../../components/escape/SalaFinal'
 import DesempateCelular from '../../components/escape/DesempateCelular'
@@ -54,6 +55,7 @@ function Juego({ codigo }) {
 
   return (
     <div className="ej-page">
+      <AvisoConexion />
       <header className="ej-cabecera">
         <span className="ej-cabecera-sala">
           <Icono de={LockKeyhole} /> {CONFIG.title}

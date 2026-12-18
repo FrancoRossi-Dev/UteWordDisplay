@@ -180,9 +180,49 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 - **Commits:** `d452929` (barajado). `da17137` (notas anteriores) subió en el mismo push.
 - **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Revisión "qué puede fallar en la práctica" y arreglos (`fix/escape-desempate-conexion`, sobre `feat/escape-f10-rediseno`, 18/12/2026)
+- **Pedido:** revisar el juego buscando qué puede fallar en una clase real. Se leyó el código (capa de Firebase, celular, sala final, desempate, panel, reglas) sin cambiar nada y se entregó una lista priorizada:
+  1. el desempate se podía trabar;
+  2. el celular no avisaba cuando perdía la conexión;
+  3. "Continuar en este celular" deja que un equipo le quite el lugar a otro por error;
+  4. se podía lanzar el desempate con argumentos sin evaluar;
+  5. la sala final se resuelve fácil adivinando (−3 por error);
+  6. la cantidad de equipos configurada tiene que coincidir con los presentes;
+  7–9. antes de la clase: integrar las ramas a `main` (Netlify publica `main`), `VITE_ADMIN_PIN` en Netlify y la pregunta 1 del banco de producción;
+  - menores: dos emojis olvidados en F10, una salida registrada después del cierre y reglas abiertas (ya aceptado).
+- **El responsable pidió arreglar:** el desempate (1 y 4), el aviso de conexión (2), los emojis, y subir la penalización de la sala final a 6. Los puntos 3, 5 (salvo la penalización), 6 y los menores quedan como riesgos conocidos.
+- **Desempate** (`DesempatePanel.jsx`):
+  - **El problema:** "Declarar ganador a…" solo aparecía si nadie acertó Y respondieron todos. Si un equipo empatado ya no tenía el celular y el otro respondía mal, no había ningún botón y tampoco forma de cancelar.
+  - **Ahora:** mientras está activo y nadie acertó, el facilitador siempre puede elegir al ganador. El texto explica el caso ("Si un equipo no puede responder…").
+  - **Botón "Cancelar desempate":** con confirmación. Borra el desempate, las respuestas y el ganador (`cancelTiebreak` en `escapeDb.js`). Los celulares vuelven a su pantalla final y se puede relanzar.
+  - **Aviso de argumentos sin evaluar** antes de lanzar ("el empate todavía puede cambiar"). Avisa, no bloquea.
+  - **Ajustes menores:** con el desempate resuelto, el equipo que no respondió dice "no respondió" en lugar de "esperando respuesta…". `Confirmar` acepta `textoCancelar`, para que el diálogo diga "Volver" en vez de "Cancelar" al lado de "Cancelar desempate".
+- **Aviso de conexión:** `useConexion.js` escucha `.info/connected` y `AvisoConexion.jsx` muestra una franja fija "Sin conexión. Reconectando…".
+  - Aparece en el celular y en el panel.
+  - Sale solo si el corte dura más de 2 s, para que bloquear y desbloquear el teléfono no la haga parpadear.
+  - No sale durante la primera carga.
+  - Pide no recargar: Firebase guarda lo enviado y lo manda al reconectarse mientras la página siga abierta.
+- **Emojis:** ⏳ (desempate enviado) y ⌛ (partida no disponible) pasaron al ícono `Hourglass` de lucide. En el Desafío ya no queda ninguno.
+- **Penalización de la sala final: −3 → −6:**
+  - se cambió en `content.js`, en su copia en `docs/` y en el test del resumen de ajustes;
+  - también en la spec (`01-spec-funcional.md`: tabla, texto del celular, aviso, HU-6 CA3, dilema del primer equipo) y en `03-contenido.md`;
+  - las entradas históricas de DECISIONES y PROGRESO no se tocaron.
+  - **Ojo en producción:** si hay ajustes guardados en `/escape/ajustes`, mandan sobre el valor por defecto.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (262 tests).
+  - **Script contra el emulador** (`f11-desempate-check.mjs`): lanzar → el equipo 1 responde mal → cancelar → relanzar → ganador a mano → cancelar después de resuelto. Los estados del panel y de los celulares fueron los esperados en cada paso.
+  - **Chrome (partida J363, sembrada con `f11-desempate.mjs`):** se vieron el aviso de 14 argumentos pendientes, los botones de ganador con un equipo sin responder, el diálogo de cancelar, "Ganó el desempate: Equipo 2", el reloj de arena en el celular y en "no disponible". Al cortar el emulador apareció la franja en el celular y en el panel; al volver, desapareció. Sin errores en la consola.
+  - **Límite de la prueba:** al reiniciar, el emulador arranca vacío, así que no se pudo ver "se corta y sigue en la misma partida".
+- **Tropiezos:**
+  - la extensión de Chrome estuvo desconectada dos veces (el responsable la reconectó);
+  - C6 falló una vez solo por los `*-debug.log` del emulador en marcha y pasó al borrarlos.
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
-4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado).
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10.
+4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, y `fix/escape-desempate-conexion`.
+6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
+7. Riesgos conocidos sin arreglar: un equipo puede tomar el lugar de otro con "Continuar en este celular"; la sala final se puede resolver adivinando; la cantidad de equipos tiene que coincidir con los presentes.
