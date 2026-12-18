@@ -12,6 +12,8 @@ export default function Confirmar({
   ocupado = false,
   onConfirmar,
   onCancelar,
+  // Una tercera opción, opcional: { texto, onClick }. Va antes de la principal.
+  alternativa = null,
 }) {
   const idTitulo = useId()
   const idMensaje = useId()
@@ -50,6 +52,11 @@ export default function Confirmar({
           <button ref={cancelarRef} type="button" className="esc-btn" onClick={onCancelar} disabled={ocupado}>
             {textoCancelar}
           </button>
+          {alternativa && (
+            <button type="button" className="esc-btn" onClick={alternativa.onClick} disabled={ocupado}>
+              {alternativa.texto}
+            </button>
+          )}
           <button
             type="button"
             className={`esc-btn esc-btn--primario${peligroso ? ' esc-btn--peligro' : ''}`}

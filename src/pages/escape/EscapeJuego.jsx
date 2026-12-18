@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LockKeyhole, Trophy } from 'lucide-react'
 import { IlustracionVictoria } from '../../components/escape/Ilustraciones'
 import Icono from '../../components/escape/Icono'
@@ -6,7 +6,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { gameTitle } from '../../escape/partidas'
-import { getTeams, sameTeamName, teamPresence } from '../../escape/teams'
+import { getTeams, ownTeamId, sameTeamName, teamPresence } from '../../escape/teams'
 import { currentQuestion, formatPoints, phoneState } from '../../escape/juego'
 import { computeScore } from '../../escape/scoring'
 import { settingsOf } from '../../escape/ajustes'
@@ -42,8 +42,14 @@ export default function EscapeJuego() {
 
 function Juego({ codigo }) {
   const { estado, datos } = usePartida(codigo)
-  const { deviceId, teamId, setTeamId } = useTeamDevice(codigo)
-  const fase = datos ? phoneState(datos, teamId, deviceId) : null
+  const { deviceId, teamId: guardado, setTeamId } = useTeamDevice(codigo)
+  // Si el facilitador quitó equipos sin representante, el de este celular pudo cambiar de
+  // número: se usa el nuevo y se guarda (ownTeamId).
+  const teamId = datos ? ownTeamId(datos.teams, guardado, deviceId) : guardado
+  useEffect(() => {
+    if (teamId !== guardado) setTeamId(teamId)
+  }, [teamId, guardado, setTeamId])
+  const fase =datos ? phoneState(datos, teamId, deviceId) : null
   usePresencia(codigo, teamId, deviceId, fase != null && fase !== 'elegir-equipo')
   useTituloPestania(`${datos ? gameTitle(datos.meta, codigo) : CONFIG.title} · Celular`)
 

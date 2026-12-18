@@ -66,6 +66,42 @@ export const sameTeamName = (input, name) => normalizeName(input) !== '' && norm
 export const teamsWithoutRepresentative = (config, teams) =>
   getTeams(config).filter((t) => teamPresence(teams?.[t.id]) !== 'conectado')
 
+// "Quitar equipos sin representante" (antesala): cada equipo recibe una pieza de la sala
+// final, y la de un equipo que no juega no la tiene nadie. Deja solo los equipos con
+// representante, renumerados sin huecos (team1…teamK), y cada uno conserva el nombre que
+// ya veía (si "Equipo 3" pasa a ser el 2.º, se sigue llamando "Equipo 3").
+// Devuelve { teamCount, teamNames, teams, moves: { idViejo: idNuevo } } o
+// { error } si quedarían menos equipos que el mínimo o no hay nada que quitar.
+export function compactTeams(config, teams) {
+  const equipos = getTeams(config)
+  const presentes = equipos.filter((t) => teams?.[t.id]?.deviceId)
+  if (presentes.length === equipos.length) return { error: 'Todos los equipos tienen representante.' }
+  if (presentes.length < min) {
+    return { error: `Hacen falta al menos ${min} equipos con representante para quitar los demás.` }
+  }
+  const teamNames = {}
+  const nuevos = {}
+  const moves = {}
+  presentes.forEach((t, i) => {
+    const id = `team${i + 1}`
+    moves[t.id] = id
+    nuevos[id] = teams[t.id]
+    if (t.name !== defaultName(i + 1)) teamNames[id] = t.name
+  })
+  return { teamCount: presentes.length, teamNames, teams: nuevos, moves }
+}
+
+// Equipo de este celular según la partida: el guardado si sigue siendo suyo; si no, el
+// equipo cuyo representante es este celular (al quitar equipos sin representante, los
+// equipos se renumeran). null si ninguno. Solo se busca si había un equipo guardado: un
+// celular que eligió "No es mi equipo" no vuelve solo al que acaba de soltar.
+export function ownTeamId(teams, savedTeamId, deviceId) {
+  if (!savedTeamId || !deviceId) return savedTeamId ?? null
+  if (teams?.[savedTeamId]?.deviceId === deviceId) return savedTeamId
+  const found = Object.entries(teams ?? {}).find(([, t]) => t?.deviceId === deviceId)
+  return found ? found[0] : savedTeamId
+}
+
 // Columnas de la grilla de la presentación (02 §9): 2 → 2, 3 → 3, 4 → 2×2, 5–6 → 3×2.
 export const gridColumns = (count) => (count === 2 || count === 4 ? 2 : 3)
 

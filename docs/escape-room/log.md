@@ -238,11 +238,34 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
   - El único error de consola vino de la página que arma la vista de celular para la prueba, no de la app.
 - **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Quitar equipos sin representante al iniciar (`fix/escape-equipos-presentes`, sobre `fix/escape-tomar-equipo`, 18/12/2026)
+- **Problema (punto 6 de la revisión):** cada equipo recibe una pieza de la sala final. Si se configuraban más equipos que los presentes, la pieza de un equipo ausente no la tenía nadie y los demás tenían que adivinar ese paso. El diálogo de inicio ya avisaba "Hay N equipos sin representante. ¿Iniciar igual?", pero no explicaba esto ni ofrecía arreglarlo.
+- **Decisión:** el diálogo explica lo de la pieza y suma una tercera opción, "Quitar N equipos e iniciar". Esa opción baja la cantidad a los equipos con celular, los renumera sin huecos (`team1…teamK`) y después inicia.
+  - Se sigue pudiendo "Iniciar igual", para un equipo que llega tarde.
+  - Cada equipo conserva el nombre que veía: si el "Equipo 3" pasa a ser el 2.º, se guarda "Equipo 3" como nombre propio. Los nombres propios se mantienen.
+  - Solo se quitan los equipos que nunca tuvieron celular. Uno con el celular desconectado se queda, porque puede volver.
+  - Si quedarían menos del mínimo (2), la opción no aparece.
+- **El celular se reubica solo:** `ownTeamId` busca el equipo que tiene su `deviceId` cuando el guardado ya no es suyo, y guarda el número nuevo. Solo busca si había un equipo guardado: un celular que eligió "No es mi equipo" no vuelve solo al que acaba de soltar. Si no aparece en ningún equipo (lo reemplazaron o lo liberaron), se ve el aviso de siempre.
+- **Cambios:**
+  - `compactTeams` y `ownTeamId` en `teams.js`, con 8 tests; `teams.js` sigue al 100 %.
+  - `removeTeamsWithoutRepresentative` en `escapeDb.js`: transacción sobre la partida, solo en la antesala.
+  - `Confirmar` acepta una tercera opción (`alternativa`).
+  - Diálogo nuevo en `AntesalaConfig.jsx`; reubicación en `EscapeJuego.jsx`.
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (272 tests).
+  - Prueba en Chrome sobre el emulador, con la partida TPYB sembrada por `f11-presentes.mjs`. Había 4 equipos: el 2 sin nadie, el 4 llamado "Los Tigres" y el celular del 3 abierto en otra pestaña.
+    1. Al apretar "Iniciar desafío" apareció "Quitar 1 equipo e iniciar".
+    2. El panel quedó con Equipo 1, Equipo 3 y Los Tigres.
+    3. El celular siguió como "Equipo 3" y pasó a la pregunta 1.
+    4. En la base quedaron 3 equipos, 3 piezas repartidas entre ellos, sin nodos sueltos, y el celular guardó `team2`.
+  - Después de la prueba se le sacó "¿Iniciar igual?" al título cuando hay tres opciones (pasó los controles; no se volvió a mirar en el navegador).
+- **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
 4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion` y `fix/escape-tomar-equipo`.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo` y `fix/escape-equipos-presentes`.
 6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
-7. Riesgos conocidos sin arreglar: la sala final se puede resolver adivinando; la cantidad de equipos tiene que coincidir con los presentes.
+7. Riesgo conocido sin arreglar: la sala final se puede resolver adivinando (la penalización ya es −6; el facilitador puede explicar en voz alta que conviene hablar con los otros equipos).
