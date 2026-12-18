@@ -343,12 +343,22 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
 
 **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Caso de estudio y nombres de la sala final (`docs/escape-caso-imagenes`, sobre `feat/escape-sala-final-imagenes`, 18/12/2026)
+- **Caso de estudio:** se sumaron la fila «Sala final con imágenes del responsable» en §3, un apartado con lo que pasó en la sesión y los aprendizajes 14 a 17. Los aprendizajes tratan de las preguntas cortas del responsable que encontraron trabajo inconcluso, de medir antes de opinar sobre diseño, de integrar arte ajeno y de registrar los errores del propio agente. Se corrigió la línea que decía «sin capturas guardadas», porque ya estaban (75 a 79).
+- **Nombres pedidos por el responsable:**
+  - «Farol de camping» pasó a «Farol» (sigue «Farol antiguo», que se distingue igual).
+  - «Llave de la estrella» pasó a «Llave estrella».
+  - El agente preguntó si llevar las otras llaves al mismo formato y el responsable dijo que sí: quedaron «Llave trébol», «Llave pica», «Llave corazón», «Llave rombo» y «Llave luna».
+  - Los cambios están en `content.js`, en su copia en `docs/` y en `03-contenido.md`.
+  - Las capturas 80 a 92 muestran todavía los nombres viejos; no se rehicieron.
+- **Verificación:** `npm run verify` pasa C1–C7 (276 tests).
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
 4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes`, `fix/escape-sala-final-creciente` y `feat/escape-sala-final-imagenes`.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes`, `fix/escape-sala-final-creciente`, `feat/escape-sala-final-imagenes` y `docs/escape-caso-imagenes`.
 8. Revisar los textos nuevos de la sala final (dos opciones más por categoría) y, si se quiere, generar `candado.png` y `palabra.png` en el estilo de las demás.
 6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
 7. Ya se arreglaron todos los puntos de la revisión "qué puede fallar en la práctica", salvo los menores aceptados (salida registrada después del cierre; reglas abiertas).

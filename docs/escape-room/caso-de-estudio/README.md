@@ -39,6 +39,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F9 · Pulido y entrega ★ | 16/12/2026 | Idioma, proyector de 2 a 6 equipos sin desplazar (de 720p a 1080p), animaciones de «falló» y «acertó», movimiento reducido y documentación. Falta el ensayo general | 233 + 16 de reglas |
 | F10 · Rediseño tras la prueba manual | 17/12/2026 | Íconos en lugar de emojis, ilustraciones propias para la sala final, diseño con tokens y superficies sólidas, panel que no salta al evaluar, victoria sin puesto ni puntos, sala final sin pista y proyector sin orden de salida. En revisión | 244 + 16 de reglas |
 | Revisión «qué puede fallar en la práctica» | 18/12/2026 | Desempate que no se traba, aviso de «Sin conexión», barrera para no quitarle el equipo a otro, quitar equipos ausentes al iniciar, penalización creciente en la sala final | 275 + 16 de reglas |
+| Sala final con imágenes del responsable | 18/12/2026 | Imágenes propias en las puertas, llaves, mapas, luces y la victoria; 6 opciones por categoría; pantalla del paso pensada para 6 opciones; fondo con contraste suficiente; WebP | 276 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -148,7 +149,32 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
   - El responsable eligió la penalización creciente (−6, −12, −18 en el mismo paso). Cambió la espera larga por «unos pocos segundos mostrando la penalización».
   - Esa respuesta, más precisa que cualquiera de las opciones, quedó tal cual en el diseño.
 - **Arreglos chicos que suman:** dos emojis que se habían escapado del rediseño, el texto «esperando respuesta…» en un desempate ya resuelto, y un diálogo con dos botones «Cancelar» distintos. Todos aparecieron al probar en el navegador.
-- **Sin capturas guardadas** de esta sesión: las pantallas se revisaron en el navegador, pero no se archivaron (ver §5).
+- **Capturas:** al principio no se guardaron; se generaron después, a pedido del responsable (75 a 79; ver §5).
+
+### Sala final con las imágenes del responsable (18/12/2026)
+- **El responsable aportó su propio arte:** 24 imágenes (6 puertas, 6 llaves, 6 mapas y 6 luces) y, más tarde, una para la pantalla de victoria. Pidió 6 opciones por categoría con una sola correcta y un orden fijo de categorías.
+- **Un pedido que ya estaba resuelto:** también pidió que cada equipo reciba una pieza al azar. El sorteo existía desde F10. En lugar de reconstruirlo, el agente lo comprobó con dos partidas de 6 equipos y lo mostró.
+- **Completar opciones es escribir contenido:** pasar de 4 a 6 opciones obligó a inventar 2 distractores por categoría. El agente los tomó de las ideas que el taller cuestiona (imponer, interrumpir, rumor, juicio…), evitó que la correcta fuera la imagen «más simpática» (la llave del corazón) y dejó los textos marcados para que los revise el responsable.
+- **Una consecuencia del orden pedido:** el candado, la única categoría imposible de deducir, pasó del paso 3 al 5. Con 4 equipos o menos, ya ninguna categoría obliga a preguntarles a los otros. El agente aplicó el orden pedido y avisó la consecuencia, sin cambiarlo por su cuenta.
+- **«¿Colocaste la imagen solamente?»:**
+  - La pregunta del responsable destapó que la primera versión solo había puesto las imágenes en la grilla pensada para los dibujos anteriores.
+  - El agente lo reconoció y listó lo que no había pensado: estilos mezclados, tarjetas cuadradas para objetos anchos, un paso que con 6 opciones no entraba en la pantalla, estados sin probar, íconos y peso.
+  - Con eso hizo una pasada de diseño:
+    - escenas de alto fijo;
+    - aviso y botón fijos abajo;
+    - candado y palabra redibujados en el mismo estilo;
+    - miniaturas en el panel;
+    - imágenes en WebP: de 2,9 MB a 568 KB.
+- **«¿Es suficiente contraste?»:**
+  - Otra pregunta del responsable. El fondo crema elegido «para combinar» se confundía con los marcos de las puertas y el papel de los mapas.
+  - En lugar de opinar, el agente midió: el contraste iba de 1,05 a 1,25, cuando la pauta es 3.
+  - Comparó cuatro fondos en el navegador (captura 92) y explicó por qué ningún fondo claro llega a 3 contra el crema.
+  - Eligió separar por tono (gris azulado frío) y por silueta (contorno de sombra), y rehízo las capturas afectadas.
+- **La proporción importa:** la imagen de victoria llegó en 1254 px y 850 KB para mostrarse a 168 px. El script de conversión sumó un tope de 512 px: quedó en 24 KB, y las próximas imágenes se achican solas.
+- **Un tropiezo con la base de producción:**
+  - Para comparar fondos, el agente levantó el servidor sin la variable que lo conecta al emulador, así que apuntaba a producción.
+  - Lo detectó, verificó que la única pantalla abierta no lee ni escribe en la base, lo reinició bien y lo dejó registrado con una regla para la próxima vez.
+- Capturas 80 a 92.
 
 ## 4. Aprendizajes (para el caso)
 
@@ -167,6 +193,10 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
     - Cuatro de los cinco problemas encontrados no eran errores de programación sino supuestos del diseño («todos los celulares siguen abiertos», «la cantidad de equipos es la correcta»).
 12. **Una lista priorizada y arreglos de a uno:** el responsable eligió qué arreglar y en qué orden, cada arreglo fue una rama con su prueba en el navegador y sus notas. Es más lento que arreglar todo junto, pero cada cambio se puede revisar y revertir por separado.
 13. **Las mecánicas del juego son una decisión pedagógica, no técnica:** el agente puede plantear opciones con sus consecuencias («adivinar las tres incorrectas costaría…»), pero cuánto castigar un error o cuánto ayudar lo decide quien conoce al grupo. La respuesta del responsable mejoró las opciones propuestas.
+14. **Las preguntas cortas del responsable valieron tanto como los pedidos:** «¿colocaste la imagen solamente?» y «¿es suficiente contraste?» encontraron trabajo que el agente había dado por terminado. Responderlas con honestidad (qué se hizo y qué no) y con evidencia (una medición, una comparación lado a lado) convirtió una duda en una mejora concreta.
+15. **Medir antes de opinar sobre diseño:** «se ve bien» no es un criterio. El contraste medido (1,05 contra una pauta de 3) y una comparación en el navegador hicieron que la decisión fuera fácil de evaluar y de explicar.
+16. **El arte que aporta otra persona cambia las reglas de la pantalla:** los dibujos propios estaban hechos a medida de la grilla; las imágenes externas traen otras proporciones, otros colores y otro peso. Integrarlas bien es diseño, no solo cargar archivos.
+17. **Los errores del agente también se registran:** el servidor apuntando a producción no tuvo consecuencias, pero quedó escrito con su causa y su regla. Es la misma lógica que el «humano en los puntos críticos»: la base real se protege con hábitos, no con suerte.
 
 ## 5. Índice de capturas
 

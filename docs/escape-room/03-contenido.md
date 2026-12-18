@@ -39,9 +39,9 @@ Desde el 18/12/2026 cada categoría tiene **6 opciones y una sola correcta**. Pu
 | # | Categoría | Pregunta en pantalla | Opciones | Correcta | ¿Se puede deducir? |
 |---|---|---|---|---|---|
 | 1 | Puerta | ¿Por qué puerta salen? | verde EVITAR · violeta IMPONER · amarilla INTERRUMPIR · gris APURAR · **azul COMPRENDER** · roja RESPONDER | E. Puerta azul | Sí (pregunta 2) |
-| 2 | Llave | ¿Qué llave abre la puerta? | trébol SUPOSICIÓN · pica SILENCIO · corazón PRISA · **rombo RETROALIMENTACIÓN** · estrella RUMOR · luna JUICIO | D. Llave del rombo | Sí (pregunta 3) |
+| 2 | Llave | ¿Qué llave abre la puerta? | trébol SUPOSICIÓN · pica SILENCIO · corazón PRISA · **rombo RETROALIMENTACIÓN** · estrella RUMOR · luna JUICIO | D. Llave rombo | Sí (pregunta 3) |
 | 3 | Mapa | ¿Qué mapa los lleva a la salida? | ruta sin consultar · ruta adivinada · camino de siempre · **ruta compartida** · ruta impuesta · atajo personal | D | Sí (desempate) |
-| 4 | Luz | ¿Qué luz ilumina el pasillo? | vela (solo las palabras) · lámpara de aceite (lo que ya creías) · **farol de camping (el contexto completo)** · linterna (la primera impresión) · farol antiguo (solo lo que querés ver) · antorcha (solo a quien habla más fuerte) | C | Sí (preguntas 1 y 6) |
+| 4 | Luz | ¿Qué luz ilumina el pasillo? | vela (solo las palabras) · lámpara de aceite (lo que ya creías) · **farol (el contexto completo)** · linterna (la primera impresión) · farol antiguo (solo lo que querés ver) · antorcha (solo a quien habla más fuerte) | C | Sí (preguntas 1 y 6) |
 | 5 | Código del candado | ¿Cuál es el código del candado? | 3·8·1·5 · 8·3·5·1 · 1·5·3·8 · **5·1·8·3** · 8·1·3·5 · 3·5·8·1 | D. 5·1·8·3 | **No** |
 | 6 | Palabra secreta | ¿Cuál es la palabra secreta del guardián? | **DIÁLOGO** · CERTEZA · OBEDIENCIA · VELOCIDAD · CONTROL · VICTORIA | A. DIÁLOGO | Más o menos (pregunta 5) |
 
