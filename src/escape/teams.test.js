@@ -9,7 +9,24 @@ import {
   teamPresence,
   teamsWithoutRepresentative,
   gridColumns,
+  sameTeamName,
 } from './teams.js'
+
+describe('sameTeamName (tomar un equipo con el representante conectado)', () => {
+  it('compara sin mayúsculas, tildes ni espacios de más', () => {
+    expect(sameTeamName('equipo 1', 'Equipo 1')).toBe(true)
+    expect(sameTeamName('  EQUIPO   1 ', 'Equipo 1')).toBe(true)
+    expect(sameTeamName('los leones', 'Los Leónes')).toBe(true)
+  })
+  it('rechaza otro nombre, vacío o nulo', () => {
+    expect(sameTeamName('Equipo 2', 'Equipo 1')).toBe(false)
+    expect(sameTeamName('Equipo', 'Equipo 1')).toBe(false)
+    expect(sameTeamName('', '')).toBe(false)
+    expect(sameTeamName('   ', 'Equipo 1')).toBe(false)
+    expect(sameTeamName(null, 'Equipo 1')).toBe(false)
+    expect(sameTeamName('Equipo 1', undefined)).toBe(false)
+  })
+})
 
 const { min, max, maxNameLength } = CONFIG.teams
 

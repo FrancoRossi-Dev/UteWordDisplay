@@ -218,11 +218,31 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
   - C6 falló una vez solo por los `*-debug.log` del emulador en marcha y pasó al borrarlos.
 - **Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### "Continuar en este celular" con barrera (`fix/escape-tomar-equipo`, sobre `fix/escape-desempate-conexion`, 18/12/2026)
+- **Problema (punto 3 de la revisión):** tocar un equipo que ya tenía representante y después "Continuar en este celular" reemplazaba al representante sin más. Un toque equivocado sacaba a otro equipo del juego, y los dos celulares podían quitarse el lugar uno al otro.
+- **Decisión:** la barrera depende de si el celular del representante actual sigue conectado (`teamPresence`).
+  - **Conectado:** lo más probable es un error. El celular lo avisa ("Si no son de este equipo, vuelvan y elijan el suyo"). Para seguir hay que escribir el nombre del equipo; "Continuar en este celular" queda deshabilitado hasta que coincida.
+  - **Desconectado** (batería, cambio de teléfono, que es el caso legítimo): alcanza con un toque, como antes.
+  - Es una barrera contra errores, no contra mala intención: quien quiera puede escribir el nombre. El celular que perdió el lugar lo recupera de la misma forma.
+- **Cambios:**
+  - `sameTeamName` en `teams.js`: compara sin mayúsculas, tildes ni espacios de más. Lleva 2 tests y `teams.js` sigue al 100 %.
+  - `TomarEquipo` en `EscapeJuego.jsx`.
+  - En la lista, cada equipo tomado muestra "Ya tiene representante" o "Representante desconectado".
+  - El celular reemplazado ahora dice "Si fue un error, vuelvan a elegir su equipo: lo que respondieron no se pierde".
+- **Verificación:**
+  - `npm run verify` pasa C1–C7 (264 tests).
+  - Prueba en Chrome sobre el emulador, con la partida W9KS sembrada por `f11-tomar.mjs`:
+    1. Equipo 1 conectado: el botón arrancó deshabilitado, siguió así con "equipo 2" y se habilitó con "EQUIPO  1". El celular siguió en el argumento de la pregunta 1, con el temporizador corriendo.
+    2. Equipo 2 desconectado: alcanzó un toque.
+    3. El celular original del equipo 1 mostró el aviso nuevo.
+  - El único error de consola vino de la página que arma la vista de celular para la prueba, no de la app.
+- **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
 4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, y `fix/escape-desempate-conexion`.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion` y `fix/escape-tomar-equipo`.
 6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
-7. Riesgos conocidos sin arreglar: un equipo puede tomar el lugar de otro con "Continuar en este celular"; la sala final se puede resolver adivinando; la cantidad de equipos tiene que coincidir con los presentes.
+7. Riesgos conocidos sin arreglar: la sala final se puede resolver adivinando; la cantidad de equipos tiene que coincidir con los presentes.

@@ -49,6 +49,19 @@ export function teamPresence(team) {
   return team.online === true ? 'conectado' : 'desconectado'
 }
 
+// Para tomar un equipo cuyo representante sigue conectado hay que escribir su nombre (así
+// un toque equivocado no saca a otro equipo del juego). Compara sin mayúsculas, tildes ni
+// espacios de más: "equipo  1" vale para "Equipo 1".
+const normalizeName = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+
+export const sameTeamName = (input, name) => normalizeName(input) !== '' && normalizeName(input) === normalizeName(name)
+
 // Equipos configurados que no tienen un celular conectado en este momento.
 export const teamsWithoutRepresentative = (config, teams) =>
   getTeams(config).filter((t) => teamPresence(teams?.[t.id]) !== 'conectado')

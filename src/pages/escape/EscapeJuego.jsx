@@ -6,7 +6,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { CONFIG } from '../../escape/content'
 import { normalizeCode } from '../../escape/gameCode'
 import { gameTitle } from '../../escape/partidas'
-import { getTeams } from '../../escape/teams'
+import { getTeams, sameTeamName, teamPresence } from '../../escape/teams'
 import { currentQuestion, formatPoints, phoneState } from '../../escape/juego'
 import { computeScore } from '../../escape/scoring'
 import { settingsOf } from '../../escape/ajustes'
@@ -205,7 +205,7 @@ function ElegirEquipo({ codigo, equipos, nodos, deviceId, anterior, onElegido })
   // ¿Por qué volvió a esta pantalla? (el equipo guardado ya no es suyo)
   const aviso = anterior
     ? nodos[anterior.id]?.deviceId
-      ? `Otro celular pasó a ser el representante de ${anterior.name}.`
+      ? `Otro celular pasó a ser el representante de ${anterior.name}. Si fue un error, vuelvan a elegir su equipo: lo que respondieron no se pierde.`
       : `El facilitador liberó a ${anterior.name}. Elegí tu equipo de nuevo.`
     : null
 
@@ -235,24 +235,17 @@ function ElegirEquipo({ codigo, equipos, nodos, deviceId, anterior, onElegido })
 
   if (ocupado) {
     return (
-      <section className="ej-centro" aria-live="polite">
-        <h1 className="ej-titulo">{ocupado.name}</h1>
-        <p className="esc-aviso ej-aviso">Este equipo ya tiene un representante conectado.</p>
-        <p className="ej-texto">
-          Si el representante cambió de celular, pueden seguir en este. El otro celular deja de participar.
-        </p>
-        {error && (
-          <p className="esc-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="button" className="esc-btn esc-btn--primario ej-boton" onClick={() => tomar(ocupado)} disabled={guardando}>
-          {guardando ? 'Conectando…' : 'Continuar en este celular'}
-        </button>
-        <button type="button" className="esc-btn ej-boton" onClick={() => setOcupado(null)} disabled={guardando}>
-          Elegir otro equipo
-        </button>
-      </section>
+      <TomarEquipo
+        equipo={ocupado}
+        conectado={teamPresence(nodos[ocupado.id]) === 'conectado'}
+        guardando={guardando}
+        error={error}
+        onTomar={() => tomar(ocupado)}
+        onVolver={() => {
+          setOcupado(null)
+          setError('')
+        }}
+      />
     )
   }
 
@@ -272,6 +265,7 @@ function ElegirEquipo({ codigo, equipos, nodos, deviceId, anterior, onElegido })
       <ul className="ej-equipos">
         {equipos.map((eq) => {
           const tomado = Boolean(nodos[eq.id]?.deviceId) && nodos[eq.id].deviceId !== deviceId
+          const marca = teamPresence(nodos[eq.id]) === 'conectado' ? 'Ya tiene representante' : 'Representante desconectado'
           return (
             <li key={eq.id}>
               <button
@@ -281,12 +275,76 @@ function ElegirEquipo({ codigo, equipos, nodos, deviceId, anterior, onElegido })
                 disabled={guardando}
               >
                 <span className="ej-equipo-nombre-boton">{eq.name}</span>
-                {tomado && <span className="ej-equipo-marca">Ya tiene representante</span>}
+                {tomado && <span className="ej-equipo-marca">{marca}</span>}
               </button>
             </li>
           )
         })}
       </ul>
+    </section>
+  )
+}
+
+// Tomar un equipo que ya tiene otro celular como representante.
+// - Ese celular está desconectado (batería, cambio de teléfono): basta con confirmar.
+// - Sigue conectado: probablemente se tocó el equipo equivocado. Para seguir hay que
+//   escribir el nombre del equipo (sameTeamName): un toque al azar no saca a nadie.
+function TomarEquipo({ equipo, conectado, guardando, error, onTomar, onVolver }) {
+  const [nombre, setNombre] = useState('')
+  const confirmado = !conectado || sameTeamName(nombre, equipo.name)
+
+  const enviar = (e) => {
+    e.preventDefault()
+    if (confirmado && !guardando) onTomar()
+  }
+
+  return (
+    <section className="ej-centro" aria-live="polite">
+      <h1 className="ej-titulo">{equipo.name}</h1>
+      {conectado ? (
+        <>
+          <p className="esc-aviso ej-aviso">
+            Este equipo ya tiene un representante, y su celular sigue conectado. Si no son de este equipo, vuelvan y
+            elijan el suyo.
+          </p>
+          <p className="ej-texto">
+            Si son de este equipo y quieren seguir en este celular, escriban el nombre del equipo. El otro celular deja
+            de participar.
+          </p>
+        </>
+      ) : (
+        <p className="ej-texto">
+          El celular del representante de este equipo está desconectado. Si cambiaron de celular, pueden seguir en este:
+          el equipo sigue desde donde estaba.
+        </p>
+      )}
+      <form className="ej-tomar" onSubmit={enviar}>
+        {conectado && (
+          <label className="ej-tomar-campo">
+            <span>Nombre del equipo</span>
+            <input
+              className="esc-campo"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder={equipo.name}
+              autoComplete="off"
+              autoCapitalize="words"
+              disabled={guardando}
+            />
+          </label>
+        )}
+        {error && (
+          <p className="esc-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="esc-btn esc-btn--primario ej-boton" disabled={!confirmado || guardando}>
+          {guardando ? 'Conectando…' : 'Continuar en este celular'}
+        </button>
+        <button type="button" className="esc-btn ej-boton" onClick={onVolver} disabled={guardando}>
+          Elegir otro equipo
+        </button>
+      </form>
     </section>
   )
 }
