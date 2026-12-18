@@ -288,11 +288,67 @@ Abrir y mergear los PRs **en orden** (F0 → F1 → F2 → F3) hacia `feature/es
     5. Sin errores en la consola.
 - **Cierre:** pestaña cerrada, emulador y servidor detenidos, `*-debug.log` borrados.
 
+### Sala final con las imágenes del responsable (`feat/escape-sala-final-imagenes`, sobre `fix/escape-sala-final-creciente`, 18/12/2026)
+
+**Notas del caso de estudio y capturas**
+- Al caso de estudio se sumaron la sesión de revisión: una fila en §3, un apartado con lo encontrado y los aprendizajes 11 a 13.
+- **Capturas 75 a 92:** al principio la sesión no había guardado imágenes. El responsable preguntó dónde ver capturas para evaluar las decisiones, y se generaron contra el emulador:
+  - 75–79: revisión;
+  - 80–91: sala final con imágenes;
+  - 92: comparación de fondos.
+
+**Las imágenes**
+- **Pedido:** el responsable dejó 24 PNG en `src/assets/escape`: puertas, llaves, mapas y luces, 6 de cada una. Pidió usarlas con 6 opciones por categoría y una sola correcta, en este orden: puerta, llave, mapa, luz, código y palabra secreta.
+- **Reparto de piezas:** también pidió que cada equipo reciba una pieza al azar. Eso ya se hacía desde el barajado de F10, y se confirmó con dos partidas de 6 equipos: todas las piezas repartidas, y un reparto distinto en cada partida.
+- **Contenido (`content.js`):**
+  - Cada opción tiene `image`, con el nombre del archivo.
+  - Se agregaron 2 opciones por categoría con distractores del taller: puertas violeta IMPONER y amarilla INTERRUMPIR; llaves estrella RUMOR y luna JUICIO; mapas de la ruta adivinada y de la ruta impuesta; luces con lo que ilumina cada una; dos códigos más; CONTROL y VICTORIA. Esos textos los tiene que revisar el responsable.
+  - "La linterna" pasó a llamarse "la luz", pero el id sigue siendo `linterna` por las partidas guardadas.
+  - Para no delatar la respuesta, la llave correcta no es la del corazón.
+- **Barajado:** ahora el orden se valida contra las letras de cada categoría (A–F). Una partida iniciada con 4 opciones se muestra en el orden original.
+- **Consecuencia que se avisó:** el candado, la única categoría que no se puede deducir, pasó del paso 3 al 5. Con 4 equipos o menos, todas las categorías se pueden deducir.
+
+**Pasada de diseño (pedida después de preguntar si solo se habían colocado las imágenes)**
+- **Celular:**
+  - Las opciones se ven en una grilla de 2 × 3, cada una sobre una escena de alto fijo, así llaves anchas y puertas altas quedan parejas.
+  - El aviso y el botón quedan fijos abajo, y el botón dice qué opción se eligió.
+  - La franja del ítem encontrado es más compacta.
+  - Elegida: azul con tilde. Descartada: gris, punteada y con cruz.
+- **Estilo:** el candado y la palabra secreta se redibujaron en SVG con el estilo de las imágenes.
+- **Panel y referencia:** muestran miniaturas de las piezas. El ícono de la luz pasó a ser una lamparita.
+- **Proyector:** no muestra qué pieza tiene cada equipo. Sería una pista, como la que se quitó en F10.
+- **WebP:** `npm run convert:escape` las genera (el script de conversión se generalizó sin cambiar lo que hace para `/emocion`). Pasaron de 2,9 MB a 568 KB, y el build lleva solo las WebP.
+- **Control de alcance:** se permitió `src/assets/escape/` en `check-scope`.
+
+**Contraste del fondo (pregunta del responsable)**
+- El primer fondo era crema y se confundía con las partes claras de las imágenes (marcos, papel, cera). El contraste medido iba de 1,05 a 1,25.
+- Se compararon cuatro fondos en el navegador (captura 92) y se eligió un gris azulado frío con contorno de sombra. La separación sale del tono y de la silueta, porque ningún fondo claro llega a 3:1 contra el crema.
+- La opción elegida pasó a un azul más saturado, para no confundirse con el fondo nuevo.
+- Las variables `--sf-escena` y `--sf-contorno` están en `escape-comun.css`.
+- Se rehicieron las capturas afectadas.
+
+**Imagen de victoria**
+- El responsable agregó `Open blue door victory.png`. Se renombró `victoria.png` y el juego la usa en "¡Escaparon!"; el SVG queda de respaldo.
+- El script de conversión suma `--max 512`: pasó de 1254 px y 850 KB a 512 px y 24 KB.
+
+**Verificación**
+- `npm run verify` pasa C1–C7 (276 tests): el contenido controla 6 opciones distintas y una sola correcta, y que cada imagen exista en PNG y en WebP.
+- Navegador: las seis categorías, los estados, el panel, la referencia y un celular de 360 × 640. Sin errores en la consola.
+
+**Tropiezo**
+- Para comparar fondos se levantó el servidor sin `VITE_FIREBASE_DATABASE_URL`, así que apuntaba a la base de producción.
+- Solo se abrió la pantalla de ingresar código, que no lee ni escribe hasta enviar un código, y se reemplazó enseguida. No se tocaron datos.
+- Se reinició apuntando al emulador antes de abrir cualquier partida.
+- **Regla para las próximas veces:** el servidor de pruebas se levanta siempre con la variable del emulador, aunque sea para mirar imágenes.
+
+**Cierre:** pestañas cerradas, emulador y servidor detenidos, `*-debug.log` borrados.
+
 ### Pendiente
 1. Revisar F6, F7, F8 (no son ★; pasos en `PROGRESO.md`) y Ajustes (§Ajustes).
 2. F9 ★: **ensayo general con el equipo docente** (lista en `PROGRESO.md` §F9).
 3. F10 en revisión: recorrer los pasos de `PROGRESO.md` §F10 (incluido el barajado).
 4. En producción: cambiar la opción D de la pregunta 1 del banco a "Todas las otras respuestas" desde `/escape/preguntas` (el valor por defecto no cambia el banco ya guardado). Revisar también en `/escape/ajustes` que la sala final reste 6.
-5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes` y `fix/escape-sala-final-creciente`.
+5. Abrir los PRs en orden: F0 → F5, Ajustes, F6, F7, F8, F9, F10, `fix/escape-desempate-conexion`, `fix/escape-tomar-equipo`, `fix/escape-equipos-presentes`, `fix/escape-sala-final-creciente` y `feat/escape-sala-final-imagenes`.
+8. Revisar los textos nuevos de la sala final (dos opciones más por categoría) y, si se quiere, generar `candado.png` y `palabra.png` en el estilo de las demás.
 6. Antes de usarlo en clase: integrar a `main` (Netlify publica `main`), confirmar `VITE_ADMIN_PIN` en Netlify y abrir la presentación desde la dirección publicada (el QR usa esa dirección).
 7. Ya se arreglaron todos los puntos de la revisión "qué puede fallar en la práctica", salvo los menores aceptados (salida registrada después del cierre; reglas abiertas).

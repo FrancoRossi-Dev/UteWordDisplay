@@ -251,10 +251,10 @@ describe('finalRoomStep', () => {
   })
 
   it('con 6 equipos: seis pasos y escapa al resolver el último', () => {
-    const ids = ['puerta', 'llave', 'candado', 'linterna', 'palabra', 'mapa']
+    const ids = ['puerta', 'llave', 'mapa', 'linterna', 'candado', 'palabra']
     const five = ids.slice(0, 5).map((id, i) => [id, 'X', true, i])
-    expect(finalRoomStep(6, att(five))).toMatchObject({ stepIndex: 5, escaped: false, currentItemId: 'mapa' })
-    expect(finalRoomStep(6, att([...five, ['mapa', 'D', true, 9]]))).toMatchObject({
+    expect(finalRoomStep(6, att(five))).toMatchObject({ stepIndex: 5, escaped: false, currentItemId: 'palabra' })
+    expect(finalRoomStep(6, att([...five, ['palabra', 'A', true, 9]]))).toMatchObject({
       stepIndex: 6,
       solvedItemIds: ids,
       escaped: true,

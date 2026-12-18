@@ -17,3 +17,8 @@
 .sfp-fila--no-escapo .sfp-estado { font-weight: 700; color: var(--esc-error); }
 .sfp-actual { color: var(--esc-texto-2); }
 .sfp-errores { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Ítem que recibió cada equipo: miniatura de la imagen (o del dibujo) y su nombre. */
+.sfp-item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.sfp-miniatura { flex: none; width: 34px; height: 34px; padding: 0.15rem; border-radius: var(--esc-r); background: var(--sf-escena); }
+.sfp-miniatura.ilu-imagen { filter: var(--sf-contorno); }

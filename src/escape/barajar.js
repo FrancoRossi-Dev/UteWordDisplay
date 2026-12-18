@@ -33,16 +33,21 @@ export function shuffleKeys(keys, rng, pinned = []) {
   return keys.map((k) => (pinned.includes(k) ? k : libres.shift()))
 }
 
-// ¿Es un orden válido? (una permutación exacta de las letras)
-export const isValidOrder = (order) =>
-  typeof order === 'string' && order.length === OPTION_KEYS.length && [...order].sort().join('') === IDENTIDAD
+// ¿Es un orden válido? (una permutación exacta de las letras `keys`: A–D en las preguntas,
+// las de cada categoría en la sala final)
+export const isValidOrder = (order, keys = OPTION_KEYS) =>
+  typeof order === 'string' && order.length === keys.length && [...order].sort().join('') === [...keys].sort().join('')
 
 const ordenDe = (options, rng) => shuffleKeys(OPTION_KEYS, rng, pinnedKeys(options)).join('')
 
+// Letras de las opciones de una categoría de la sala final (A–F).
+const itemKeys = (itemId) => Object.keys(ITEMS.find((i) => i.id === itemId)?.options ?? {})
+
 // Todo lo que se sortea al iniciar una partida.
 // - questions[teamId][challengeId | "desempate"]: orden de las opciones para ese equipo.
-// - items[teamId]: id de la categoría cuya pieza recibe el equipo (una por equipo).
-// - itemOptions[itemId]: orden de las cuatro opciones de esa categoría (igual para todos).
+// - items[teamId]: id de la categoría cuya pieza recibe el equipo (una por equipo; se
+//   reparten todas las categorías en juego, en un orden al azar).
+// - itemOptions[itemId]: orden de las opciones de esa categoría (igual para todos).
 export function buildShuffle({ challenges, tiebreaker, teamIds, items }, rng) {
   const questions = {}
   for (const teamId of teamIds) {
@@ -55,7 +60,7 @@ export function buildShuffle({ challenges, tiebreaker, teamIds, items }, rng) {
     rng,
   )
   const asignacion = Object.fromEntries(teamIds.map((t, i) => [t, piezas[i]]))
-  const itemOptions = Object.fromEntries(items.map((i) => [i.id, ordenDe(null, rng)]))
+  const itemOptions = Object.fromEntries(items.map((i) => [i.id, shuffleKeys(Object.keys(i.options), rng).join('')]))
   return { questions, items: asignacion, itemOptions }
 }
 
@@ -65,17 +70,20 @@ export function questionOrder(game, teamId, challengeId) {
   return isValidOrder(order) ? order : IDENTIDAD
 }
 
-// Orden de las opciones de una categoría de la sala final.
+// Orden de las opciones de una categoría de la sala final (el original si no hay o no es
+// válido: por ejemplo, una partida iniciada cuando las categorías tenían 4 opciones).
 export function itemOptionOrder(game, itemId) {
+  const keys = itemKeys(itemId)
   const order = game?.shuffle?.itemOptions?.[itemId]
-  return isValidOrder(order) ? order : IDENTIDAD
+  return isValidOrder(order, keys) ? order : keys.join('')
 }
 
 // Opciones en el orden en que se muestran: [{ letra: "A", key: "C" }, …].
 // `letra` es la que ve el equipo; `key`, la original (la que se guarda).
-export function displayOptions(order) {
-  const o = isValidOrder(order) ? order : IDENTIDAD
-  return OPTION_KEYS.map((letra, i) => ({ letra, key: o[i] }))
+// `keys`: las letras posibles (A–D en las preguntas; A–F en la sala final).
+export function displayOptions(order, keys = OPTION_KEYS) {
+  const o = isValidOrder(order, keys) ? order : keys.join('')
+  return keys.map((letra, i) => ({ letra, key: o[i] }))
 }
 
 // Letra con la que el equipo ve una opción original. "C" con "CABD" → "A".

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import Icono, { IconoItem } from './Icono'
 import { markEscaped, submitItemChoice } from '../../escape/escapeDb'
 import { formatPoints } from '../../escape/juego'
@@ -111,7 +111,7 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
               {!porOpcion && <IlustracionOpcion itemId={actual.id} className="sf-paso-ilu" />}
             </div>
             <div className={`sf-opciones${porOpcion ? ' sf-opciones--ilustradas' : ''}`} role="group" aria-label="Opciones">
-              {displayOptions(itemOptionOrder(datos, actual.id)).map(({ key: k }) => {
+              {displayOptions(itemOptionOrder(datos, actual.id), Object.keys(actual.options)).map(({ key: k }) => {
                 const opcion = actual.options[k]
                 const descartada = vista.descartadas.includes(k)
                 const marcada = elegida === k
@@ -124,8 +124,13 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                     disabled={enviando || pausa || descartada}
                     onClick={() => setElegida(k)}
                   >
-                    {porOpcion && <IlustracionOpcion itemId={actual.id} opcion={k} className="sf-opcion-ilu" />}
+                    {porOpcion && (
+                      <span className="sf-opcion-escena">
+                        <IlustracionOpcion itemId={actual.id} opcion={k} className="sf-opcion-ilu" />
+                      </span>
+                    )}
                     {marcada && <Icono de={Check} className="sf-opcion-marca" />}
+                    {descartada && <Icono de={X} className="sf-opcion-tachada" />}
                     <span className="sf-opcion-textos">
                       <span className="sf-opcion-nombre">{opcion.label}</span>
                       {opcion.detail && <span className="sf-opcion-detalle">{opcion.detail}</span>}
@@ -134,6 +139,9 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
                 )
               })}
             </div>
+            {/* Avisos y botón fijos abajo: con 6 opciones la grilla es larga, y así el botón y
+                la penalización se ven siempre sin bajar. */}
+            <div className="sf-acciones">
             <div className="pej-avisos" aria-live="polite">
               {/* key: cada elección nueva vuelve a montar el aviso y repite su animación. */}
               {vista.ultimo === 'incorrecto' && (
@@ -162,8 +170,13 @@ export default function SalaFinal({ codigo, teamId, datos, ajustes }) {
               onClick={confirmar}
               disabled={!elegida || enviando || pausa}
             >
-              {enviando ? 'Enviando…' : 'Elegir esta opción'}
+              {enviando
+                ? 'Enviando…'
+                : elegida && actual.options[elegida]
+                  ? `Elegir: ${actual.options[elegida].label}`
+                  : 'Toquen una opción'}
             </button>
+            </div>
           </>
         ) : (
           <p className="sf-explicacion" role="status">

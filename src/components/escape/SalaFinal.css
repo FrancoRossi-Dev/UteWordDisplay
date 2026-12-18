@@ -8,8 +8,8 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
+  gap: 0.65rem;
+  padding: 0.45rem 0.8rem;
   border-radius: 0 0 var(--esc-r-lg) var(--esc-r-lg);
   background: var(--color-primary);
   color: #fff;
@@ -17,11 +17,11 @@
   font-family: var(--esc-fuente);
   box-shadow: var(--esc-sombra);
 }
-.sf-encontrado-ilu { flex: none; width: 64px; height: 64px; }
+.sf-encontrado-ilu { flex: none; width: 52px; height: 52px; }
 .sf-encontrado-textos { min-width: 0; }
 .sf-encontrado-etiqueta { font: 600 0.78rem/1.25 var(--esc-fuente); opacity: 0.85; letter-spacing: 0.02em; }
-.sf-encontrado-item { font: 700 1.2rem/1.2 var(--esc-fuente); margin-top: 0.1rem; overflow-wrap: anywhere; }
-.sf-encontrado-detalle { font: 600 0.85rem/1.3 var(--esc-fuente); margin-top: 0.1rem; opacity: 0.9; }
+.sf-encontrado-item { font: 700 1.08rem/1.2 var(--esc-fuente); margin-top: 0.1rem; overflow-wrap: anywhere; }
+.sf-encontrado-detalle { font: 600 0.8rem/1.25 var(--esc-fuente); margin-top: 0.1rem; opacity: 0.9; }
 
 .sf-titulo { font-size: 1.3rem; color: var(--esc-texto); }
 .sf-explicacion { color: var(--esc-texto-2); line-height: 1.45; font-size: 0.95rem; }
@@ -57,9 +57,9 @@
 }
 .sf-pregunta { font-size: 1.2rem; line-height: 1.3; color: var(--color-primary); }
 
-/* Opciones: lista de tarjetas; con ilustración por opción, grilla de 2 × 2. */
+/* Opciones: lista de tarjetas; con ilustración por opción, grilla de 2 columnas (6 opciones → 3 filas). */
 .sf-opciones { display: flex; flex-direction: column; gap: 0.6rem; }
-.sf-opciones--ilustradas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.sf-opciones--ilustradas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
 
 .sf-opcion {
   position: relative;
@@ -80,19 +80,55 @@
 .sf-opciones--ilustradas .sf-opcion {
   flex-direction: column;
   align-items: stretch;
-  gap: 0.4rem;
-  padding: 0.5rem 0.6rem 0.7rem;
+  gap: 0.45rem;
+  padding: 0.4rem 0.4rem 0.65rem;
 }
+.sf-opciones--ilustradas .sf-opcion-textos { padding: 0 0.3rem; }
 .sf-opcion:hover:not(:disabled) { border-color: var(--esc-borde-fuerte); }
 .sf-opcion:active:not(:disabled) { transform: scale(0.98); }
 .sf-opcion:focus-visible { outline: none; box-shadow: var(--esc-foco); }
 .sf-opcion--elegida,
 .sf-opcion--elegida:hover:not(:disabled) { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(0, 76, 186, 0.2); }
-.sf-opcion--descartada { opacity: 0.55; cursor: not-allowed; filter: grayscale(1); }
+.sf-opcion--descartada { opacity: 0.6; cursor: not-allowed; border-style: dashed; }
+.sf-opcion--descartada .sf-opcion-escena { filter: grayscale(1); opacity: 0.55; }
 .sf-opcion--descartada .sf-opcion-nombre { text-decoration: line-through; }
 .sf-opcion:disabled:not(.sf-opcion--descartada) { cursor: default; }
 
 .sf-opcion-ilu { width: 100%; height: auto; aspect-ratio: 1; }
+
+/* Escena de cada opción: mismo fondo y mismo alto para todas, así una llave ancha y una
+   puerta alta se ven parejas (la imagen entra entera, sin deformar).
+   Fondo gris azulado FRÍO a propósito: las imágenes tienen marcos, papel y cera en crema,
+   y sobre un fondo crema se perdían (contraste medido 1,05–1,25). Ningún fondo claro llega
+   a 3:1 contra el crema, así que la separación sale del tono (frío contra cálido) y de un
+   contorno de sombra suave que delinea la silueta de cualquier color. */
+.sf-opcion-escena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 104px;
+  padding: 0.55rem;
+  border-radius: var(--esc-r);
+  background: var(--sf-escena);
+  transition: filter 0.2s, opacity 0.2s;
+}
+.sf-opcion-escena .sf-opcion-ilu { width: 100%; height: 100%; aspect-ratio: auto; padding: 0; }
+.sf-opcion-escena .ilu-imagen,
+.sf-encontrado-ilu.ilu-imagen,
+.sf-resuelto-ilu.ilu-imagen { filter: var(--sf-contorno); }
+/* Elegida: un azul más saturado que el gris azulado de la escena, para que se note. */
+.sf-opcion--elegida .sf-opcion-escena { background: radial-gradient(ellipse at 50% 55%, #E4EEFF 0%, #B9CFF3 100%); }
+.sf-opcion-tachada {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.2rem;
+  border-radius: 50%;
+  background: var(--esc-error);
+  color: #fff;
+}
 .sf-opcion-marca {
   position: absolute;
   top: 0.45rem;
@@ -105,8 +141,26 @@
   color: #fff;
 }
 .sf-opcion-textos { display: flex; flex-direction: column; gap: 0.15rem; }
-.sf-opcion-nombre { font: 700 1rem/1.25 var(--esc-fuente); }
-.sf-opcion-detalle { font: 0.85rem/1.3 var(--esc-fuente); color: var(--esc-tenue); }
+.sf-opcion-nombre { font: 700 0.98rem/1.22 var(--esc-fuente); }
+.sf-opcion-detalle { font: 0.82rem/1.3 var(--esc-fuente); color: var(--esc-tenue); }
+
+/* Avisos y botón fijos abajo (con 6 opciones la grilla no entra en la pantalla). */
+.sf-acciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0 -0.5rem;
+  padding: 0.6rem 0.5rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--esc-r-lg) var(--esc-r-lg) 0 0;
+  background: var(--esc-superficie);
+  border-top: 1px solid var(--esc-borde);
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.06);
+}
+.sf-acciones .pej-avisos:empty { display: none; }
+.sf-acciones .pej-boton { margin: 0; }
 
 /* Pantalla de finalización */
 .sf-escaparon { align-items: center; text-align: center; gap: 0.7rem; margin-top: 8vh; }
@@ -146,3 +200,9 @@
   padding: 0.85rem 1rem;
   border: 2px solid var(--esc-error);
 }
+
+/* Imágenes de las opciones (src/assets/escape): enteras dentro de su lugar, sin deformar.
+   Sobre el fondo azul del ítem encontrado, con un recuadro claro para que se lean. */
+.ilu-imagen { object-fit: contain; display: block; user-select: none; }
+.sf-encontrado-ilu,
+.sf-resuelto-ilu { background: var(--sf-escena); border-radius: var(--esc-r); padding: 0.2rem; }

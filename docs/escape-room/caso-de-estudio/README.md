@@ -38,6 +38,7 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 | F8 · Cierre | 16/12/2026 | Finalizar, desempate con un solo intento, podio en la pantalla grande y reinicio para el siguiente grupo | 233 + 16 de reglas |
 | F9 · Pulido y entrega ★ | 16/12/2026 | Idioma, proyector de 2 a 6 equipos sin desplazar (de 720p a 1080p), animaciones de «falló» y «acertó», movimiento reducido y documentación. Falta el ensayo general | 233 + 16 de reglas |
 | F10 · Rediseño tras la prueba manual | 17/12/2026 | Íconos en lugar de emojis, ilustraciones propias para la sala final, diseño con tokens y superficies sólidas, panel que no salta al evaluar, victoria sin puesto ni puntos, sala final sin pista y proyector sin orden de salida. En revisión | 244 + 16 de reglas |
+| Revisión «qué puede fallar en la práctica» | 18/12/2026 | Desempate que no se traba, aviso de «Sin conexión», barrera para no quitarle el equipo a otro, quitar equipos ausentes al iniciar, penalización creciente en la sala final | 275 + 16 de reglas |
 
 ### F0–F1 · Base y dominio
 - La lógica del juego (puntaje, tiempos, ranking) quedó en funciones puras que reciben «ahora» como parámetro: se puede testear y el −3 por tiempo aparece en vivo sin guardar nada.
@@ -128,6 +129,27 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 - **Diseño menos genérico:** se cambiaron los rasgos típicos de una interfaz hecha por IA (emojis, vidrio esmerilado, sombras azules difusas, todo centrado) por tokens: fuente del sistema, superficies sólidas con borde, tres radios y una sola sombra (capturas 72 y 73).
 - **Ilustraciones con pedido escrito:** el agente redactó un bloque de estilo y un prompt por imagen, con una regla clave para un juego: ninguna opción puede verse "más correcta" que las otras.
 
+### Revisión «qué puede fallar en la práctica» (18/12/2026)
+- **Una revisión distinta:** el responsable no pidió buscar errores, sino pensar en una clase real: celulares con mala señal, alumnos que tocan el equipo equivocado, equipos que no vienen, facilitadores apurados. El agente leyó el código sin cambiar nada y entregó una lista ordenada por impacto, con riesgos de diseño del juego separados de los errores de código. Después el responsable eligió qué arreglar, de a un punto por vez y en ramas separadas.
+- **El desempate podía quedar trabado:** si un equipo empatado ya se había ido y el otro respondía mal, el panel no mostraba ningún botón. Era un caso que el diseño original no contemplaba: se suponía que todos los celulares siguen abiertos hasta el final. Ahora el facilitador siempre puede elegir al ganador o cancelar el desempate. El arreglo se probó primero por script contra el emulador y después en el navegador, con un equipo que nunca respondió.
+- **Lo invisible también falla:** con mala señal, Firebase espera a reconectarse y el botón quedaba en «Enviando…» sin explicación. La tentación natural es recargar, y eso pierde lo que estaba esperando. Una franja «Sin conexión. Reconectando…» (que aparece después de 2 s, para no parpadear al bloquear el teléfono) le dice al equipo qué hacer. Se probó cortando el emulador a mitad de una partida.
+- **Una barrera proporcional al riesgo:**
+  - «Continuar en este celular» reemplazaba al representante con un toque, así que un toque equivocado sacaba a otro equipo del juego.
+  - En lugar de bloquearlo, la barrera depende del caso:
+    - si el otro celular sigue conectado (probablemente un error), hay que escribir el nombre del equipo;
+    - si está desconectado (el caso legítimo: batería, cambio de teléfono), alcanza un toque.
+  - Es una barrera contra errores, no contra la mala intención, y se dejó escrito así.
+- **Un problema de diseño escondido en la configuración:**
+  - Cada equipo recibe una pieza de la sala final. Si se configuraban más equipos que los presentes, una pieza no la tenía nadie y los demás tenían que adivinar ese paso.
+  - El arreglo ofrece quitar los equipos ausentes al iniciar. Los equipos se renumeran sin huecos y conservan el nombre que ya veían («Equipo 3» sigue siendo «Equipo 3» aunque pase a ser el segundo).
+  - Cada celular encuentra solo su número nuevo.
+- **Las reglas del juego las decide el responsable:**
+  - Para desalentar que se adivine en la sala final, el agente planteó tres mecánicas: una espera tras cada error, una penalización creciente o las dos juntas.
+  - El responsable eligió la penalización creciente (−6, −12, −18 en el mismo paso). Cambió la espera larga por «unos pocos segundos mostrando la penalización».
+  - Esa respuesta, más precisa que cualquiera de las opciones, quedó tal cual en el diseño.
+- **Arreglos chicos que suman:** dos emojis que se habían escapado del rediseño, el texto «esperando respuesta…» en un desempate ya resuelto, y un diálogo con dos botones «Cancelar» distintos. Todos aparecieron al probar en el navegador.
+- **Sin capturas guardadas** de esta sesión: las pantallas se revisaron en el navegador, pero no se archivaron (ver §5).
+
 ## 4. Aprendizajes (para el caso)
 
 1. **Especificar antes de construir rindió:** cada etapa tenía criterios de aceptación verificables, y el agente podía decir «cumple / no cumple» con evidencia.
@@ -140,6 +162,11 @@ Tiene **capturas** (`capturas/`) y **notas** (este archivo). Se completa al cerr
 8. **Un plan con preguntas antes de un cambio grande:** convertir una lista de observaciones en un plan, con las decisiones del responsable explícitas (incluida una excepción a las reglas de dependencias), evitó rehacer trabajo.
 9. **Reproducir antes de arreglar:** volver al código anterior para medir el salto del panel mostró la causa real (la tarjeta se movía y perdía el foco), que no era la que sugería la descripción («se desplaza hacia arriba»).
 10. **El arte de un juego también tiene reglas de juego:** en una sala de escape, un dibujo puede delatar la respuesta. Revisar el set completo junto fue la forma de detectarlo.
+11. **Preguntar «qué puede fallar en una clase real» encuentra otra capa:**
+    - Los tests prueban que el código hace lo que dice la especificación. Esta pregunta prueba la especificación contra la realidad: personas que se van, señales que se cortan, toques equivocados, equipos que no vienen.
+    - Cuatro de los cinco problemas encontrados no eran errores de programación sino supuestos del diseño («todos los celulares siguen abiertos», «la cantidad de equipos es la correcta»).
+12. **Una lista priorizada y arreglos de a uno:** el responsable eligió qué arreglar y en qué orden, cada arreglo fue una rama con su prueba en el navegador y sus notas. Es más lento que arreglar todo junto, pero cada cambio se puede revisar y revertir por separado.
+13. **Las mecánicas del juego son una decisión pedagógica, no técnica:** el agente puede plantear opciones con sus consecuencias («adivinar las tres incorrectas costaría…»), pero cuánto castigar un error o cuánto ayudar lo decide quien conoce al grupo. La respuesta del responsable mejoró las opciones propuestas.
 
 ## 5. Índice de capturas
 
@@ -236,6 +263,33 @@ Capturas 35–40 (16/12/2026, emulador; un celular real y equipos simulados):
 | 72 | `72-presentacion-6-equipos-rediseno.jpg` | Proyector con la fuente del sistema, tarjetas con borde y «¡Escapó!» sin puesto | F10 |
 | 73 | `73-panel-rediseno.jpg` | Panel con superficies sólidas, tablas y etiquetas de estado | F10 |
 | 74 | `74-celular-sala-final-barajada.jpg` | Sala final barajada: el equipo 2 recibió la puerta y las puertas salen en otro orden | F10 |
+
+Capturas 75–91 (18/12/2026, emulador). Muestran la revisión «qué puede fallar en la práctica» y la sala final con las imágenes del responsable. Hay partidas de 3 a 6 equipos, con los otros celulares simulados escribiendo en la base. El recuadro punteado «Depuración» existe solo en desarrollo.
+
+| # | Archivo | Qué muestra | Etapa |
+|---|---|---|---|
+| 75 | `75-panel-desempate-sin-respuesta.png` | Desempate: el equipo 1 respondió mal y el 2 nunca respondió. Antes no había ningún botón; ahora aparecen «Declarar ganador a…» y «Cancelar desempate» | Revisión |
+| 76 | `76-panel-cancelar-desempate.png` | «¿Cancelar el desempate?» con «Volver» (no dos botones «Cancelar») | Revisión |
+| 77 | `77-sin-conexion-celular-y-panel.png` | Corte de conexión (emulador detenido): franja «Sin conexión. Reconectando…» en el celular y en el panel, cada una con su texto | Revisión |
+| 78 | `78-celular-tomar-equipo-conectado.png` | Tomar un equipo cuyo celular sigue conectado: aviso y campo «Nombre del equipo»; el botón espera el nombre | Revisión |
+| 79 | `79-antesala-quitar-equipos-sin-representante.png` | Inicio con 2 equipos sin celular: explica lo de la pieza y ofrece «Quitar 2 equipos e iniciar» | Revisión |
+| 80 | `80-celular-sala-final-6-puertas.png` | Sala final con 6 opciones: puertas con imagen sobre un fondo gris azulado parejo, ítem encontrado arriba y botón fijo abajo | Sala final con imágenes |
+| 81 | `81-celular-opcion-elegida.png` | Opción elegida: fondo azul, tilde y botón «Elegir: Puerta roja» | Sala final con imágenes |
+| 82 | `82-celular-opcion-descartada-penalizacion.png` | Tras un error: la puerta en gris, punteada y con cruz; «No es esta · −6 puntos. Un nuevo error en este paso resta 12.» en la barra de abajo | Sala final con imágenes |
+| 83 | `83-celular-llaves.png` | Llaves: todas plateadas, cambia la cabeza; las anchas se ven parejas con el resto. Son las de menos contraste con el fondo: las delinea el contorno de sombra | Sala final con imágenes |
+| 84 | `84-celular-mapas.png` | Mapas: cambia el recorrido | Sala final con imágenes |
+| 85 | `85-celular-luces.png` | Luces: seis objetos distintos con lo que ilumina cada uno | Sala final con imágenes |
+| 86 | `86-celular-candado-y-pasos-resueltos.png` | Pasos resueltos con miniaturas y el candado redibujado en el estilo de las imágenes | Sala final con imágenes |
+| 87 | `87-celular-palabra-secreta.png` | Palabra secreta: pergamino redibujado y las 6 palabras en texto | Sala final con imágenes |
+| 88 | `88-celular-escaparon-puerta-nueva.png` | «¡Escaparon!» con la imagen del responsable: puerta azul abierta con papel picado | Sala final con imágenes |
+| 89 | `89-panel-sala-final-miniaturas.png` | Panel: la pieza sorteada de cada equipo con su miniatura | Sala final con imágenes |
+| 90 | `90-panel-referencia-miniaturas.png` | Referencia: la correcta de cada categoría, con miniatura y quién la recibe | Sala final con imágenes |
+| 91 | `91-celular-chico-360x640.png` | Celular chico (360 × 640): la grilla de 6 y el botón fijo siguen entrando | Sala final con imágenes |
+| 92 | `92-comparacion-fondos-de-las-imagenes.png` | Comparación de fondos para las imágenes. A: crema (el primero), donde los marcos y el papel se perdían. B: crema con sombra. C y D: gris azulado frío con sombra. Se eligió D | Sala final con imágenes |
+
+**Por qué cambió el fondo de las imágenes (captura 92):** el primer fondo era crema, para combinar con las imágenes, y justamente por eso se confundía con sus partes claras: marcos de las puertas, papel de los mapas, cera de la vela. El contraste medido era de 1,05 a 1,25, cuando la pauta para la forma de un objeto es 3. Ningún fondo claro llega a 3 contra el crema, y uno oscuro pierde contraste con la puerta gris. Por eso la separación se buscó por tono (gris azulado frío contra crema cálido) y con un contorno de sombra suave que delinea cualquier silueta. Las capturas 77 y 80 a 91 ya muestran el fondo nuevo.
+
+**Detalle visto en la captura 77:** en el celular, la franja «Sin conexión» tapa la franja del ítem encontrado mientras dura el corte. Como es temporal, quedó así; si molesta, se puede bajar la franja del ítem.
 
 **Pendiente de captura:** el error al iniciar con el banco inválido (probado en el navegador y en integración, sin captura guardada).
 
